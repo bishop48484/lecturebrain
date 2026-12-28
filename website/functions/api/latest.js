@@ -1,12 +1,12 @@
 export async function onRequestGet(context) {
   const origin = new URL(context.request.url).origin;
   let manifest = {
-    version: "1.0.0",
+    version: "1.0.1",
     release_date: "2026-12-28",
-    size_mb: 93.2,
-    sha256: "a07bdc2709d16aa191e8702fdbfc9a44aaa9e2f5a8b00b6c4fbc81e27fc6825a",
-    download_url: "https://github.com/bishop48484/lecturebrain/releases/download/v1.0.0/LectureBrain_Setup.exe",
-    release_page: "https://github.com/bishop48484/lecturebrain/releases/tag/v1.0.0",
+    size_mb: 93.3,
+    sha256: "5de3d5a1eaf33872df59cc26edc3710a8cb1ddea7514bacfe1e78eb70ab50a0b",
+    download_url: "https://github.com/bishop48484/lecturebrain/releases/download/v1.0.1/LectureBrain_Setup.exe",
+    release_page: "https://github.com/bishop48484/lecturebrain/releases/tag/v1.0.1",
     release_notes: ""
   };
 
