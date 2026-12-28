@@ -1,0 +1,11 @@
+name: Feature or Diagram Request
+description: Suggest a new feature or offline diagram.
+title: "[Request]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: details
+    attributes:
+      label: Description
+    validations:
+      required: true
