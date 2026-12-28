@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 390" width="720" height="390" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="mDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#0f172a"/></marker>
+    <marker id="mRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#e11d48"/></marker>
+  </defs>
+  <rect x="0" y="0" width="720" height="390" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="0" y="0" width="720" height="38" rx="12" fill="#0f172a"/>
+  <rect x="0" y="20" width="720" height="18" fill="#0f172a"/>
+  <line x1="0" y1="38" x2="720" y2="38" stroke="#6366f1" stroke-width="2.5"/>
+  <text x="18" y="24" font-size="13.5" font-weight="700" fill="#f8fafc">Geometric Meaning of Derivative (Slope of Tangent)</text>
+  <text x="702" y="24" text-anchor="end" font-size="10.5" fill="#a5b4fc" font-weight="600">MATHS OFFLINE VECTOR</text>
+  
+    <line x1="90" y1="304" x2="640" y2="304" stroke="#0f172a" stroke-width="2" marker-end="url(#mDark)"/>
+    <line x1="110" y1="322" x2="110" y2="66" stroke="#0f172a" stroke-width="2" marker-end="url(#mDark)"/>
+    <polyline points="110.0,300.0 124.0,299.9 138.0,299.4 152.0,298.7 166.0,297.7 180.0,296.5 194.0,294.9 208.0,293.1 222.0,291.0 236.0,288.6 250.0,285.9 264.0,282.9 278.0,279.7 292.0,276.2 306.0,272.3 320.0,268.2 334.0,263.9 348.0,259.2 362.0,254.3 376.0,249.1 390.0,243.6 404.0,237.8 418.0,231.7 432.0,225.3 446.0,218.7 460.0,211.8 474.0,204.6 488.0,197.1 502.0,189.4 516.0,181.3 530.0,173.0 544.0,164.4 558.0,155.5 572.0,146.3" fill="none" stroke="#2563eb" stroke-width="3.2"/>
+    <line x1="180" y1="296" x2="540" y2="122" stroke="#e11d48" stroke-width="2.6"/>
+    <line x1="286" y1="245" x2="500" y2="115" stroke="#059669" stroke-width="2.2" stroke-dasharray="6,4"/>
+    <circle cx="310" cy="233" r="5.5" fill="#e11d48"/>
+    <circle cx="468" cy="135" r="5" fill="#059669"/>
+    <line x1="310" y1="233" x2="468" y2="233" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
+    <line x1="468" y1="233" x2="468" y2="135" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
+    <text x="389" y="250" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">h = Delta x</text>
+    <text x="478" y="190" font-size="12" font-weight="700" fill="#475569">Delta y</text>
+    <text x="275" y="220" text-anchor="end" font-size="12" font-weight="700" fill="#be123c">P(x, f(x))</text>
+    <text x="478" y="128" font-size="12" font-weight="700" fill="#047857">Q(x+h, f(x+h))</text>
+    <text x="546" y="122" font-size="12" font-weight="700" fill="#be123c">Tangent (slope = f'(x))</text>
+    <text x="150" y="98" font-size="12.5" font-weight="700" fill="#1d4ed8">As h -&gt; 0, Secant PQ -&gt; Tangent at P</text>
+    
+  <rect x="18" y="350" width="684" height="28" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="360.0" y="368" text-anchor="middle" font-size="11.5" fill="#334155" font-weight="600">f&#x27;(x) = dy/dx = lim (h -&gt; 0) [ f(x + h) - f(x) ] / h</text>
+</svg>

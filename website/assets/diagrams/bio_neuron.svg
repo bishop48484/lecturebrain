@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 390" width="720" height="390" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="bRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#e11d48"/></marker>
+    <marker id="bBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#2563eb"/></marker>
+    <marker id="bGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#059669"/></marker>
+    <marker id="bDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#0f172a"/></marker>
+  </defs>
+  <rect x="0" y="0" width="720" height="390" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="0" y="0" width="720" height="38" rx="12" fill="#0f172a"/>
+  <rect x="0" y="20" width="720" height="18" fill="#0f172a"/>
+  <line x1="0" y1="38" x2="720" y2="38" stroke="#10b981" stroke-width="2.5"/>
+  <text x="18" y="24" font-size="13.5" font-weight="700" fill="#f8fafc">Structure of a Multipolar Neuron</text>
+  <text x="702" y="24" text-anchor="end" font-size="10.5" fill="#6ee7b7" font-weight="600">BIOLOGY OFFLINE VECTOR</text>
+  
+    <line x1="138" y1="192" x2="72" y2="128" stroke="#6366f1" stroke-width="3"/>
+    <line x1="72" y1="128" x2="54" y2="108" stroke="#6366f1" stroke-width="2"/>
+    <line x1="138" y1="192" x2="55" y2="176" stroke="#6366f1" stroke-width="3"/>
+    <line x1="138" y1="192" x2="62" y2="232" stroke="#6366f1" stroke-width="3"/>
+    <line x1="138" y1="192" x2="96" y2="274" stroke="#6366f1" stroke-width="3"/>
+    <line x1="138" y1="192" x2="128" y2="106" stroke="#6366f1" stroke-width="3"/>
+    <circle cx="155" cy="192" r="44" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.8"/>
+    <circle cx="155" cy="192" r="16" fill="#4f46e5"/>
+    <line x1="199" y1="192" x2="560" y2="192" stroke="#4f46e5" stroke-width="5"/>
+    <rect x="225" y="172" width="66" height="40" rx="14" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+    <rect x="308" y="172" width="66" height="40" rx="14" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+    <rect x="391" y="172" width="66" height="40" rx="14" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+    <rect x="474" y="172" width="66" height="40" rx="14" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+    <line x1="560" y1="192" x2="632" y2="138" stroke="#4f46e5" stroke-width="2.6"/>
+    <line x1="560" y1="192" x2="646" y2="176" stroke="#4f46e5" stroke-width="2.6"/>
+    <line x1="560" y1="192" x2="646" y2="212" stroke="#4f46e5" stroke-width="2.6"/>
+    <line x1="560" y1="192" x2="630" y2="250" stroke="#4f46e5" stroke-width="2.6"/>
+    <circle cx="635" cy="136" r="6" fill="#e11d48"/><circle cx="650" cy="176" r="6" fill="#e11d48"/>
+    <circle cx="650" cy="212" r="6" fill="#e11d48"/><circle cx="634" cy="252" r="6" fill="#e11d48"/>
+    <line x1="230" y1="115" x2="520" y2="115" stroke="#e11d48" stroke-width="2.4" marker-end="url(#bRed)"/>
+    <text x="375" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#be123c">Direction of Nerve Impulse (Saltatory Conduction)</text>
+    <text x="72" y="96" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3730a3">Dendrites</text>
+    <text x="155" y="258" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3730a3">Cell Body (Soma)</text>
+    <text x="155" y="273" text-anchor="middle" font-size="10" fill="#475569">+ Nucleus &amp; Nissl's granules</text>
+    <text x="341" y="236" text-anchor="middle" font-size="11.5" font-weight="700" fill="#854d0e">Myelin Sheath (Schwann Cell)</text>
+    <line x1="382" y1="205" x2="382" y2="280" stroke="#0f172a" stroke-width="1.4"/>
+    <text x="382" y="295" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Node of Ranvier</text>
+    <text x="635" y="280" text-anchor="middle" font-size="11.5" font-weight="700" fill="#be123c">Axon Terminals</text>
+    <text x="635" y="295" text-anchor="middle" font-size="10" fill="#475569">(Synaptic knobs)</text>
+    
+  <rect x="18" y="350" width="684" height="28" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="360.0" y="368" text-anchor="middle" font-size="11.5" fill="#334155" font-weight="600">Impulse path: Dendrites -&gt; Cell Body (Soma) -&gt; Axon -&gt; Synaptic Knobs -&gt; Next Neuron</text>
+</svg>

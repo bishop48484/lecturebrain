@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 390" width="720" height="390" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="arRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/></marker>
+    <marker id="arBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563eb"/></marker>
+    <marker id="arGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/></marker>
+    <marker id="arPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/></marker>
+    <marker id="arDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f172a"/></marker>
+  </defs>
+  <rect x="0" y="0" width="720" height="390" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="0" y="0" width="720" height="38" rx="12" fill="#0f172a"/>
+  <rect x="0" y="20" width="720" height="18" fill="#0f172a"/>
+  <line x1="0" y1="38" x2="720" y2="38" stroke="#e11d48" stroke-width="2.5"/>
+  <text x="18" y="24" font-size="13.5" font-weight="700" fill="#f8fafc">Convex Lens Ray Diagram - Object at F1</text>
+  <text x="702" y="24" text-anchor="end" font-size="10.5" fill="#fda4af" font-weight="600">LECTUREBRAIN VECTOR DIAGRAM</text>
+  <line x1="28" y1="195" x2="692" y2="195" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="6,4"/>
+<path d="M 360 90 Q 384 195 360 300 Q 336 195 360 90 Z" fill="#e0f2fe" fill-opacity="0.7" stroke="#0284c7" stroke-width="2.2"/>
+<line x1="360" y1="86" x2="360" y2="304" stroke="#0284c7" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="282.0" y1="195" x2="282.0" y2="147.0" stroke="#2563eb" stroke-width="3" marker-end="url(#arBlue)"/>
+<text x="282.0" y="138.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">Object</text>
+<circle cx="360.0" cy="195" r="3.2" fill="#0f172a"/><text x="360.0" y="211" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">O</text>
+<circle cx="282.0" cy="195" r="3.2" fill="#e11d48"/><text x="282.0" y="213" text-anchor="middle" font-size="11" font-weight="700" fill="#e11d48">F1</text>
+<circle cx="204.0" cy="195" r="3.2" fill="#334155"/><text x="204.0" y="213" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">2F1</text>
+<circle cx="438.0" cy="195" r="3.2" fill="#e11d48"/><text x="438.0" y="213" text-anchor="middle" font-size="11" font-weight="700" fill="#e11d48">F2</text>
+<circle cx="516.0" cy="195" r="3.2" fill="#334155"/><text x="516.0" y="213" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">2F2</text>
+<line x1="282.0" y1="147.0" x2="360.0" y2="147.0" stroke="#e11d48" stroke-width="2" marker-end="url(#arRed)"/>
+<line x1="360.0" y1="147.0" x2="578.4" y2="281.4" stroke="#e11d48" stroke-width="2" marker-end="url(#arRed)"/>
+<line x1="282.0" y1="147.0" x2="578.4" y2="329.4" stroke="#7c3aed" stroke-width="2" marker-end="url(#arPurple)"/>
+<text x="530" y="302" font-size="11.5" font-style="italic" fill="#475569">Parallel rays meet at infinity</text>
+  <rect x="18" y="350" width="684" height="28" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/><text x="360.0" y="368" text-anchor="middle" font-size="12" fill="#334155" font-weight="600">Image: At Infinity (parallel refracted rays)</text>
+</svg>

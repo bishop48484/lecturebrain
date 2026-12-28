@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 390" width="720" height="390" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="mDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#0f172a"/></marker>
+    <marker id="mRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#e11d48"/></marker>
+  </defs>
+  <rect x="0" y="0" width="720" height="390" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="0" y="0" width="720" height="38" rx="12" fill="#0f172a"/>
+  <rect x="0" y="20" width="720" height="18" fill="#0f172a"/>
+  <line x1="0" y1="38" x2="720" y2="38" stroke="#6366f1" stroke-width="2.5"/>
+  <text x="18" y="24" font-size="13.5" font-weight="700" fill="#f8fafc">Normal (Gaussian) Distribution &amp; Empirical Rule</text>
+  <text x="702" y="24" text-anchor="end" font-size="10.5" fill="#a5b4fc" font-weight="600">MATHS OFFLINE VECTOR</text>
+  
+    <line x1="72" y1="300" x2="652" y2="300" stroke="#0f172a" stroke-width="2" marker-end="url(#mDark)"/>
+    <polyline points="90.0,299.1 94.5,298.9 99.0,298.7 103.5,298.5 108.0,298.2 112.5,297.9 117.0,297.5 121.5,297.1 126.0,296.6 130.5,296.0 135.0,295.4 139.5,294.6 144.0,293.8 148.5,292.8 153.0,291.7 157.5,290.5 162.0,289.2 166.5,287.6 171.0,286.0 175.5,284.1 180.0,282.0 184.5,279.8 189.0,277.3 193.5,274.5 198.0,271.6 202.5,268.4 207.0,264.9 211.5,261.2 216.0,257.2 220.5,252.9 225.0,248.4 229.5,243.6 234.0,238.6 238.5,233.3 243.0,227.7 247.5,222.0 252.0,216.0 256.5,209.8 261.0,203.5 265.5,197.0 270.0,190.5 274.5,183.9 279.0,177.2 283.5,170.6 288.0,164.0 292.5,157.5 297.0,151.1 301.5,144.9 306.0,139.0 310.5,133.3 315.0,128.0 319.5,123.0 324.0,118.4 328.5,114.2 333.0,110.6 337.5,107.4 342.0,104.8 346.5,102.7 351.0,101.2 355.5,100.3 360.0,100.0 364.5,100.3 369.0,101.2 373.5,102.7 378.0,104.8 382.5,107.4 387.0,110.6 391.5,114.2 396.0,118.4 400.5,123.0 405.0,128.0 409.5,133.3 414.0,139.0 418.5,144.9 423.0,151.1 427.5,157.5 432.0,164.0 436.5,170.6 441.0,177.2 445.5,183.9 450.0,190.5 454.5,197.0 459.0,203.5 463.5,209.8 468.0,216.0 472.5,222.0 477.0,227.7 481.5,233.3 486.0,238.6 490.5,243.6 495.0,248.4 499.5,252.9 504.0,257.2 508.5,261.2 513.0,264.9 517.5,268.4 522.0,271.6 526.5,274.5 531.0,277.3 535.5,279.8 540.0,282.0 544.5,284.1 549.0,286.0 553.5,287.6 558.0,289.2 562.5,290.5 567.0,291.7 571.5,292.8 576.0,293.8 580.5,294.6 585.0,295.4 589.5,296.0 594.0,296.6 598.5,297.1 603.0,297.5 607.5,297.9 612.0,298.2 616.5,298.5 621.0,298.7 625.5,298.9 630.0,299.1" fill="none" stroke="#2563eb" stroke-width="3.2"/>
+    <line x1="360.0" y1="98" x2="360.0" y2="300" stroke="#e11d48" stroke-width="2" stroke-dasharray="5,3"/>
+    <line x1="278.0" y1="178" x2="278.0" y2="300" stroke="#059669" stroke-width="1.6" stroke-dasharray="4,3"/>
+    <line x1="442.0" y1="178" x2="442.0" y2="300" stroke="#059669" stroke-width="1.6" stroke-dasharray="4,3"/>
+    <line x1="196.0" y1="272" x2="196.0" y2="300" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="4,3"/>
+    <line x1="524.0" y1="272" x2="524.0" y2="300" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="4,3"/>
+    <text x="360.0" y="318" text-anchor="middle" font-size="11.5" font-weight="700" fill="#be123c">mu</text>
+    <text x="278.0" y="318" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">-1s</text>
+    <text x="442.0" y="318" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">+1s</text>
+    <text x="196.0" y="318" text-anchor="middle" font-size="11" font-weight="700" fill="#6d28d9">-2s</text>
+    <text x="524.0" y="318" text-anchor="middle" font-size="11" font-weight="700" fill="#6d28d9">+2s</text>
+    <text x="114.0" y="318" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">-3s</text>
+    <text x="606.0" y="318" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">+3s</text>
+    <text x="320.0" y="235" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">34.1%</text>
+    <text x="400.0" y="235" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">34.1%</text>
+    <text x="360.0" y="138" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">&lt;-- 68.2% within +/-1 sigma --&gt;</text>
+    <text x="360.0" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#6d28d9">95.4% within +/-2 sigma  |  99.7% within +/-3 sigma</text>
+    
+  <rect x="18" y="350" width="684" height="28" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="360.0" y="368" text-anchor="middle" font-size="11.5" fill="#334155" font-weight="600">Mean = Median = Mode = mu | Total Area = 1 | Z-score: Z = (X - mu) / sigma</text>
+</svg>

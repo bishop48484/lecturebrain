@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 390" width="720" height="390" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="bRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#e11d48"/></marker>
+    <marker id="bBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#2563eb"/></marker>
+    <marker id="bGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#059669"/></marker>
+    <marker id="bDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#0f172a"/></marker>
+  </defs>
+  <rect x="0" y="0" width="720" height="390" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="0" y="0" width="720" height="38" rx="12" fill="#0f172a"/>
+  <rect x="0" y="20" width="720" height="18" fill="#0f172a"/>
+  <line x1="0" y1="38" x2="720" y2="38" stroke="#10b981" stroke-width="2.5"/>
+  <text x="18" y="24" font-size="13.5" font-weight="700" fill="#f8fafc">Structure of a Typical Animal Cell</text>
+  <text x="702" y="24" text-anchor="end" font-size="10.5" fill="#6ee7b7" font-weight="600">BIOLOGY OFFLINE VECTOR</text>
+  
+    <ellipse cx="360" cy="195" rx="195" ry="125" fill="#fff7ed" stroke="#ea580c" stroke-width="3.2"/>
+    <circle cx="348" cy="186" r="46" fill="#ddd6fe" stroke="#6d28d9" stroke-width="2.6"/>
+    <circle cx="348" cy="186" r="16" fill="#5b21b6"/>
+    <text x="348" y="245" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b21b6">Nucleus &amp; Nucleolus</text>
+    <path d="M 398 158 Q 422 152 414 176 Q 436 184 416 206" fill="none" stroke="#0284c7" stroke-width="3"/>
+    <ellipse cx="242" cy="160" rx="30" ry="15" fill="#fed7aa" stroke="#c2410c" stroke-width="2"/>
+    <path d="M 218 160 Q 230 151 242 160 T 266 160" fill="none" stroke="#c2410c" stroke-width="1.5"/>
+    <ellipse cx="456" cy="245" rx="30" ry="15" fill="#fed7aa" stroke="#c2410c" stroke-width="2"/>
+    <path d="M 248 242 Q 272 232 292 246 M 246 254 Q 272 244 294 258" fill="none" stroke="#db2777" stroke-width="2.8"/>
+    <circle cx="465" cy="148" r="14" fill="#fecdd3" stroke="#e11d48" stroke-width="2"/>
+    <rect x="282" y="106" width="18" height="8" fill="#059669"/><rect x="292" y="100" width="8" height="18" fill="#059669"/>
+    <circle cx="295" cy="215" r="3" fill="#0f172a"/><circle cx="305" cy="222" r="3" fill="#0f172a"/><circle cx="430" cy="195" r="3" fill="#0f172a"/>
+    <line x1="212" y1="160" x2="115" y2="135" stroke="#c2410c" stroke-width="1.4"/><text x="108" y="138" text-anchor="end" font-size="11.5" font-weight="700" fill="#c2410c">Mitochondrion (ATP)</text>
+    <line x1="246" y1="250" x2="115" y2="262" stroke="#db2777" stroke-width="1.4"/><text x="108" y="266" text-anchor="end" font-size="11.5" font-weight="700" fill="#be185d">Golgi Apparatus</text>
+    <line x1="285" y1="108" x2="115" y2="95" stroke="#059669" stroke-width="1.4"/><text x="108" y="99" text-anchor="end" font-size="11.5" font-weight="700" fill="#047857">Centrosome</text>
+    <line x1="479" y1="148" x2="585" y2="128" stroke="#e11d48" stroke-width="1.4"/><text x="592" y="132" font-size="11.5" font-weight="700" fill="#be123c">Lysosome</text>
+    <line x1="422" y1="184" x2="585" y2="184" stroke="#0284c7" stroke-width="1.4"/><text x="592" y="188" font-size="11.5" font-weight="700" fill="#0369a1">Endoplasmic Reticulum</text>
+    <line x1="548" y1="226" x2="585" y2="246" stroke="#ea580c" stroke-width="1.4"/><text x="592" y="250" font-size="11.5" font-weight="700" fill="#c2410c">Plasma Membrane</text>
+    
+  <rect x="18" y="350" width="684" height="28" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="360.0" y="368" text-anchor="middle" font-size="11.5" fill="#334155" font-weight="600">Animal Cells lack cell wall &amp; chloroplasts; contain Centrosome (centrioles) &amp; Lysosomes</text>
+</svg>

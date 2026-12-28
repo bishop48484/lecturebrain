@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 390" width="720" height="390" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="arRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/></marker>
+    <marker id="arBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563eb"/></marker>
+    <marker id="arGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/></marker>
+    <marker id="arPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/></marker>
+    <marker id="arDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f172a"/></marker>
+  </defs>
+  <rect x="0" y="0" width="720" height="390" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="0" y="0" width="720" height="38" rx="12" fill="#0f172a"/>
+  <rect x="0" y="20" width="720" height="18" fill="#0f172a"/>
+  <line x1="0" y1="38" x2="720" y2="38" stroke="#e11d48" stroke-width="2.5"/>
+  <text x="18" y="24" font-size="13.5" font-weight="700" fill="#f8fafc">Total Internal Reflection (TIR) &amp; Critical Angle</text>
+  <text x="702" y="24" text-anchor="end" font-size="10.5" fill="#fda4af" font-weight="600">LECTUREBRAIN VECTOR DIAGRAM</text>
+  <rect x="40" y="185" width="640" height="155" fill="#dbeafe" fill-opacity="0.7"/>
+<line x1="40" y1="185" x2="680" y2="185" stroke="#0284c7" stroke-width="2.2"/>
+<line x1="180" y1="76" x2="180" y2="310" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5,4"/>
+<line x1="360" y1="76" x2="360" y2="310" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5,4"/>
+<line x1="540" y1="76" x2="540" y2="310" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5,4"/>
+<line x1="145" y1="305" x2="180" y2="185" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arBlue)"/>
+<line x1="180" y1="185" x2="255" y2="95" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arBlue)"/>
+<text x="180" y="328" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">i &lt; i_c (Refraction)</text>
+<line x1="292" y1="305" x2="360" y2="185" stroke="#059669" stroke-width="2.4" marker-end="url(#arGreen)"/>
+<line x1="360" y1="185" x2="455" y2="185" stroke="#059669" stroke-width="2.8" marker-end="url(#arGreen)"/>
+<text x="360" y="328" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">i = i_c (r = 90 deg)</text>
+<line x1="450" y1="305" x2="540" y2="185" stroke="#e11d48" stroke-width="2.6" marker-end="url(#arRed)"/>
+<line x1="540" y1="185" x2="630" y2="305" stroke="#e11d48" stroke-width="2.6" marker-end="url(#arRed)"/>
+<text x="540" y="328" text-anchor="middle" font-size="11.5" font-weight="700" fill="#be123c">i &gt; i_c (Total Internal Refl.)</text>
+<text x="64" y="96" font-size="12" font-weight="700" fill="#334155">Rarer (n2)</text>
+<text x="64" y="210" font-size="12" font-weight="700" fill="#0c4a6e">Denser (n1 &gt; n2)</text>
+  <rect x="18" y="350" width="684" height="28" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/><text x="360.0" y="368" text-anchor="middle" font-size="12" fill="#334155" font-weight="600">Condition: Denser to Rarer AND i &gt; i_c where sin i_c = n2 / n1</text>
+</svg>

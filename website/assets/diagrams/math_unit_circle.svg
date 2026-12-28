@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 390" width="720" height="390" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="mDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#0f172a"/></marker>
+    <marker id="mRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#e11d48"/></marker>
+  </defs>
+  <rect x="0" y="0" width="720" height="390" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="0" y="0" width="720" height="38" rx="12" fill="#0f172a"/>
+  <rect x="0" y="20" width="720" height="18" fill="#0f172a"/>
+  <line x1="0" y1="38" x2="720" y2="38" stroke="#6366f1" stroke-width="2.5"/>
+  <text x="18" y="24" font-size="13.5" font-weight="700" fill="#f8fafc">Unit Circle (r = 1) &amp; ASTC Trigonometric Signs</text>
+  <text x="702" y="24" text-anchor="end" font-size="10.5" fill="#a5b4fc" font-weight="600">MATHS OFFLINE VECTOR</text>
+  
+    <line x1="150" y1="194" x2="570" y2="194" stroke="#334155" stroke-width="1.8" marker-end="url(#mDark)"/>
+    <line x1="360" y1="330" x2="360" y2="62" stroke="#334155" stroke-width="1.8" marker-end="url(#mDark)"/>
+    <circle cx="360" cy="194" r="108" fill="#eef2ff" fill-opacity="0.45" stroke="#4f46e5" stroke-width="2.6"/>
+    <line x1="360" y1="194" x2="442.7" y2="124.6" stroke="#e11d48" stroke-width="2.8"/>
+    <line x1="442.7" y1="124.6" x2="442.7" y2="194" stroke="#059669" stroke-width="2.2" stroke-dasharray="4,3"/>
+    <line x1="360" y1="194" x2="442.7" y2="194" stroke="#2563eb" stroke-width="2.6"/>
+    <circle cx="442.7" cy="124.6" r="5" fill="#e11d48"/>
+    <text x="452.7" y="118.6" font-size="12" font-weight="700" fill="#be123c">P(cos t, sin t)</text>
+    <text x="401.4" y="210" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">cos t</text>
+    <text x="450.7" y="163.3" font-size="11.5" font-weight="700" fill="#047857">sin t</text>
+    <text x="530" y="102" font-size="12.5" font-weight="800" fill="#047857">Q1: ALL (+)</text>
+    <text x="190" y="102" text-anchor="end" font-size="12.5" font-weight="800" fill="#1d4ed8">Q2: SIN, CSC (+)</text>
+    <text x="190" y="294" text-anchor="end" font-size="12.5" font-weight="800" fill="#b45309">Q3: TAN, COT (+)</text>
+    <text x="530" y="294" font-size="12.5" font-weight="800" fill="#be123c">Q4: COS, SEC (+)</text>
+    <text x="478" y="188" font-size="11" font-weight="700" fill="#334155">(1, 0) 0 deg</text>
+    <text x="368" y="78" font-size="11" font-weight="700" fill="#334155">(0, 1) pi/2</text>
+    <text x="244" y="188" text-anchor="end" font-size="11" font-weight="700" fill="#334155">(-1, 0) pi</text>
+    <text x="368" y="318" font-size="11" font-weight="700" fill="#334155">(0, -1) 3pi/2</text>
+    
+  <rect x="18" y="350" width="684" height="28" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="360.0" y="368" text-anchor="middle" font-size="11.5" fill="#334155" font-weight="600">Identity: sin^2(t) + cos^2(t) = 1 | ASTC: All Silver Tea Cups</text>
+</svg>
