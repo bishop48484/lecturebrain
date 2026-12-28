@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LectureBrain — AI Lecture Notes for Hinglish &amp; English Classes</title>
+  <meta name="description" content="Free local-first Windows desktop app that listens to Hinglish &amp; English YouTube or live lectures, reads slides, and generates clean exam notes, quizzes, and PDFs." />
+  <meta property="og:title" content="LectureBrain — Live AI Lecture Notes for Windows" />
+  <meta property="og:description" content="Turn Hinglish &amp; English video lectures into structured English notes, formulas, flashcards, and clean PDFs in real time." />
+  <meta property="og:type" content="website" />
+  <style>
+
+:root {
+  --bg: #090b12;
+  --surface: #111524;
+  --surface-2: #161b2e;
+  --border: rgba(148, 163, 184, 0.16);
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #e11d48;
+  --accent-2: #8b5cf6;
+  --ok: #22c55e;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: radial-gradient(circle at 18% 0%, rgba(225,29,72,0.14), transparent 38%),
+              radial-gradient(circle at 85% 12%, rgba(139,92,246,0.14), transparent 40%),
+              var(--bg);
+  color: var(--text);
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+a { color: #fda4af; text-decoration: none; }
+a:hover { color: #ffffff; }
+.wrap { max-width: 1060px; margin: 0 auto; padding: 0 22px; }
+nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 0; border-bottom: 1px solid var(--border);
+}
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 800; font-size: 18px; letter-spacing: 0.4px; color: var(--text);
+}
+.brand-badge {
+  width: 34px; height: 34px; border-radius: 9px;
+  background: linear-gradient(135deg, #e11d48, #8b5cf6);
+  display: grid; place-items: center; font-weight: 900; font-size: 14px; color: #fff;
+}
+.brand span { color: #fb7185; }
+.nav-links { display: flex; gap: 20px; align-items: center; font-size: 14px; color: var(--muted); }
+.nav-links a { color: var(--muted); font-weight: 500; }
+.nav-links a:hover { color: var(--text); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px 24px; border-radius: 12px; font-weight: 700; font-size: 15px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.btn:hover { transform: translateY(-1px); border-color: rgba(248,113,113,0.5); color: #fff; }
+.btn-primary {
+  background: linear-gradient(135deg, #e11d48, #be123c);
+  border-color: rgba(251,113,133,0.45);
+  box-shadow: 0 12px 30px rgba(225,29,72,0.32);
+}
+.btn-primary:hover { box-shadow: 0 16px 36px rgba(225,29,72,0.45); }
+.card {
+  background: rgba(17, 21, 36, 0.84); border: 1px solid var(--border);
+  border-radius: 18px; padding: 24px;
+}
+footer {
+  margin-top: 72px; padding: 28px 0 40px; border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px;
+  font-size: 13px; color: var(--muted);
+}
+
+    .hero { text-align: center; padding: 72px 0 42px; max-width: 760px; margin: 0 auto; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      background: rgba(225,29,72,0.14); border: 1px solid rgba(251,113,133,0.35); color: #fda4af;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 16px; font-size: clamp(34px, 5vw, 54px); line-height: 1.1;
+      letter-spacing: -0.02em; font-weight: 900;
+    }
+    .grad {
+      background: linear-gradient(90deg, #fb7185, #c084fc, #38bdf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p { font-size: 17px; color: var(--muted); margin: 0 auto 28px; max-width: 620px; }
+    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .meta-line { margin-top: 14px; font-size: 13px; color: var(--muted); }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px; margin-top: 46px;
+    }
+    .feat h3 { margin: 0 0 8px; font-size: 16.5px; color: var(--text); }
+    .feat p { margin: 0; font-size: 14px; color: var(--muted); }
+    .steps {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px; margin-top: 18px;
+    }
+    .step-num {
+      display: inline-block; font-size: 12px; font-weight: 800; color: #fda4af;
+      background: rgba(225,29,72,0.15); padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .section-title { text-align: center; margin: 64px 0 8px; font-size: 26px; font-weight: 800; }
+    .section-sub { text-align: center; margin: 0 0 24px; font-size: 14.5px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="/">
+        <div class="brand-badge">LB</div>
+        <div>LECTURE<span>BRAIN</span></div>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="/privacy">Privacy</a>
+        <a href="https://github.com/bishop48484/lecturebrain" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="pill" id="verBadge">Windows 10 / 11 &middot; Open Source &middot; v1.0.0</div>
+      <h1>Watch Lectures.<br/><span class="grad">Let AI Write Your Notes.</span></h1>
+      <p>LectureBrain runs side-by-side with YouTube or online classes, listens to Hinglish &amp; English speech, reads slides and boards, and builds structured English notes, quizzes, and PDFs automatically.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" id="dlBtn" href="https://github.com/bishop48484/lecturebrain/releases/latest">
+          Download for Windows (.exe)
+        </a>
+        <a class="btn" href="https://github.com/bishop48484/lecturebrain" target="_blank" rel="noopener">
+          View Source on GitHub
+        </a>
+      </div>
+      <div class="meta-line" id="dlMeta">Free forever &middot; No admin rights required &middot; Auto-updates built in</div>
+    </section>
+
+    <section id="features" class="grid">
+      <div class="card feat">
+        <h3>Built for Hinglish &amp; Indian Exams</h3>
+        <p>Understands natural Hinglish teaching from YouTube, JEE, NEET, GATE, and university classes and outputs crisp English study notes.</p>
+      </div>
+      <div class="card feat">
+        <h3>Reads Slides, Diagrams &amp; Boards</h3>
+        <p>Captures the lecture screen alongside audio so equations, formulas, and whiteboard steps never get missed.</p>
+      </div>
+      <div class="card feat">
+        <h3>Exam Notes, Quizzes &amp; Anki Cards</h3>
+        <p>Switch between Smart Exam Notes, Deep-Dive, Quick Revision Sheets, timed practice quizzes, and 1-click Anki flashcards.</p>
+      </div>
+      <div class="card feat">
+        <h3>Local-First &amp; Private by Design</h3>
+        <p>Your lecture audio and free Gemini/Groq API keys stay strictly on your own PC. Sync notes to the cloud only when signed in.</p>
+      </div>
+      <div class="card feat">
+        <h3>Clean PDF Export &amp; Highlights</h3>
+        <p>Highlight high-yield lines in yellow and export crisp, printer-ready PDFs with proper formulas and flowcharts.</p>
+      </div>
+      <div class="card feat">
+        <h3>100% Offline Mode Supported</h3>
+        <p>Use free Google Gemini or Groq keys, or connect local Ollama on your laptop for zero-cloud note generation.</p>
+      </div>
+    </section>
+
+    <h2 id="how-it-works" class="section-title">Ready in under 60 seconds</h2>
+    <p class="section-sub">No terminal commands, no Python installation, no credit card.</p>
+    <section class="steps">
+      <div class="card">
+        <span class="step-num">STEP 1</span>
+        <h3 style="margin:0 0 6px;">Install LectureBrain</h3>
+        <p style="margin:0; font-size:14px; color:var(--muted);">Run <code>LectureBrain_Setup.exe</code> and sign in with Google, GitHub, Microsoft, or Email.</p>
+      </div>
+      <div class="card">
+        <span class="step-num">STEP 2</span>
+        <h3 style="margin:0 0 6px;">Follow the 3-Step Wizard</h3>
+        <p style="margin:0; font-size:14px; color:var(--muted);">Pick your note style, paste a free Gemini/Groq key (or local Ollama), and verify speakers automatically.</p>
+      </div>
+      <div class="card">
+        <span class="step-num">STEP 3</span>
+        <h3 style="margin:0 0 6px;">Play Class &amp; Hit Start</h3>
+        <p style="margin:0; font-size:14px; color:var(--muted);">Put your lecture on the left half of your screen and watch clean notes build live on the right.</p>
+      </div>
+    </section>
+
+    <footer>
+      <div>&copy; 2026 LectureBrain &middot; Open-source desktop study companion.</div>
+      <div style="display:flex; gap:18px;">
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Use</a>
+        <a href="mailto:lecturebrain.support@gmail.com">Support</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (async function syncLatestRelease() {
+      const btn = document.getElementById("dlBtn");
+      const badge = document.getElementById("verBadge");
+      const meta = document.getElementById("dlMeta");
+      try {
+        const r = await fetch("https://api.github.com/repos/bishop48484/lecturebrain/releases/latest");
+        if (r.ok) {
+          const rel = await r.json();
+          const tag = rel.tag_name || "v1.0.0";
+          const exe = (rel.assets || []).find(a => a.name.toLowerCase().endsWith(".exe"));
+          if (exe && exe.browser_download_url) {
+            btn.href = exe.browser_download_url;
+            const mb = (exe.size / (1024 * 1024)).toFixed(1);
+            badge.textContent = "Windows 10 / 11 \u00b7 Open Source \u00b7 " + tag;
+            meta.textContent = "Latest installer (" + mb + " MB) \u00b7 Free forever \u00b7 Auto-updates built in";
+            return;
+          }
+        }
+      } catch (e) {}
+      try {
+        const vr = await fetch("/version.json");
+        if (vr.ok) {
+          const v = await vr.json();
+          if (v.version) badge.textContent = "Windows 10 / 11 \u00b7 Open Source \u00b7 v" + v.version;
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "version": "1.0.0",
+  "tag": "v1.0.0",
+  "release_notes": "Initial public release with Google, GitHub, Microsoft & Email login, Welcome Wizard, and Auto-Updater.",
+  "download_url": "https://github.com/bishop48484/lecturebrain/releases/latest/download/LectureBrain_Setup.exe",
+  "release_page": "https://github.com/bishop48484/lecturebrain/releases/latest"
+}
