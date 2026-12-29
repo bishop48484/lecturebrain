@@ -98,7 +98,7 @@ def _write_apply_script(ps_path: pathlib.Path):
     q = chr(34)
     lines = [
         "param([int]$OldPid, [string]$SetupExe, [string]$InstallDir)",
-        "$deadline = (Get-Date).AddSeconds(25)",
+        "$logPath = Join-Path $env:LOCALAPPDATA \"LectureBrain\update_apply.log\"", "Start-Transcript -Path $logPath -Force -ErrorAction SilentlyContinue | Out-Null","$deadline = (Get-Date).AddSeconds(25)",
         "while ((Get-Process -Id $OldPid -ErrorAction SilentlyContinue) -and ((Get-Date) -lt $deadline)) { Start-Sleep -Milliseconds 300 }",
         "Start-Sleep -Milliseconds 500",
         "$argsList = @(" + q + "/VERYSILENT" + q + ", " + q + "/SUPPRESSMSGBOXES" + q + ", " + q + "/NORESTART" + q + ", " + q + "/CLOSEAPPLICATIONS" + q + ", " + q + "/FORCECLOSEAPPLICATIONS" + q + ")",
