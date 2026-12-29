@@ -95,23 +95,54 @@ def _set_state(**kw):
     with _LOCK:
         _STATE.update(kw)
 def _write_apply_script(ps_path: pathlib.Path):
-    q = chr(34)
     lines = [
         "param([int]$OldPid, [string]$SetupExe, [string]$InstallDir)",
-        "$logPath = Join-Path $env:LOCALAPPDATA \"LectureBrain\update_apply.log\"", "Start-Transcript -Path $logPath -Force -ErrorAction SilentlyContinue | Out-Null","$deadline = (Get-Date).AddSeconds(25)",
-        "while ((Get-Process -Id $OldPid -ErrorAction SilentlyContinue) -and ((Get-Date) -lt $deadline)) { Start-Sleep -Milliseconds 300 }",
-        "Start-Sleep -Milliseconds 500",
-        "$argsList = @(" + q + "/VERYSILENT" + q + ", " + q + "/SUPPRESSMSGBOXES" + q + ", " + q + "/NORESTART" + q + ", " + q + "/CLOSEAPPLICATIONS" + q + ", " + q + "/FORCECLOSEAPPLICATIONS" + q + ")",
-        "if ($InstallDir) { $argsList += (" + q + "/DIR=" + q + " + [char]34 + $InstallDir + [char]34) }",
-        "try { Start-Process -FilePath $SetupExe -ArgumentList $argsList -Wait } catch {}",
-        "$exePath = if ($InstallDir) { Join-Path $InstallDir " + q + "LectureBrain.exe" + q + " } else { " + q + q + " }",
-        "if (-not $exePath -or -not (Test-Path $exePath)) { $exePath = @(" + q + "$env:LOCALAPPDATA\\Programs\\LectureBrain\\LectureBrain.exe" + q + ", " + q + "C:\\Program Files\\LectureBrain\\LectureBrain.exe" + q + ", " + q + "C:\\Program Files (x86)\\LectureBrain\\LectureBrain.exe" + q + ") | Where-Object { Test-Path $_ } | Select-Object -First 1 }",
-        "if ($exePath -and (Test-Path $exePath)) { Start-Process -FilePath $exePath -WorkingDirectory (Split-Path $exePath -Parent) }",
-        "Start-Sleep -Seconds 2",
-        "Remove-Item $SetupExe -Force -ErrorAction SilentlyContinue",
-        "Remove-Item $MyInvocation.MyCommand.Path -Force -ErrorAction SilentlyContinue",
-    ]
-    ps_path.write_text("\n".join(lines), encoding="utf-8")
+        "$ErrorActionPreference = 'Continue'",
+        "$logDir = Join-Path $env:LOCALAPPDATA 'LectureBrain'",
+        "New-Item -ItemType Directory -Path $logDir -Force | Out-Null",
+        "$log = Join-Path $logDir 'update_apply.log'",
+        "$innoLog = Join-Path $logDir 'inno_setup.log'",
+        "function Log([string]$m) { Add-Content -Path $log -Value ('[' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + '] ' + $m) -Encoding UTF8 }",
+        "Log ('START OldPid=' + $OldPid + ' Setup=' + $SetupExe + ' InstallDir=' + $InstallDir)",
+        "$deadline = (Get-Date).AddSeconds(30)",
+        "while ($OldPid -gt 0 -and (Get-Process -Id $OldPid -ErrorAction SilentlyContinue) -and ((Get-Date) -lt $deadline)) { Start-Sleep -Milliseconds 300 }",
+        "if ($OldPid -gt 0 -and (Get-Process -Id $OldPid -ErrorAction SilentlyContinue)) { Stop-Process -Id $OldPid -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 1 }",
+        "Start-Sleep -Milliseconds 600",
+        "$cleanDir = ($InstallDir -replace '\"', '').TrimEnd([char]92)",
+        "$q = [char]34",
+        "$argStr = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /FORCECLOSEAPPLICATIONS /LOG=' + $q + $innoLog + $q",
+        "if ($cleanDir) { $argStr += ' /DIR=' + $q + $cleanDir + $q }",
+        "Log ('ARGS: ' + $argStr)",
+        "$exitCode = -1",
+        "try {",
+        "  $psi = New-Object System.Diagnostics.ProcessStartInfo",
+        "  $psi.FileName = $SetupExe",
+        "  $psi.Arguments = $argStr",
+        "  $psi.UseShellExecute = $false",
+        "  $psi.CreateNoWindow = $true",
+        "  $proc = [System.Diagnostics.Process]::Start($psi)",
+        "  if ($proc) { $proc.WaitForExit(); $exitCode = $proc.ExitCode }",
+        "} catch { Log ('SETUP_EXC: ' + $_.Exception.Message) }",
+        "Log ('SETUP_EXIT=' + $exitCode)",
+        "$exePath = if ($cleanDir) { Join-Path $cleanDir 'LectureBrain.exe' } else { '' }",
+        "if (-not $exePath -or -not (Test-Path $exePath)) {",
+        "  $exePath = @(\"$env:LOCALAPPDATA\\Programs\\LectureBrain\\LectureBrain.exe\", 'C:\\Program Files\\LectureBrain\\LectureBrain.exe', 'C:\\Program Files (x86)\\LectureBrain\\LectureBrain.exe') | Where-Object { Test-Path $_ } | Select-Object -First 1",
+        "}",
+        "if ($exePath -and (Test-Path $exePath)) {",
+        "foreach ($v in @('_MEIPASS2','_PYI_APPLICATION_HOME_DIR','_PYI_ARCHIVE_FILE','_PYI_SPLASH_IPC','PYTHONHOME','PYTHONPATH')) { Remove-Item ('Env:' + $v) -ErrorAction SilentlyContinue }",
+        "  Log ('RELAUNCH: ' + $exePath + ' size=' + (Get-Item $exePath).Length)",
+        "  try { Start-Process -FilePath $exePath -WorkingDirectory (Split-Path $exePath -Parent) } catch { Log ('RELAUNCH_EXC: ' + $_.Exception.Message); Start-Process 'explorer.exe' -ArgumentList ($q + $exePath + $q) }",
+        "} else { Log 'RELAUNCH_ERROR: exe not found' }",
+        "Start-Sleep -Seconds 3",
+        "if ($exitCode -eq 0) {",
+        "  Remove-Item $SetupExe -Force -ErrorAction SilentlyContinue",
+        "  Remove-Item $MyInvocation.MyCommand.Path -Force -ErrorAction SilentlyContinue",
+        "}",
+        "Log 'DONE'"
+]
+    ps_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def _worker_update(url: str, expected_sha: str, version: str):
     td = pathlib.Path(tempfile.gettempdir()) / "LectureBrain_Update"
     td.mkdir(parents=True, exist_ok=True)
@@ -158,9 +189,27 @@ def _worker_update(url: str, expected_sha: str, version: str):
         ps_path = td / "apply_update.ps1"
         _write_apply_script(ps_path)
         _set_state(phase="installing", progress=100, message=f"Installing v{safe_v} silently and restarting...")
-        cflags = 0x00000008 | 0x00000200 | 0x08000000
-        subprocess.Popen(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", str(ps_path), "-OldPid", str(os.getpid()), "-SetupExe", str(setup_exe), "-InstallDir", install_dir], creationflags=cflags, close_fds=True)
-        time.sleep(1.8)
+        import ctypes as _ct
+        ps_exe = str(pathlib.Path(os.environ.get("SystemRoot", "C:\\Windows")) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe")
+        if not pathlib.Path(ps_exe).exists(): ps_exe = "powershell.exe"
+        clean_dir = str(install_dir).rstrip("\\")
+        arg_str = f'-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{ps_path}" -OldPid {os.getpid()} -SetupExe "{setup_exe}" -InstallDir "{clean_dir}"'
+        sp_log = pathlib.Path(os.environ.get("LOCALAPPDATA", str(td))) / "LectureBrain" / "updater_spawn.log"
+        sp_log.parent.mkdir(parents=True, exist_ok=True)
+        shell_ok = False
+        try:
+            _se = _ct.windll.shell32.ShellExecuteW
+            _se.restype = _ct.c_size_t
+            rc = int(_se(None, "open", ps_exe, arg_str, str(td), 0))
+            shell_ok = rc > 32
+            sp_log.write_text(f"ShellExecuteW rc={rc} ps={ps_exe}\nargs={arg_str}\n", encoding="utf-8")
+        except Exception as _se_err:
+            sp_log.write_text(f"ShellExecuteW err={_se_err}\n", encoding="utf-8")
+        if not shell_ok:
+            cflags = 0x00000200 | 0x08000000
+            subprocess.Popen([ps_exe, "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", str(ps_path), "-OldPid", str(os.getpid()), "-SetupExe", str(setup_exe), "-InstallDir", clean_dir], cwd=str(td), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=cflags, close_fds=True)
+            with open(sp_log, "a", encoding="utf-8") as _lf: _lf.write("Fallback Popen launched\n")
+        time.sleep(2.8)
         os._exit(0)
     except Exception as exc:
         _set_state(phase="error", progress=0, message="", error=str(exc))
