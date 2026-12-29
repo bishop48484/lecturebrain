@@ -627,7 +627,7 @@
     var isPdf = mode === "pdf";
     document.getElementById("qcTitle").textContent = isPdf ? "Import Class PDF" : (isVoice ? "Voice Note" : "Scan Photo");
     document.getElementById("qcHint").textContent = isPdf
-      ? "Pick your PW, Unacademy, or coaching board notes PDF (up to 15 MB) to convert into clean Ink notes."
+      ? "Pick your coaching board notes PDF (up to 15 MB) to convert into clean Ink notes."
       : (isVoice
         ? "Record a live class (Hinglish supported) or pick an audio file to convert into clean Ink notes."
         : "Snap a whiteboard, slide, or textbook page to convert into clean Ink notes.");
@@ -1722,7 +1722,7 @@
           if (!ab64) continue;
           var ap = "You are LectureBrain's Hinglish Lecture Engine. Listen carefully to this coaching lecture audio segment (part " + (ai + 1) + " of " + audios.length + ", spoken in Hinglish / Hindi + English).\n"
             + "Subject: " + (detail.subject || "Study") + " | Chapter: " + (detail.chapter || "Lecture") + "\n"
-            + "CRITICAL RULES FOR PROTECTED COACHING APPS (PW / Unacademy):\n"
+            + "CRITICAL RULES FOR PROTECTED COACHING APPS (Coaching Apps):\n"
             + "1. Understand all Hinglish explanations cleanly and write clear English exam-ready Ink Markdown notes.\n"
             + "2. Whenever the teacher verbally explains or points to an equation, law, derivation, or sign convention (e.g., 'delta U barabar q plus w'), RECONSTRUCT the complete, exact textbook formula in LaTeX ($...$) and state exact units/conditions so the student has zero gaps.\n"
             + "3. If the teacher refers to a complex visual graph/diagram that cannot be seen in audio, add a short note '> [!NOTE] Verify diagram from class PDF' so nothing is missed.\n"

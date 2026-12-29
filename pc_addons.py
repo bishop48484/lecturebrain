@@ -290,6 +290,331 @@ def _sb_req(
     return code, res
 
 
+
+
+def _load_tombstones(base_dir: Path) -> List[str]:
+    arr = _read_json(base_dir / "deleted_sessions.json", [])
+    return [str(x) for x in arr if x] if isinstance(arr, list) else []
+
+
+def _save_tombstones(base_dir: Path, ids: List[str]) -> None:
+    uniq = sorted(set(str(x) for x in ids if x))[-500:]
+    _write_json(base_dir / "deleted_sessions.json", uniq)
+
+
+def tombstone_and_delete_cloud(base_dir: Path, app_dir: Path, sid: str) -> Dict[str, Any]:
+    safe = re.sub(r"[^A-Za-z0-9_-]+", "_", str(sid or "").strip())
+    if not safe:
+        return {"ok": False}
+    tombs = _load_tombstones(base_dir)
+    if safe not in tombs:
+        tombs.append(safe)
+        _save_tombstones(base_dir, tombs)
+    mp = base_dir / "addons_meta.json"
+    meta = _read_json(mp, {})
+    if isinstance(meta, dict) and safe in meta:
+        meta.pop(safe, None)
+        _write_json(mp, meta)
+    url, key, sess, sess_path = _load_supabase_ctx(base_dir, app_dir)
+    if url and key and sess.get("access_token") and sess.get("id"):
+        uid = urllib.parse.quote(str(sess["id"]), safe="")
+        q_sid = urllib.parse.quote(safe, safe="")
+        for ep in (
+            f"/rest/v1/lb_cloud_notes?id=eq.{q_sid}&user_id=eq.{uid}",
+            f"/rest/v1/lecture_notes?session_id=eq.{q_sid}&user_id=eq.{uid}",
+        ):
+            try:
+                _sb_req(url, key, sess, sess_path, ep, method="DELETE")
+            except Exception:
+                pass
+    return {"ok": True, "tombstoned": safe}
+
+
+def _sanitize_svg(raw_text: str) -> str:
+    txt = str(raw_text or "").strip()
+    m = re.search(r"<svg\b[\s\S]*?</svg>", txt, re.I)
+    if not m:
+        return ""
+    svg = m.group(0)
+    svg = re.sub(r"<script\b[\s\S]*?</script>", "", svg, flags=re.I)
+    svg = re.sub(r"<foreignObject\b[\s\S]*?</foreignObject>", "", svg, flags=re.I)
+    svg = re.sub(r"""\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""", "", svg, flags=re.I)
+    svg = re.sub(r"""(?:xlink:)?href\s*=\s*["']\s*(?:javascript:|https?:|data:)[^"']*["']""", "", svg, flags=re.I)
+    if "xmlns=" not in svg.split(">", 1)[0]:
+        svg = re.sub(r"<svg\b", '<svg xmlns="http://www.w3.org/2000/svg"', svg, count=1, flags=re.I)
+    if "viewBox=" not in svg.split(">", 1)[0]:
+        svg = re.sub(r"<svg\b", '<svg viewBox="0 0 720 420"', svg, count=1, flags=re.I)
+    return svg.strip()
+
+
+
+
+
+
+def _safe_uid_folder(uid: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_-]+", "_", str(uid or "").strip())[:64]
+
+
+def _stash_workspace(base_dir: Path, sessions_dir: Path, owner_uid: str) -> None:
+    import shutil as _sh
+    safe = _safe_uid_folder(owner_uid)
+    if not safe:
+        return
+    vault = base_dir / "accounts" / safe
+    v_sess = vault / "sessions"
+    if v_sess.exists():
+        _sh.rmtree(v_sess, ignore_errors=True)
+    vault.mkdir(parents=True, exist_ok=True)
+    if sessions_dir.exists():
+        _sh.copytree(sessions_dir, v_sess, dirs_exist_ok=True)
+    for fn in ("profile.json", "addons_meta.json", "mistakes.json", "deleted_sessions.json"):
+        src = base_dir / fn
+        if src.exists():
+            _sh.copy2(src, vault / fn)
+
+
+def _clear_active_workspace(base_dir: Path, sessions_dir: Path) -> None:
+    import shutil as _sh
+    if sessions_dir.exists():
+        for ch in list(sessions_dir.iterdir()):
+            try:
+                if ch.is_dir():
+                    _sh.rmtree(ch, ignore_errors=True)
+                else:
+                    ch.unlink(missing_ok=True)
+            except Exception:
+                pass
+    for fn in ("profile.json", "addons_meta.json", "mistakes.json", "deleted_sessions.json"):
+        try:
+            (base_dir / fn).unlink(missing_ok=True)
+        except Exception:
+            pass
+
+
+def switch_account_workspace(base_dir: Path, config_path: Path, sessions_dir: Path, new_uid: str) -> bool:
+    """Isolate local sessions per account so switching/creating an account NEVER leaks old notes."""
+    import shutil as _sh
+    owner_file = base_dir / "active_account.json"
+    cur_owner = str(_read_json(owner_file, {}).get("uid") or "").strip()
+    new_uid = str(new_uid or "").strip()
+    if cur_owner == new_uid:
+        return False
+
+    # 1. Stash previous account's local workspace safely (if it belonged to a real account)
+    if cur_owner:
+        _stash_workspace(base_dir, sessions_dir, cur_owner)
+
+    # 2. Clear active workspace cleanly so zero notes leak to the next user
+    _clear_active_workspace(base_dir, sessions_dir)
+
+    # 3. Restore new account's stashed workspace if they logged in on this PC before
+    restored = False
+    if new_uid:
+        vault = base_dir / "accounts" / _safe_uid_folder(new_uid)
+        if vault.exists():
+            v_sess = vault / "sessions"
+            if v_sess.exists():
+                _sh.copytree(v_sess, sessions_dir, dirs_exist_ok=True)
+            for fn in ("profile.json", "addons_meta.json", "mistakes.json", "deleted_sessions.json"):
+                if (vault / fn).exists():
+                    _sh.copy2(vault / fn, base_dir / fn)
+            restored = True
+        else:
+            # Brand-new account on this PC -> reset onboarding wizard flag so 3-step guide + tour run cleanly!
+            cfg = _read_json(config_path, {})
+            if isinstance(cfg, dict):
+                cfg["onboarding_complete"] = False
+                _write_json(config_path, cfg)
+
+    _write_json(owner_file, {"uid": new_uid, "switched_at": int(time.time() * 1000), "restored": restored})
+    return True
+
+
+def clear_local_account_state(
+    base_dir: Path,
+    app_dir: Path,
+    config_path: Path,
+    sessions_dir: Path,
+    wipe_data: bool = False,
+) -> Dict[str, Any]:
+    import shutil as _sh
+    url, key, sess, sess_path = _load_supabase_ctx(base_dir, app_dir)
+    # Revoke Supabase session best-effort
+    if url and key and sess.get("access_token"):
+        try:
+            if wipe_data and sess.get("id"):
+                uid = urllib.parse.quote(str(sess["id"]), safe="")
+                for ep in (
+                    f"/rest/v1/lb_cloud_notes?user_id=eq.{uid}",
+                    f"/rest/v1/lecture_notes?user_id=eq.{uid}",
+                ):
+                    try:
+                        _sb_req(url, key, sess, sess_path, ep, method="DELETE")
+                    except Exception:
+                        pass
+            _sb_req(url, key, sess, sess_path, "/auth/v1/logout", method="POST", payload={})
+        except Exception:
+            pass
+    prev_uid = str(sess.get("id") or _read_json(base_dir / "active_account.json", {}).get("uid") or "").strip()
+    if not wipe_data and prev_uid:
+        _stash_workspace(base_dir, sessions_dir, prev_uid)
+    elif wipe_data and prev_uid:
+        _sh.rmtree(base_dir / "accounts" / _safe_uid_folder(prev_uid), ignore_errors=True)
+    _clear_active_workspace(base_dir, sessions_dir)
+    _write_json(base_dir / "active_account.json", {"uid": "", "switched_at": int(time.time() * 1000)})
+    try:
+        (base_dir / "user_session.json").unlink(missing_ok=True)
+    except Exception:
+        pass
+    if wipe_data:
+        for fn in ("addons_meta.json", "mistakes.json", "deleted_sessions.json"):
+            try:
+                (base_dir / fn).unlink(missing_ok=True)
+            except Exception:
+                pass
+        if sessions_dir and sessions_dir.exists():
+            for child in list(sessions_dir.iterdir()):
+                try:
+                    if child.is_dir():
+                        _sh.rmtree(child, ignore_errors=True)
+                    else:
+                        child.unlink(missing_ok=True)
+                except Exception:
+                    pass
+        # Reset onboarding_complete so a fresh account runs the 3-step login wizard cleanly
+        cfg = _read_json(config_path, {})
+        if isinstance(cfg, dict):
+            cfg["onboarding_complete"] = False
+            _write_json(config_path, cfg)
+    return {"ok": True, "wiped": wipe_data}
+
+
+def _http_bytes(url: str, timeout: int = 18) -> Tuple[int, bytes, str]:
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "LectureBrain/1.4 (Educational Study App; https://lecturebrain.pages.dev)"},
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            ctype = str(resp.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+            return resp.status, resp.read(), ctype
+    except urllib.error.HTTPError as he:
+        return he.code, b"", ""
+    except Exception:
+        return 0, b"", ""
+
+
+def _search_wikimedia_diagram(query: str) -> Optional[Dict[str, Any]]:
+    q_clean = re.sub(r"[^A-Za-z0-9\s\-+()]", " ", str(query or "")).strip()
+    if not q_clean:
+        return None
+    stop = {"the","a","an","of","in","on","at","to","for","with","and","or","its","their","by","from","cross","section","diagram","showing","labeled","labelled","detailed","simple","human","structure","surrounding","draw","make","please"}
+    core = [w for w in re.findall(r"[A-Za-z0-9]+", q_clean.lower()) if len(w) > 2 and w not in stop]
+    queries = []
+    if len(q_clean.split()) <= 5:
+        queries.extend([q_clean + " diagram", q_clean])
+    if len(core) >= 2:
+        queries.append(" ".join(core[:3]) + " diagram")
+        queries.append(" ".join(core[:2]))
+    if core:
+        queries.append(core[0] + " diagram")
+    queries = list(dict.fromkeys(q.strip() for q in queries if q.strip()))
+    for q_try in queries:
+        qs = urllib.parse.urlencode({
+            "action": "query",
+            "generator": "search",
+            "gsrnamespace": "6",
+            "gsrlimit": "12",
+            "gsrsearch": q_try,
+            "prop": "imageinfo",
+            "iiprop": "url|mime|size",
+            "iiurlwidth": "1100",
+            "format": "json",
+        })
+        code, data = _http_json(
+            "https://commons.wikimedia.org/w/api.php?" + qs,
+            headers={"User-Agent": "LectureBrain/1.4 (Educational Study App; https://lecturebrain.pages.dev)"},
+            timeout=15,
+        )
+        if code != 200 or not isinstance(data, dict):
+            continue
+        pages = ((data.get("query") or {}).get("pages") or {}).values()
+        best = None
+        best_score = -999
+        for pg in pages:
+            title = str(pg.get("title") or "")
+            tl = title.lower()
+            ii_list = pg.get("imageinfo") or []
+            if not ii_list:
+                continue
+            ii = ii_list[0]
+            mime = str(ii.get("mime") or "").lower()
+            if not (mime.startswith("image/svg") or mime in ("image/png", "image/jpeg")):
+                continue
+            # Filter out non-English or irrelevant files
+            if re.search(r"[-_\s](fr|de|es|ru|ar|zh|ja|ko|pt|it|pl|nl|tr|uk|he|fa|hi|ta|te|bn|ca|cs|sv|hu|ro|vi)\.(svg|png|jpg)$", tl):
+                continue
+            if any(bad in tl for bad in ("logo", "icon", "flag", "map_of", "coat_of_arms", "portrait", "photo", "statue", "stamp", "coin")):
+                continue
+            w = int(ii.get("width") or 0)
+            h = int(ii.get("height") or 0)
+            if w and h and (w < 240 or h < 180):
+                continue
+            score = 0
+            if "svg" in mime:
+                score += 35
+            elif mime == "image/png":
+                score += 20
+            if any(k in tl for k in ("diagram", "scheme", "schematic", "anatomy", "structure", "labeled", "labelled", "cycle", "cross_section")):
+                score += 25
+            if re.search(r"[-_\s]en\.(svg|png)$", tl):
+                score += 20
+            if any(k in tl for k in ("unlabeled", "blank", "no_labels", "unlabelled", "mute", "numbered")):
+                score -= 22
+            if "openstax" in tl or "baus" in tl or "cnxx" in tl or "gray" in tl:
+                score += 18
+            # Boost matching query words
+            for tok in re.findall(r"[a-z]{3,}", q_clean.lower()):
+                if tok in tl:
+                    score += 8
+            if score > best_score:
+                best_score = score
+                best = (title, ii, mime)
+        if best and best_score >= 18:
+            title, ii, mime = best
+            dl_url = str(ii.get("thumburl") or ii.get("url") or "").strip()
+            if not dl_url:
+                continue
+            sc, raw_b, ctype = _http_bytes(dl_url, timeout=18)
+            if sc == 200 and raw_b and len(raw_b) < 6_000_000:
+                if "svg" in ctype or dl_url.lower().endswith(".svg"):
+                    svg_txt = _sanitize_svg(raw_b.decode("utf-8", errors="ignore"))
+                    if svg_txt:
+                        clean_title = re.sub(r"^File:", "", title, flags=re.I)
+                        clean_title = re.sub(r"\.[^.]+$", "", clean_title).replace("_", " ").strip()
+                        return {
+                            "title": clean_title[:70],
+                            "svg": svg_txt,
+                            "image_data_url": "",
+                            "data_url": "data:image/svg+xml;base64," + base64.b64encode(svg_txt.encode("utf-8")).decode("ascii"),
+                            "source_label": "Verified Textbook Atlas (Wikimedia Commons)",
+                        }
+                else:
+                    real_mime = ctype if ctype.startswith("image/") else "image/png"
+                    d_url = f"data:{real_mime};base64," + base64.b64encode(raw_b).decode("ascii")
+                    clean_title = re.sub(r"^File:", "", title, flags=re.I)
+                    clean_title = re.sub(r"\.[^.]+$", "", clean_title).replace("_", " ").strip()
+                    return {
+                        "title": clean_title[:70],
+                        "svg": "",
+                        "image_data_url": d_url,
+                        "data_url": d_url,
+                        "source_label": "Verified Textbook Atlas (Wikimedia Commons)",
+                    }
+    return None
+
+
 def register_pc_addons(
     app: FastAPI,
     app_dir: Path,
@@ -463,8 +788,12 @@ def register_pc_addons(
     # 1. PROFILE (GET/SAVE + PFP + STATS + SUPABASE METADATA SYNC)
     @app.post("/api/addons/profile/get")
     def api_profile_get():
-        prof = _read_json(profile_path, {})
         sess = _read_json(base_dir / "user_session.json", {})
+        cur_uid = str(sess.get("id") or "").strip()
+        switched = False
+        if cur_uid:
+            switched = switch_account_workspace(base_dir, config_path, sessions_dir, cur_uid)
+        prof = _read_json(profile_path, {})
         items = list_local_sessions()
         now_ms = int(time.time() * 1000)
         due_cnt = sum(1 for x in items if x["next_review_at"] and now_ms >= x["next_review_at"])
@@ -485,6 +814,8 @@ def register_pc_addons(
                 "mistakes": len(mistakes) if isinstance(mistakes, list) else 0,
             },
             "logged_in": bool(sess.get("access_token") and sess.get("id")),
+            "workspace_switched": switched,
+            "user_id": cur_uid,
         }
 
     @app.post("/api/addons/profile/save")
@@ -593,11 +924,20 @@ def register_pc_addons(
         pulled = 0
         pushed = 0
 
+        tomb_set = set(_load_tombstones(base_dir))
         for rm in remote:
             rid = str(rm.get("id") or "").strip()
             if not rid:
                 continue
             safe_id = re.sub(r"[^A-Za-z0-9_-]+", "_", rid)[:80]
+            if safe_id in tomb_set or rid in tomb_set:
+                try:
+                    q_rid = urllib.parse.quote(rid, safe="")
+                    q_uid = urllib.parse.quote(uid, safe="")
+                    _sb_req(url, key, sess, sess_path, f"/rest/v1/lb_cloud_notes?id=eq.{q_rid}&user_id=eq.{q_uid}", method="DELETE")
+                except Exception:
+                    pass
+                continue
             remote_map[safe_id] = rm
             loc = local_map.get(safe_id)
             rm_upd = int(rm.get("updated_at") or 0)
@@ -697,11 +1037,16 @@ def register_pc_addons(
         except Exception as exc:
             return {"ok": False, "message": str(exc)}
 
-    # 5. IMPORT CLASS NOTES PDF (PW / UNACADEMY BOARD PDFs -> INK NOTES)
+    # 5. IMPORT CLASS NOTES PDF (Coaching Apps BOARD PDFs -> INK NOTES)
     @app.post("/api/addons/import-pdf")
     async def api_import_pdf(request: Request):
         body = await request.json()
         b64 = str(body.get("pdf_base64") or "").strip()
+        pdf_token = str(body.get("pdf_token") or "").strip()
+        if not b64 and pdf_token and pdf_token in _picked_pdfs:
+            _pf = _picked_pdfs.get(pdf_token)
+            if _pf and _pf.exists():
+                b64 = base64.b64encode(_pf.read_bytes()).decode("ascii")
         subject = re.sub(r"[\r\n|#]+", " ", str(body.get("subject") or "Study")).strip()[:60] or "Study"
         chapter = re.sub(r"[\r\n|#]+", " ", str(body.get("chapter") or "Class Notes")).strip()[:90] or "Class Notes"
         preset = str(body.get("preset") or "brief").strip()
@@ -714,22 +1059,48 @@ def register_pc_addons(
             "balanced": "Balanced Notes organized by ## sections, clear bullets, LaTeX formulas ($...$), tables, and > [!KEY] takeaways.",
             "deep": "Comprehensive study notes with derivations, worked examples, LaTeX formulas ($...$), tables, and > [!TRAP] exam traps.",
         }
-        prompt = (
-            f"You are LectureBrain.\nSubject: {subject}\nChapter: {chapter}\n"
-            "Read every page of this teacher/coaching board notes PDF (including handwritten slides) and convert it into clean, exam-ready Ink Markdown notes.\n"
-            f"{rules.get(preset, rules['brief'])}\nReturn ONLY clean Markdown (start from ## sections, no # title). Use $...$ for math."
-        )
+        fuse_sid = str(body.get("fuse_session_id") or "").strip()
+        existing_md = ""
+        fuse_path = None
+        if fuse_sid:
+            fuse_path, fuse_sid = resolve_md_path(fuse_sid)
+            if fuse_path and fuse_path.exists():
+                existing_md = fuse_path.read_text(encoding="utf-8", errors="ignore")
+        if existing_md:
+            prompt = (
+                f"You are LectureBrain Lecture Fusion Engine.\nSubject: {subject}\nChapter: {chapter}\n"
+                "TASK: Merge the attached teacher/coaching board notes PDF with the student's EXISTING SPOKEN LECTURE NOTES below into ONE unified, non-repetitive, exam-ready Ink Markdown chapter.\n"
+                "RULES:\n"
+                "1. Combine exact formulas, board questions, and derivations from the PDF with the teacher's spoken explanations, shortcuts, and exam traps from the existing notes.\n"
+                "2. DEDUPLICATE thoroughly — never repeat the same heading, title, or explanation twice.\n"
+                "3. IGNORE all ads, coaching batch promos, watermarks, Telegram/app plugs, and non-academic filler.\n"
+                f"4. {rules.get(preset, rules['brief'])}\n"
+                "Return ONLY clean Markdown (start from ## sections, no # title). Use $...$ for math.\n\n"
+                f"EXISTING LECTURE NOTES:\n{existing_md[:12000]}"
+            )
+        else:
+            prompt = (
+                f"You are LectureBrain.\nSubject: {subject}\nChapter: {chapter}\n"
+                "Read every page of this teacher/coaching board notes PDF (including handwritten slides) and convert it into clean, exam-ready Ink Markdown notes.\n"
+                "IGNORE coaching ads, batch promotions, watermarks, Telegram links, and filler. Never repeat the same topic twice.\n"
+                f"{rules.get(preset, rules['brief'])}\nReturn ONLY clean Markdown (start from ## sections, no # title). Use $...$ for math."
+            )
         try:
             md = sanitize_markdown(
                 _call_gemini_or_backup(
                     config_path, prompt, extra_parts=[{"inlineData": {"mimeType": "application/pdf", "data": b64}}], mode="fast", temperature=0.3
                 )
             )
-            slug = re.sub(r"[^A-Za-z0-9_-]+", "_", chapter)[:36].strip("_") or "PDF_Notes"
-            sid = datetime.now().strftime("%Y%m%d_%H%M%S_") + slug
-            sdir = sessions_dir / sid
-            sdir.mkdir(parents=True, exist_ok=True)
-            (sdir / "notes.md").write_text(f"# {subject} | {chapter}\n\n{md}\n", encoding="utf-8")
+            if fuse_path and fuse_sid:
+                sid = fuse_sid
+                first_hdr = next((ln.strip() for ln in existing_md.splitlines() if ln.strip().startswith("# ")), f"# {subject} | {chapter}")
+                fuse_path.write_text(f"{first_hdr}\n\n{md}\n", encoding="utf-8")
+            else:
+                slug = re.sub(r"[^A-Za-z0-9_-]+", "_", chapter)[:36].strip("_") or "PDF_Notes"
+                sid = datetime.now().strftime("%Y%m%d_%H%M%S_") + slug
+                sdir = sessions_dir / sid
+                sdir.mkdir(parents=True, exist_ok=True)
+                (sdir / "notes.md").write_text(f"# {subject} | {chapter}\n\n{md}\n", encoding="utf-8")
             meta = load_meta()
             meta[sid] = {
                 "subject": subject,
@@ -836,4 +1207,173 @@ def register_pc_addons(
                 arr = arr[:120]
         _write_json(mistakes_path, arr)
         return {"ok": True, "count": len(arr), "mistakes": arr}
+
+    # 8. UNIVERSAL PRECISION DIAGRAM STUDIO (NEURAL NETS, ML PIPELINES, CYCLES, ATLAS & SELF-AUDITING VECTOR)
+    @app.post("/api/addons/diagram/generate")
+    async def api_diagram_generate(request: Request):
+        body = await request.json()
+        topic = str(body.get("prompt") or "").strip()[:800]
+        sid = str(body.get("session_id") or "").strip()
+        auto_mode = bool(body.get("auto_from_chapter"))
+        engine_pref = str(body.get("engine") or "auto").strip().lower()
+        detail_pref = str(body.get("detail") or "detailed").strip().lower()
+        chap_ctx = ""
+        if sid:
+            p, _ = resolve_md_path(sid)
+            if p and p.exists():
+                chap_ctx = p.read_text(encoding="utf-8", errors="ignore")[:5000]
+        try:
+            import diagram_studio as _ds
+            return _ds.generate_smart_diagram(
+                topic=topic,
+                chap_ctx=chap_ctx,
+                auto_mode=auto_mode,
+                engine_pref=engine_pref,
+                detail_pref=detail_pref,
+                call_ai=lambda pr, mode="smart", temperature=0.2: _call_gemini_or_backup(
+                    config_path, pr, mode=mode, temperature=temperature, fallback_worker=worker
+                ),
+                search_atlas=_search_wikimedia_diagram,
+            )
+        except Exception as exc:
+            return {"ok": False, "message": str(exc)}
+
+    @app.post("/api/addons/diagram/insert")
+    async def api_diagram_insert(request: Request):
+        body = await request.json()
+        sid = str(body.get("session_id") or "").strip()
+        title = re.sub(r"[\r\n\[\]()]+", " ", str(body.get("title") or "Diagram")).strip()[:70] or "Diagram"
+        svg_raw = str(body.get("svg") or "").strip()
+        img_data_url = str(body.get("image_data_url") or "").strip()
+
+        p, real_sid = resolve_md_path(sid or None)
+        if not p or not p.exists():
+            return {"ok": False, "message": "Open a chapter first to insert a diagram."}
+        d_dir = p.parent / "diagrams"
+        d_dir.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        slug = re.sub(r"[^A-Za-z0-9_-]+", "_", title.lower()).strip("_")[:28] or "diagram"
+
+        if svg_raw:
+            clean = _sanitize_svg(svg_raw)
+            if not clean:
+                return {"ok": False, "message": "Invalid SVG diagram."}
+            fname = f"{stamp}_{slug}.svg"
+            (d_dir / fname).write_text(clean, encoding="utf-8")
+        elif img_data_url.startswith("data:image/"):
+            m = re.match(r"^data:image/(png|jpeg|jpg|webp|gif);base64,(.+)$", img_data_url, re.I | re.S)
+            if not m:
+                return {"ok": False, "message": "Unsupported image format."}
+            ext = "jpg" if m.group(1).lower() in ("jpeg", "jpg") else m.group(1).lower()
+            fname = f"{stamp}_{slug}.{ext}"
+            (d_dir / fname).write_bytes(base64.b64decode(m.group(2)))
+        else:
+            return {"ok": False, "message": "No diagram or image provided."}
+
+        rel_url = f"/sessions/{real_sid}/diagrams/{fname}"
+        cur = p.read_text(encoding="utf-8", errors="ignore").rstrip()
+        new_md = f"{cur}\n\n![{title}]({rel_url})\n"
+        if worker and getattr(worker, "memory", None) and getattr(worker, "session_id", "") == real_sid:
+            worker.memory.save_markdown(new_md)
+        else:
+            p.write_text(new_md, encoding="utf-8")
+        return {"ok": True, "session_id": real_sid, "url": rel_url}
+
+    # 9. WELCOME EXAMPLE NOTE SEED (IDEMPOTENT)
+    @app.post("/api/addons/welcome-seed")
+    async def api_welcome_seed(request: Request):
+        try:
+            body = await request.json()
+        except Exception:
+            body = {}
+        force = bool(body.get("force"))
+        existing = list_local_sessions()
+        if existing and not force:
+            return {"ok": True, "created": False, "session_id": existing[0]["id"]}
+        sid = "welcome_lecturebrain_guide"
+        sdir = sessions_dir / sid
+        sdir.mkdir(parents=True, exist_ok=True)
+        welcome_md = (
+            "# LectureBrain | Welcome & Quick Study Guide\n\n"
+            "## What LectureBrain Does for You\n"
+            "- **Live Lecture Capture:** Enter Subject & Chapter, click **Start**, and watch YouTube or desktop lectures while LectureBrain writes clean Ink notes automatically.\n"
+            "- **Smart Ad & Repetition Filter:** YouTube ads, sponsor plugs, coupon popups, and repeated explanations are filtered automatically — zero noise in your notes.\n"
+            "- **Coaching Apps (Coaching Apps — Lecture Fusion):** Record the teacher's Hinglish voice during class, then open **Tools -> Import Class PDF -> Fuse into Current Chapter** to merge the teacher's board PDF with spoken shortcuts!\n\n"
+            "## Try These Tools Right Now\n"
+            '- **Highlight:** Select any phrase like <mark class="lb-hl">first law of thermodynamics</mark> and tap **Highlight**.\n'
+            "- **Ask Cortex:** Press **Ctrl + V** in the bottom bar to paste any tough numerical screenshot and tap **+ Save to Chapter**.\n"
+            "- **AI Diagram Engine (Beta):** Click **AI Diagram** in the toolbar to generate crisp vector diagrams for *any* subject, or upload your own diagram image.\n"
+            "- **Formula Vault & Radar:** Compile a 1-click subject Formula Cheat Sheet and track 1-3-7-21 day revisions.\n\n"
+            "## Sample Formula & Exam Callout\n"
+            "$$\\Delta U = Q - W \\qquad | \\qquad \\eta = 1 - \\frac{T_C}{T_H}$$\n\n"
+            "> [!KEY] Sign in with the same Google, GitHub, or Email account on Windows & Android to keep all chapters synced automatically.\n"
+        )
+        (sdir / "notes.md").write_text(welcome_md, encoding="utf-8")
+        tombs = [t for t in _load_tombstones(base_dir) if t != sid]
+        _save_tombstones(base_dir, tombs)
+        meta = load_meta()
+        meta[sid] = {
+            "subject": "LectureBrain",
+            "chapter": "Welcome & Quick Study Guide",
+            "pinned": False,
+            "review_stage": 0,
+            "next_review_at": int(time.time() * 1000) + 7 * 86400000,
+            "updated_at": int(time.time() * 1000),
+        }
+        save_meta(meta)
+        return {"ok": True, "created": True, "session_id": sid}
+
+    # 10. FRESH ACCOUNT STATUS CHECK (0 CLOUD NOTES IN SUPABASE -> TRIGGER 3-STEP WIZARD + WELCOME + TOUR)
+    @app.post("/api/addons/fresh-account-status")
+    def api_fresh_account_status():
+        sess = _read_json(base_dir / "user_session.json", {})
+        uid = str(sess.get("id") or "").strip()
+        if not uid:
+            return {"ok": True, "logged_in": False, "is_fresh": False}
+        switched = switch_account_workspace(base_dir, config_path, sessions_dir, uid)
+        local_non_welcome = [s for s in list_local_sessions() if s.get("id") != "welcome_lecturebrain_guide"]
+        cloud_count = 0
+        url, key, sb_sess, sb_path = _load_supabase_ctx(base_dir, app_dir)
+        if url and key and sb_sess.get("access_token") and uid:
+            q_uid = urllib.parse.quote(uid, safe="")
+            for ep in (
+                f"/rest/v1/lb_cloud_notes?user_id=eq.{q_uid}&select=id&limit=5",
+                f"/rest/v1/lecture_notes?user_id=eq.{q_uid}&select=session_id&limit=5",
+            ):
+                try:
+                    sc, rows = _sb_req(url, key, sb_sess, sb_path, ep, method="GET")
+                    if sc == 200 and isinstance(rows, list):
+                        cloud_count += len(rows)
+                except Exception:
+                    pass
+        toured_file = base_dir / "toured_accounts.json"
+        toured_list = _read_json(toured_file, [])
+        if not isinstance(toured_list, list):
+            toured_list = []
+        already_toured = uid in toured_list
+        is_fresh = (cloud_count == 0 and len(local_non_welcome) == 0 and not already_toured)
+        return {
+            "ok": True,
+            "logged_in": True,
+            "user_id": uid,
+            "workspace_switched": switched,
+            "cloud_count": cloud_count,
+            "local_count": len(local_non_welcome),
+            "already_toured": already_toured,
+            "is_fresh": is_fresh,
+        }
+
+    @app.post("/api/addons/mark-toured")
+    def api_mark_toured():
+        sess = _read_json(base_dir / "user_session.json", {})
+        uid = str(sess.get("id") or "").strip()
+        if uid:
+            tf = base_dir / "toured_accounts.json"
+            arr = _read_json(tf, [])
+            if not isinstance(arr, list):
+                arr = []
+            if uid not in arr:
+                arr.append(uid)
+                _write_json(tf, arr[-200:])
+        return {"ok": True}
 

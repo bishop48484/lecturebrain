@@ -70,6 +70,11 @@ CRITICAL CAPTURE & ANTI-BLOAT RULES:
 3. NO TIMESTAMPS: Never write [00:02:30] anywhere. Write clean topic titles only.
 4. GROUNDING: Never invent formulas or contradict the teacher or slide.
 5. CLEAN LATEX MATH: Inline `$10^{-10}\\text{ m}$`, display `$$E = mc^2$$`. Never wrap math in backticks or escape `$`.
+
+SMART AD, PROMOTION & REPETITION FILTER (STRICT - AUTOMATIC):
+- COMPLETELY IGNORE and NEVER write notes about YouTube ads, sponsor reads, coaching batch promotions, course/discount coupons, app/Telegram/Instagram/WhatsApp channel plugs, 'like share subscribe' requests, mic/audio/attendance checks, or off-topic banter.
+- If the teacher repeats the exact same point multiple times slowly for emphasis, synthesize it ONCE cleanly — never repeat the same heading or definition.
+- If the entire audio/slide segment contains ONLY ads, promotions, greetings, or filler with zero real academic content, output exactly: NONE
 """
 
 SCIENTIFIC_DIAGRAM_RULE = """
@@ -89,7 +94,7 @@ def build_tick_prompt(subject, chapter, timestamp, rolling_brief, recent_notes, 
     user_prompt = f"""SUBJECT: {subject or "General"}\nCHAPTER: {chapter or "Live Lecture"}\n\n--- ROLLING CHAPTER BRIEF ---\n{rolling_brief or "Start of lecture."}\n\n--- LAST 2 NOTES ALREADY WRITTEN (do NOT repeat) ---\n{recent_notes or "None yet."}\n\n--- RELEVANT EARLIER NOTES (RAG) ---\n{rag_context or "None yet."}\n\n--- LAST WINDOW TRANSCRIPT ---\n{transcript}\n\n--- VISUAL CONTEXT ---\n{visual_block}\n\nWrite ONE compact, high-yield note block for ONLY the new material taught (no timestamps). Output `NO_NEW_INFO` if pure filler/repetition."""
     return sys_prompt, user_prompt
 
-SLIDE_OCR_PROMPT = """Read this lecture slide or board image. Extract ONLY visible text, headings, equations, values, units, and diagram labels concisely. If nothing readable, reply NONE."""
+SLIDE_OCR_PROMPT = """Read this lecture slide or board image. Extract ONLY visible text, headings, equations, values, units, and diagram labels concisely. Ignore video player UI, YouTube ads, sponsor banners, coupon popups, and channel watermarks. If nothing academic is readable, reply NONE."""
 
 COMPACT_PROMPT = """Compress the running brief and recent blocks into a tight Chapter Brief under 220 words: current sub-topic, active formulas/symbols, and key concepts covered. Plain concise bullets only."""
 
@@ -115,3 +120,5 @@ QUIZ_PROMPT = """Create 5 sharp exam-level MCQs from these notes. Return ONLY va
 ANKI_PROMPT = """Extract 8 to 15 high-yield active-recall flashcards from these notes. Return ONLY valid JSON array: [{"front":"...","back":"..."}]"""
 
 ASK_BRAIN_PROMPT = """You are LectureBrain Tutor. Answer clearly and concisely using the context below. Write LaTeX cleanly as $...$ or $$...$$.\n--- CHAPTER BRIEF ---\n{brief}\n--- RELEVANT NOTES ---\n{rag_context}\n--- STUDENT DOUBT ---\n{question}"""
+
+AD_PROMO_FILTER = "active"

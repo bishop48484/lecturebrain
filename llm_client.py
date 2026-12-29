@@ -60,7 +60,7 @@ class LLMClient:
             self.api_keys["gemini"] = config["gemini_api_key"]
         self.cloud_models = dict(config.get("cloud_models") or {})
 
-        self.gemini_primary = self.cloud_models.get("gemini") or config.get("gemini_primary_model", "gemini-3.5-flash-lite")
+        self.gemini_primary = self.cloud_models.get("gemini") or config.get("gemini_primary_model", "gemini-flash-lite-latest")
         self.gemini_fallback = config.get("gemini_fallback_model", "gemini-helium")
         self.ollama_url = config.get("ollama_url", "http://127.0.0.1:11434").rstrip("/")
         self.ollama_model = config.get("ollama_model", "qwen3.5:2b")
@@ -96,7 +96,7 @@ class LLMClient:
         # Try fast Gemini vision first if key is available, else local Ollama GPU
         if self.get_key("gemini"):
             try:
-                txt = self._call_gemini("gemini-3.5-flash-lite", SLIDE_OCR_PROMPT, "Extract slide content.", valid, timeout=18)
+                txt = self._call_gemini("gemini-flash-lite-latest", SLIDE_OCR_PROMPT, "Extract slide content.", valid, timeout=18)
                 return "" if txt.upper() == "NONE" else txt
             except Exception:
                 pass

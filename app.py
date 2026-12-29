@@ -311,7 +311,20 @@ def oauth_callback():
 
 @app.get("/api/auth/me")
 def auth_me():
-    return auth.get_state()
+    _me = auth.get_state()
+    try:
+        _u = _me.get("user") if isinstance(_me, dict) else None
+        _uid = str((_u or _me or {}).get("id") or "").strip() if isinstance(_me, dict) else ""
+        if _uid:
+            from pc_addons import switch_account_workspace as _lba_sync_acct
+            if _lba_sync_acct(BASE_DIR, CONFIG_PATH, SESSIONS_DIR, _uid):
+                import json as _lba_json
+                _fresh_cfg = _lba_json.loads(CONFIG_PATH.read_text(encoding="utf-8")) if CONFIG_PATH.exists() else {}
+                if "onboarding_complete" in _fresh_cfg:
+                    config["onboarding_complete"] = bool(_fresh_cfg["onboarding_complete"])
+    except Exception:
+        pass
+    return _me
 
 
 @app.post("/api/auth/register")
@@ -339,7 +352,10 @@ def auth_guest():
 
 @app.get("/api/auth/oauth-url")
 def auth_oauth_url(provider: str = Query(default="google")):
-    return auth.get_oauth_url(provider, "http://127.0.0.1:8765/auth/callback")
+    _ores = auth.get_oauth_url(provider, "http://127.0.0.1:8765/auth/callback")
+    if isinstance(_ores, dict) and isinstance(_ores.get("url"), str) and "prompt=" not in _ores["url"]:
+        _ores["url"] += ("&" if "?" in _ores["url"] else "?") + "prompt=select_account"
+    return _ores
 
 
 @app.post("/api/auth/oauth-session")
@@ -362,14 +378,30 @@ def auth_sync():
 
 @app.post("/api/auth/logout")
 def auth_logout():
-    return auth.logout()
+    res = auth.logout()
+    try:
+        from pc_addons import clear_local_account_state as _lba_clean_logout
+        _lba_clean_logout(BASE_DIR, APP_DIR, CONFIG_PATH, SESSIONS_DIR, wipe_data=False)
+    except Exception as _e:
+        print("[LOGOUT_CLEAN_WARN]", _e)
+    return res
 
 
 @app.post("/api/auth/delete-account")
 def auth_delete_account():
     if worker.running:
         worker.stop()
-    return auth.delete_account()
+    try:
+        from pc_addons import clear_local_account_state as _lba_clean_delete_acct
+        _lba_clean_delete_acct(BASE_DIR, APP_DIR, CONFIG_PATH, SESSIONS_DIR, wipe_data=True)
+    except Exception as _e:
+        print("[DEL_ACCT_CLEAN_WARN]", _e)
+    res = auth.delete_account()
+    try:
+        (BASE_DIR / "user_session.json").unlink(missing_ok=True)
+    except Exception:
+        pass
+    return res
 
 
 @app.get("/api/status")
@@ -443,8 +475,15 @@ def delete_session(session_id: str):
     if worker.running and worker.session_id == safe:
         return {"ok": False, "error": "Stop the live session before deleting it."}
     target = SESSIONS_DIR / safe
-    if target.exists() and target.is_dir():
+    existed = target.exists() and target.is_dir()
+    if existed:
         shutil.rmtree(target, ignore_errors=True)
+    try:
+        from pc_addons import tombstone_and_delete_cloud as _lba_mark_deleted
+        _lba_mark_deleted(BASE_DIR, APP_DIR, safe)
+    except Exception as _del_err:
+        print("[DELETE_CLOUD_WARN]", _del_err)
+    if existed:
         return {"ok": True}
     return {"ok": False, "error": "Not found"}
 
@@ -455,7 +494,7 @@ def get_settings():
     if config.get("gemini_api_key") and not api_keys.get("gemini"):
         api_keys["gemini"] = config["gemini_api_key"]
     cloud_models = dict(config.get("cloud_models") or {})
-    cloud_models.setdefault("gemini", config.get("gemini_primary_model", "gemini-3.5-flash-lite"))
+    cloud_models.setdefault("gemini", config.get("gemini_primary_model", "gemini-flash-lite-latest"))
     cloud_models.setdefault("groq", "meta-llama/llama-4-scout-17b-16e-instruct")
     cloud_models.setdefault("deepseek", "deepseek-chat")
     cloud_models.setdefault("kimi", "moonshot-v1-8k")

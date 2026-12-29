@@ -111,7 +111,7 @@
     '<div class="lba-bg" id="lbaPdfModal" onclick="if(event.target===this) lbaClose(\'lbaPdfModal\')">',
     '  <div class="lba-box">',
     '    <div class="lba-head"><h3>Import Class Notes PDF</h3><button class="lba-btn ghost" onclick="lbaClose(\'lbaPdfModal\')">&times;</button></div>',
-    '    <div class="lba-hint">Convert PW, Unacademy, or coaching board PDFs (up to 15 MB) straight into structured Ink notes.</div>',
+    '    <div class="lba-hint">Convert coaching board PDFs (up to 15 MB) straight into structured Ink notes.</div>',
     '    <input id="lbaPdfFile" type="file" accept="application/pdf,.pdf" style="display:none;" />',
     '    <button type="button" class="lba-btn" style="width:100%;margin-bottom:8px;" onclick="lbaPickPdfFile()">Choose PDF File</button>',
     '    <div id="lbaPdfPicked" class="lba-hint" style="color:#93c5fd;"></div>',
@@ -120,7 +120,7 @@
     '      <div><label class="lba-lbl">Chapter</label><input class="lba-inp" id="lbaPdfChap" placeholder="e.g. Electrostatics" /></div>',
     '    </div>',
     '    <label class="lba-lbl">Import Mode</label>',
-    '    <select class="lba-sel" id="lbaPdfMode"><option value="new">Create New Chapter</option><option value="fuse">Fuse into Open Chapter (PW / Unacademy Lecture Fusion)</option></select>',
+    '    <select class="lba-sel" id="lbaPdfMode"><option value="new">Create New Chapter</option><option value="fuse">Fuse into Open Chapter (Coaching Apps Lecture Fusion)</option></select>',
     '    <label class="lba-lbl">Note Style</label>',
     '    <select class="lba-sel" id="lbaPdfPreset"><option value="brief">High-Yield Brief</option><option value="balanced">Balanced Notes</option><option value="deep">Comprehensive</option></select>',
     '    <div class="lba-actions"><button type="button" class="lba-btn primary" style="flex:1;" id="lbaPdfGoBtn" onclick="lbaImportPdfGo()">Generate Ink Notes</button></div>',
@@ -190,7 +190,7 @@
     ["AI Diagram Engine", "Beta • Any Topic", function () { lbaOpenAiDiagram(); }],
     ["Interactive Tutorial", "Guided Tour", function () { lbaStartTour(true); }],
     ["Study Timer", "Custom / Uptime", function () { lbaOpenTimerModal(); }],
-    ["Import Class PDF", "PW / Unacademy", function () { lbaOpenPdfModal(); }],
+    ["Import Class PDF", "Coaching Apps", function () { lbaOpenPdfModal(); }],
     ["Formula Vault", "Subject Sheet", function () { lbaOpenVaultModal(); }],
     ["Mistakes & Radar", "1-3-7-21 Review", function () { lbaOpenRadarModal(); }],
     ["Mark Revised", "Next Recap", function () { lbaMarkCurrentRevised(); }],
@@ -973,7 +973,7 @@
   var FINGER_SVG = '<svg width="38" height="38" viewBox="0 0 64 64" fill="none"><path d="M26 8c-3.3 0-6 2.7-6 6v21l-4.2-3.4c-2.6-2.1-6.4-1.7-8.5.9-1.9 2.3-1.7 5.7.4 7.8l14.6 14.9C25.1 58.1 29 59.7 33 59.7h7.5c9.7 0 17.5-7.8 17.5-17.5V29c0-3.3-2.7-6-6-6-1.3 0-2.6.4-3.6 1.2C47.7 21.8 45.5 20 42.8 20c-1.5 0-2.9.6-4 1.6C38 19.5 36 18 33.6 18c-.6 0-1.1.1-1.6.2V14c0-3.3-2.7-6-6-6z" fill="#f43f5e" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round"/></svg>';
   var TOUR_STEPS = [
     { sel: "#startStopBtn", title: "1. Live Lecture Capture (Ad-Free AI)", desc: "Enter Subject & Chapter and click Start. LectureBrain captures slides & voice automatically while skipping YouTube ads, sponsor plugs, and repeated teacher banter.", showWelcomeBtn: true },
-    { sel: "#lbToolsBtn", title: "2. Coaching Apps (PW / Unacademy) — Lecture Fusion", desc: "Protected coaching app? Record the teacher's Hinglish audio during class, then open Tools -> Import Class PDF -> choose 'Fuse into Open Chapter' to merge board PDFs with spoken shortcuts cleanly." },
+    { sel: "#lbToolsBtn", title: "2. Coaching Apps (Coaching Apps) — Lecture Fusion", desc: "Protected coaching app? Record the teacher's Hinglish audio during class, then open Tools -> Import Class PDF -> choose 'Fuse into Open Chapter' to merge board PDFs with spoken shortcuts cleanly." },
     { sel: "#diagBtn", title: "3. Smart Diagram Studio (Neural Nets, Cycles, Bio Atlas & More)", desc: "Type a short name like 'Deep Neural Network', 'Transformer', 'Krebs Cycle', 'Human Heart', or 'Block on incline' for detailed labelled diagrams — or upload your own custom image." },
     { sel: "#askInput", title: "4. Ask Cortex + Ctrl+V Screenshot Solver", desc: "Ask any conceptual doubt from full subject knowledge, or press Win+Shift+S then Ctrl+V right here to paste a numerical screenshot and pin the worked solution into your chapter." },
     { sel: "#hlBtn", title: "5. Highlight, Visual Edit & Quiz / Flashcards", desc: "Select any sentence to highlight in yellow, edit notes visually with zero Markdown code, and generate instant 5-question MCQs or Anki flashcards from your chapter." },
@@ -1226,6 +1226,34 @@
     var st = document.createElement("style");
     st.textContent = "#notesContainer, #notesContainer *, .note-body { overflow-wrap: anywhere; word-break: break-word; } #notesContainer img { cursor: zoom-in; max-width: 100%; height: auto; border-radius: 12px; }";
     document.head.appendChild(st);
+  })();
+
+
+  /* Guard against floating image "Remove" button bleeding over top navbar */
+  (function lbaGuardRemoveBtn() {
+    function hideStrayRemoveButtons() {
+      var nc = document.getElementById("notesContainer");
+      var topLimit = nc ? nc.getBoundingClientRect().top : 145;
+      document.querySelectorAll("button").forEach(function (b) {
+        if ((b.textContent || "").trim() !== "Remove") return;
+        if (b.closest(".lba-bg, .modal, #libraryDrawer, #settingsModal")) return;
+        var cs = getComputedStyle(b);
+        if (cs.display === "none" || cs.visibility === "hidden") return;
+        var r = b.getBoundingClientRect();
+        if (r.top < topLimit - 4) {
+          b.style.opacity = "0";
+          b.style.pointerEvents = "none";
+          b.dataset.lbaClamped = "1";
+        } else if (b.dataset.lbaClamped === "1") {
+          b.style.opacity = "";
+          b.style.pointerEvents = "";
+          delete b.dataset.lbaClamped;
+        }
+      });
+    }
+    window.addEventListener("scroll", hideStrayRemoveButtons, true);
+    document.addEventListener("mousemove", hideStrayRemoveButtons, { passive: true });
+    setInterval(hideStrayRemoveButtons, 250);
   })();
 
 })();

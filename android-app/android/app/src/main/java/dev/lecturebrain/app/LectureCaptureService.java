@@ -302,7 +302,7 @@ public class LectureCaptureService extends Service {
                     updateNotification();
                 } else {
                     sBlackFrame = true;
-                    sMessage = "Protected app — switch Audio to Coaching App (PW/Unacademy)";
+                    sMessage = "Protected app — switch Audio to Coaching App (Coaching Apps)";
                     updateNotification();
                 }
                 bmp.recycle();

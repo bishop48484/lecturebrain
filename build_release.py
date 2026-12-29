@@ -60,7 +60,7 @@ def main() -> int:
     cmd = [str(PY_EXE),"-m","PyInstaller","--noconfirm","--clean","--onedir","--windowed","--name","LectureBrain","--icon",str(icon_file),"--workpath",str(STAGING/"work"),"--distpath",str(DIST_DIR),"--specpath",str(STAGING),"--add-data",f"{ROOT/'ui'};ui","--add-data",f"{ROOT/'assets'};assets","--add-data",f"{ROOT/'diagram_packs'};diagram_packs","--add-data",f"{ROOT/'config.default.json'};.","--add-data",f"{ROOT/'region_picker.py'};."]
     if (ROOT / "auth_config.json").exists(): cmd += ["--add-data", f"{ROOT/'auth_config.json'};."]
     for pkg in COLLECT_ALL: cmd += ["--collect-all", pkg]
-    for hid in ("diagrams","pdf_engine", "updater","pc_addons","diagram_packs.bio_pack","diagram_packs.chem_pack","diagram_packs.math_pack","diagram_packs.cs_pack"): cmd += ["--hidden-import", hid]
+    for hid in ("diagrams","pdf_engine", "updater","pc_addons","diagram_studio","diagram_packs.bio_pack","diagram_packs.chem_pack","diagram_packs.math_pack","diagram_packs.cs_pack"): cmd += ["--hidden-import", hid]
     cmd.append(str(ROOT / "desktop_app.pyw"))
     if subprocess.run(cmd, cwd=str(ROOT)).returncode != 0: return 1
     dist_app = DIST_DIR / "LectureBrain"

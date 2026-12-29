@@ -128,7 +128,7 @@ class AuthManager:
                 "needs_setup": True,
                 "error": "Connect your free Supabase URL & Anon Key once to activate Google, GitHub, and Microsoft sign-in.",
             }
-        params = urlencode({"provider": prov, "redirect_to": callback_url})
+        params = urlencode({"provider": prov, "redirect_to": callback_url, "prompt": "select_account"})
         url = f"{self.cfg['supabase_url']}/auth/v1/authorize?{params}"
         return {"ok": True, "url": url}
 
@@ -388,6 +388,16 @@ class AuthManager:
 
         pushed = 0
         pulled = 0
+        _tomb_file = Path(sessions_dir).parent / "deleted_sessions.json"
+        try:
+            _tomb_ids = set(json.loads(_tomb_file.read_text(encoding="utf-8"))) if _tomb_file.exists() else set()
+        except Exception:
+            _tomb_ids = set()
+        for _tid in list(_tomb_ids):
+            try:
+                _req("DELETE", f"{base_rest}?session_id=eq.{_tid}&user_id=eq.{uid}")
+            except Exception:
+                pass
         try:
             # 1. Push local notes up to user's private RLS-protected Postgres rows
             for folder in Path(sessions_dir).iterdir():
