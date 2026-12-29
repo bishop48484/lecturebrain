@@ -119,6 +119,8 @@
     '      <div><label class="lba-lbl">Subject</label><input class="lba-inp" id="lbaPdfSubj" placeholder="e.g. Physics" /></div>',
     '      <div><label class="lba-lbl">Chapter</label><input class="lba-inp" id="lbaPdfChap" placeholder="e.g. Electrostatics" /></div>',
     '    </div>',
+    '    <label class="lba-lbl">Import Mode</label>',
+    '    <select class="lba-sel" id="lbaPdfMode"><option value="new">Create New Chapter</option><option value="fuse">Fuse into Open Chapter (PW / Unacademy Lecture Fusion)</option></select>',
     '    <label class="lba-lbl">Note Style</label>',
     '    <select class="lba-sel" id="lbaPdfPreset"><option value="brief">High-Yield Brief</option><option value="balanced">Balanced Notes</option><option value="deep">Comprehensive</option></select>',
     '    <div class="lba-actions"><button type="button" class="lba-btn primary" style="flex:1;" id="lbaPdfGoBtn" onclick="lbaImportPdfGo()">Generate Ink Notes</button></div>',
@@ -185,6 +187,8 @@
   var _toolsBodyObs = null;
   var _toolsInjQueued = false;
   var _TOOLS_ITEMS = [
+    ["AI Diagram Engine", "Beta • Any Topic", function () { lbaOpenAiDiagram(); }],
+    ["Interactive Tutorial", "Guided Tour", function () { lbaStartTour(true); }],
     ["Study Timer", "Custom / Uptime", function () { lbaOpenTimerModal(); }],
     ["Import Class PDF", "PW / Unacademy", function () { lbaOpenPdfModal(); }],
     ["Formula Vault", "Subject Sheet", function () { lbaOpenVaultModal(); }],
@@ -650,6 +654,8 @@
       };
       if (_pdfToken) payload.pdf_token = _pdfToken;
       else payload.pdf_base64 = _pdfB64;
+      var pModeEl = document.getElementById("lbaPdfMode");
+      if (pModeEl && pModeEl.value === "fuse") payload.fuse_session_id = activeSid();
       var res = await postApi("/api/addons/import-pdf", payload);
       if (res && res.ok) {
         _pdfToken = ""; _pdfB64 = "";
@@ -790,4 +796,436 @@
       if (pr && pr.logged_in) lbaRunCloudSync(false);
     } catch (e) {}
   }, 1200);
+
+  /* =====================================================================
+     9. UNIVERSAL SMART HYBRID DIAGRAM ENGINE + CUSTOM IMAGE DROP
+     ===================================================================== */
+  var oldDiagModal = document.getElementById("lbaAiDiagModal");
+  if (oldDiagModal && oldDiagModal.parentNode) oldDiagModal.parentNode.removeChild(oldDiagModal);
+  var diagWrap = document.createElement("div");
+  diagWrap.innerHTML = [
+    '<div class="lba-bg" id="lbaAiDiagModal" onclick="if(event.target===this) lbaClose(\'lbaAiDiagModal\')">',
+    '  <div class="lba-box" style="width:min(820px,96vw);">',
+    '    <div class="lba-head"><h3>Diagram Studio (Atlas + AI Vector)</h3><button type="button" class="lba-btn ghost" onclick="lbaClose(\'lbaAiDiagModal\')">&times;</button></div>',
+    '    <div class="lba-seg">',
+    '      <button type="button" id="lbaDgTabAi" class="active" onclick="lbaSetDiagTab(\'ai\')">Smart Diagram Engine</button>',
+    '      <button type="button" id="lbaDgTabImg" onclick="lbaSetDiagTab(\'img\')">Upload My Image</button>',
+    '    </div>',
+    '    <div id="lbaDgPaneAi">',
+    '      <div class="lba-hint">Type just a short topic name (e.g. <b>Human Heart</b>, <b>Nephron</b>, <b>Carnot Cycle</b>, <b>Block on incline</b>, <b>Supply Demand</b>). Bio/Anatomy automatically pulls verified labelled textbook figures; Physics/Maths/Econ/CS compiles detailed colour-coded vectors.</div>',
+    '      <div class="lba-inp-wrap">',
+    '        <input class="lba-inp" id="lbaDgPrompt" placeholder="e.g. Deep Neural Network, Transformer Architecture, Krebs Cycle, Human Heart, Block on incline..." oninput="lbaToggleDgClear()" onkeydown="if(event.key===\'Enter\') lbaGenerateAiDiag(false, \'auto\')" />',
+    '        <button type="button" class="lba-inp-clear" id="lbaDgClearBtn" title="Clear prompt" onclick="lbaClearDgPrompt()">&times;</button>',
+    '      </div>',
+    '      <div class="lba-row2" style="margin-top:8px;">',
+    '        <div><label class="lba-lbl" style="margin-top:0;">Mode</label><select class="lba-sel" id="lbaDgEngine"><option value="auto">Auto (Smart Router — Recommended)</option><option value="neural_net">Neural Network / Deep Learning Architect</option><option value="pipeline">ML / Transformer / CNN / System Pipeline</option><option value="cycle">Circular Cycle (Krebs, Calvin, Nitrogen)</option><option value="atlas">Verified Textbook Atlas (Bio / Anatomy)</option><option value="vector">Precision Scientific Vector (Physics / Graphs)</option></select></div>',
+    '        <div><label class="lba-lbl" style="margin-top:0;">Detail Priority</label><select class="lba-sel" id="lbaDgDetail"><option value="detailed">Detailed (Neatly Labelled &amp; Coloured)</option><option value="minimal">Minimal / Simple</option></select></div>',
+    '      </div>',
+    '      <div class="lba-actions" style="margin-top:9px;">',
+    '        <button type="button" class="lba-btn primary" style="flex:1;" id="lbaDgGenBtn" onclick="lbaGenerateAiDiag(false)">Generate Diagram</button>',
+    '        <button type="button" class="lba-btn" id="lbaDgAutoBtn" onclick="lbaGenerateAiDiag(true)">Auto-Detect from Chapter</button>',
+    '        <button type="button" class="lba-btn" id="lbaDgQuickImgBtn" onclick="lbaQuickUploadOwnImg()">+ Upload Own Image</button>',
+    '      </div>',
+    '      <div class="lba-dg-meta" id="lbaDgMeta">',
+    '        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="lba-dg-badge" id="lbaDgBadge">Atlas</span><span id="lbaDgReason"></span></div>',
+    '        <button type="button" class="lba-btn ghost" style="padding:3px 9px;font-size:11px;" id="lbaDgSwitchBtn" onclick="lbaSwitchDiagEngine()">Try Other Engine</button>',
+    '      </div>',
+    '      <div class="lba-diag-preview" id="lbaDgPreview"><span class="lba-hint">Your diagram preview will appear here.</span></div>',
+    '      <div class="lba-actions">',
+    '        <button type="button" class="lba-btn" id="lbaDgZoomBtn" disabled onclick="lbaZoomCurrentDiag()">Full-Screen Preview</button><button type="button" class="lba-btn ok" style="flex:1;" id="lbaDgInsertBtn" disabled onclick="lbaInsertGeneratedDiag()">+ Insert into Open Chapter</button>',
+    '      </div>',
+    '    </div>',
+    '    <div id="lbaDgPaneImg" style="display:none;">',
+    '      <div class="lba-hint">Pick any diagram, textbook figure, or screenshot from your laptop to insert directly into your open chapter &amp; A4 PDF.</div>',
+    '      <input class="lba-inp" id="lbaDgImgTitle" placeholder="Caption / Diagram title (optional)" style="margin-bottom:8px;" />',
+    '      <button type="button" class="lba-btn primary" style="width:100%;" onclick="lbaPickCustomDiagramImg()">Choose Image from Laptop</button>',
+    '      <div class="lba-diag-preview" id="lbaDgImgPreview"><span class="lba-hint">No image selected yet.</span></div>',
+    '      <div class="lba-actions">',
+    '        <button type="button" class="lba-btn ok" style="flex:1;" id="lbaDgImgInsertBtn" disabled onclick="lbaInsertCustomImg()">+ Insert Image into Chapter</button>',
+    '      </div>',
+    '    </div>',
+    '  </div>',
+    '</div>'
+  ].join("\n");
+  document.body.appendChild(diagWrap);
+
+  var origDiagBtn = document.getElementById("diagBtn");
+  var dupDiagBtn = document.getElementById("lbaAiDiagBtn");
+  if (dupDiagBtn && dupDiagBtn.parentNode) dupDiagBtn.parentNode.removeChild(dupDiagBtn);
+  if (origDiagBtn) {
+    origDiagBtn.removeAttribute("onclick");
+    origDiagBtn.textContent = "Diagram / Image";
+    origDiagBtn.title = "Smart Diagram Studio (AI Vector + Textbook Atlas) & Upload Custom Image";
+    origDiagBtn.onclick = function (ev) {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      lbaOpenAiDiagram();
+    };
+  }
+  window.openDiagramModal = function () { lbaOpenAiDiagram(); };
+  window.openDiagrams = function () { lbaOpenAiDiagram(); };
+
+  var _genSvg = "", _genImgUrl = "", _genDataUrl = "", _genTitle = "", _lastEng = "vector", _lastTopic = "", _custImgUrl = "", _custImgName = "";
+  window.lbaOpenAiDiagram = function () { document.getElementById("lbaAiDiagModal").classList.add("open"); };
+  window.lbaToggleDgClear = function () {
+    var inp = document.getElementById("lbaDgPrompt"), btn = document.getElementById("lbaDgClearBtn");
+    if (inp && btn) btn.classList.toggle("show", inp.value.length > 0);
+  };
+  window.lbaClearDgPrompt = function () {
+    var inp = document.getElementById("lbaDgPrompt");
+    if (inp) { inp.value = ""; inp.focus(); }
+    lbaToggleDgClear();
+  };
+  window.lbaSetDiagTab = function (t) {
+    document.getElementById("lbaDgTabAi").classList.toggle("active", t === "ai");
+    document.getElementById("lbaDgTabImg").classList.toggle("active", t === "img");
+    document.getElementById("lbaDgPaneAi").style.display = t === "ai" ? "block" : "none";
+    document.getElementById("lbaDgPaneImg").style.display = t === "img" ? "block" : "none";
+  };
+  window.lbaSwitchDiagEngine = function () {
+    var other = _lastEng === "atlas" ? "vector" : "atlas";
+    var sel = document.getElementById("lbaDgEngine");
+    if (sel) sel.value = other;
+    var inp = document.getElementById("lbaDgPrompt");
+    if (inp && !inp.value.trim() && _lastTopic) { inp.value = _lastTopic; lbaToggleDgClear(); }
+    lbaGenerateAiDiag(false, other);
+  };
+  window.lbaGenerateAiDiag = async function (autoChap, overrideEngine) {
+    var pInp = document.getElementById("lbaDgPrompt");
+    var q = pInp ? pInp.value.trim() : "";
+    if (!q && !autoChap) { toast("Type a short diagram name or click Auto-Detect from Chapter.", "warn"); return; }
+    var eng = overrideEngine || (document.getElementById("lbaDgEngine") ? document.getElementById("lbaDgEngine").value : "auto");
+    var det = document.getElementById("lbaDgDetail") ? document.getElementById("lbaDgDetail").value : "detailed";
+    var btn = document.getElementById("lbaDgGenBtn"), ab = document.getElementById("lbaDgAutoBtn"), prev = document.getElementById("lbaDgPreview"), ins = document.getElementById("lbaDgInsertBtn"), meta = document.getElementById("lbaDgMeta");
+    btn.disabled = true; ab.disabled = true; ins.disabled = true; var zb0 = document.getElementById("lbaDgZoomBtn"); if (zb0) zb0.disabled = true;
+    if (meta) meta.classList.remove("show");
+    prev.innerHTML = '<span class="lba-hint">' + (eng === "atlas" ? "Searching verified labelled textbook atlas..." : "Building high-detail labelled diagram...") + '</span>';
+    try {
+      var res = await postApi("/api/addons/diagram/generate", {
+        prompt: q, session_id: activeSid(), auto_from_chapter: !!autoChap, engine: eng, detail: det
+      });
+      if (res && res.ok && res.data_url) {
+        _genSvg = res.svg || ""; _genDataUrl = res.data_url || ""; var zb = document.getElementById("lbaDgZoomBtn"); if (zb) zb.disabled = false;
+        _genImgUrl = res.image_data_url || "";
+        _genTitle = res.title || q || "Diagram";
+        _lastEng = res.engine_used || "vector";
+        _lastTopic = res.detected_topic || q || _genTitle;
+        if (autoChap && pInp && !pInp.value.trim() && _lastTopic) { pInp.value = _lastTopic; lbaToggleDgClear(); }
+        prev.innerHTML = '<img src="' + res.data_url + '" alt="' + esc(_genTitle) + '" title="Click to inspect full size" onclick="lbaOpenZoom(this.src)" style="background:#f8fafc;" />';
+        var badge = document.getElementById("lbaDgBadge"), reason = document.getElementById("lbaDgReason"), sw = document.getElementById("lbaDgSwitchBtn");
+        if (badge) {
+          badge.textContent = res.source_label || (_lastEng === "atlas" ? "Verified Textbook Atlas" : "AI Precision Vector");
+          badge.className = "lba-dg-badge" + (_lastEng === "atlas" ? "" : " vec");
+        }
+        if (reason) reason.textContent = res.reason || "";
+        if (sw) sw.textContent = _lastEng === "atlas" ? "Try AI Vector instead" : "Try Textbook Atlas instead";
+        if (meta) meta.classList.add("show");
+        ins.disabled = false;
+        toast("Diagram ready — preview & insert!", "ok");
+      } else {
+        prev.innerHTML = '<span class="lba-hint" style="color:#fda4af;">' + esc((res && res.message) || "Could not generate diagram.") + '</span>';
+      }
+    } catch (e) {
+      prev.innerHTML = '<span class="lba-hint" style="color:#fda4af;">Diagram request failed.</span>';
+    } finally { btn.disabled = false; ab.disabled = false; }
+  };
+  window.lbaInsertGeneratedDiag = async function () {
+    if (!_genSvg && !_genImgUrl) return;
+    var payload = { session_id: activeSid(), title: _genTitle };
+    if (_genSvg) payload.svg = _genSvg;
+    else payload.image_data_url = _genImgUrl;
+    var res = await postApi("/api/addons/diagram/insert", payload);
+    if (res && res.ok) {
+      lbaClose("lbaAiDiagModal");
+      if (typeof window.openPastSession === "function" && res.session_id) window.openPastSession(res.session_id);
+      toast("Diagram inserted into chapter!", "ok");
+    } else toast((res && res.message) || "Open a chapter first.", "warn");
+  };
+  window.lbaQuickUploadOwnImg = function () {
+    lbaSetDiagTab("img");
+    lbaPickCustomDiagramImg();
+  };
+  window.lbaPickCustomDiagramImg = async function () {
+    var res = await pickNativeFile("image");
+    if (res && res.ok && res.data_url) {
+      _custImgUrl = res.data_url; _custImgName = res.name || "Custom Diagram";
+      document.getElementById("lbaDgImgPreview").innerHTML = '<img src="' + _custImgUrl + '" alt="Custom" />';
+      document.getElementById("lbaDgImgInsertBtn").disabled = false;
+      var tInp = document.getElementById("lbaDgImgTitle");
+      if (tInp && !tInp.value.trim()) tInp.value = _custImgName.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+    } else if (res && res.message && !res.cancelled) { toast(res.message, "warn"); }
+  };
+  window.lbaInsertCustomImg = async function () {
+    if (!_custImgUrl) return;
+    var cap = (document.getElementById("lbaDgImgTitle").value || _custImgName || "Custom Diagram").trim();
+    var res = await postApi("/api/addons/diagram/insert", { session_id: activeSid(), title: cap, image_data_url: _custImgUrl });
+    if (res && res.ok) {
+      _custImgUrl = ""; document.getElementById("lbaDgImgInsertBtn").disabled = true;
+      lbaClose("lbaAiDiagModal");
+      if (typeof window.openPastSession === "function" && res.session_id) window.openPastSession(res.session_id);
+      toast("Image added to chapter!", "ok");
+    } else toast((res && res.message) || "Open a chapter first.", "warn");
+  };
+
+  /* =====================================================================
+     10. POST-WIZARD ANIMATED POINTING TUTORIAL + CLEAN LOGOUT HOOKS
+     ===================================================================== */
+  var TOUR_KEY = "lb_pc_tour_done_v2";
+  var FINGER_SVG = '<svg width="38" height="38" viewBox="0 0 64 64" fill="none"><path d="M26 8c-3.3 0-6 2.7-6 6v21l-4.2-3.4c-2.6-2.1-6.4-1.7-8.5.9-1.9 2.3-1.7 5.7.4 7.8l14.6 14.9C25.1 58.1 29 59.7 33 59.7h7.5c9.7 0 17.5-7.8 17.5-17.5V29c0-3.3-2.7-6-6-6-1.3 0-2.6.4-3.6 1.2C47.7 21.8 45.5 20 42.8 20c-1.5 0-2.9.6-4 1.6C38 19.5 36 18 33.6 18c-.6 0-1.1.1-1.6.2V14c0-3.3-2.7-6-6-6z" fill="#f43f5e" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round"/></svg>';
+  var TOUR_STEPS = [
+    { sel: "#startStopBtn", title: "1. Live Lecture Capture (Ad-Free AI)", desc: "Enter Subject & Chapter and click Start. LectureBrain captures slides & voice automatically while skipping YouTube ads, sponsor plugs, and repeated teacher banter.", showWelcomeBtn: true },
+    { sel: "#lbToolsBtn", title: "2. Coaching Apps (PW / Unacademy) — Lecture Fusion", desc: "Protected coaching app? Record the teacher's Hinglish audio during class, then open Tools -> Import Class PDF -> choose 'Fuse into Open Chapter' to merge board PDFs with spoken shortcuts cleanly." },
+    { sel: "#diagBtn", title: "3. Smart Diagram Studio (Neural Nets, Cycles, Bio Atlas & More)", desc: "Type a short name like 'Deep Neural Network', 'Transformer', 'Krebs Cycle', 'Human Heart', or 'Block on incline' for detailed labelled diagrams — or upload your own custom image." },
+    { sel: "#askInput", title: "4. Ask Cortex + Ctrl+V Screenshot Solver", desc: "Ask any conceptual doubt from full subject knowledge, or press Win+Shift+S then Ctrl+V right here to paste a numerical screenshot and pin the worked solution into your chapter." },
+    { sel: "#hlBtn", title: "5. Highlight, Visual Edit & Quiz / Flashcards", desc: "Select any sentence to highlight in yellow, edit notes visually with zero Markdown code, and generate instant 5-question MCQs or Anki flashcards from your chapter." },
+    { sel: "#lbToolsBtn", title: "6. Study Suite: Formula Vault, Radar, Walk Mode & Timer", desc: "Inside Tools you also get 1-click subject Formula Vault cheat sheets, Mistake Notebook + 1-3-7-21 Revision Radar, hands-free Walk Mode audio recap, and a Custom/Uptime Study Timer." },
+    { sel: "#libBtn, .lib-btn, [onclick*='toggleLibrary']", title: "7. Clean Library & Permanent Delete", desc: "Browse all saved chapters by subject, resume or export A4 Ink PDFs anytime, and permanently delete unwanted chapters across both your laptop and cloud sync." },
+    { sel: "#profAvatar", title: "8. Profile Photo & PC ↔ Phone Cloud Sync", desc: "Upload your profile photo & study goal, switch accounts cleanly with zero note overlap, and sign in with the same account on Android to keep everything synced." }
+  ];
+  var _tourIdx = 0, _tourNodes = null;
+  function clearTourNodes() {
+    if (_tourNodes) { _tourNodes.forEach(function (n) { if (n && n.parentNode) n.parentNode.removeChild(n); }); _tourNodes = null; }
+    window.removeEventListener("resize", renderTourStep);
+  }
+  function isVisibleModal(id) {
+    var el = document.getElementById(id);
+    if (!el) return false;
+    var cs = getComputedStyle(el);
+    return cs.display !== "none" && cs.visibility !== "hidden" && parseFloat(cs.opacity || "1") > 0.05 && (el.classList.contains("open") || el.classList.contains("show") || id === "authOverlay");
+  }
+  function renderTourStep() {
+    if (!_tourNodes) return;
+    var step = TOUR_STEPS[_tourIdx];
+    var el = document.querySelector(step.sel);
+    var spot = _tourNodes[0], finger = _tourNodes[1], card = _tourNodes[2];
+    var r = el ? el.getBoundingClientRect() : { left: window.innerWidth / 2 - 60, top: 80, width: 120, height: 38, right: window.innerWidth / 2 + 60, bottom: 118 };
+    var pad = 6;
+    spot.style.left = Math.max(4, r.left - pad) + "px";
+    spot.style.top = Math.max(4, r.top - pad) + "px";
+    spot.style.width = Math.max(36, r.width + pad * 2) + "px";
+    spot.style.height = Math.max(28, r.height + pad * 2) + "px";
+
+    var nearBottom = r.bottom > window.innerHeight - 230;
+    finger.style.left = Math.min(window.innerWidth - 52, Math.max(8, r.left + r.width / 2 - 22)) + "px";
+    finger.style.top = (nearBottom ? Math.max(8, r.top - 50) : Math.min(window.innerHeight - 54, r.bottom + 8)) + "px";
+    finger.style.transform = nearBottom ? "rotate(180deg)" : "none";
+
+    var cardW = Math.min(370, window.innerWidth - 24);
+    var cLeft = Math.min(window.innerWidth - cardW - 12, Math.max(12, r.left + r.width / 2 - cardW / 2));
+    var cTop = nearBottom ? Math.max(12, r.top - 225) : Math.min(window.innerHeight - 225, r.bottom + 56);
+    card.style.left = cLeft + "px";
+    card.style.top = cTop + "px";
+
+    card.innerHTML = '<div class="lba-tour-step">Step ' + (_tourIdx + 1) + ' of ' + TOUR_STEPS.length + ' &bull; Quick Tour</div>'
+      + '<div class="lba-tour-title">' + esc(step.title) + '</div>'
+      + '<div class="lba-tour-desc">' + esc(step.desc) + '</div>'
+      + (step.showWelcomeBtn ? '<div style="margin-bottom:10px;"><button type="button" class="lba-btn ghost" style="width:100%;font-size:12px;" onclick="lbaOpenWelcomeSample()">Open Sample Welcome Note</button></div>' : '')
+      + '<div class="lba-tour-foot">'
+      + '  <button type="button" class="lba-btn ghost" style="padding:6px 10px;font-size:12px;" onclick="lbaEndTour()">Skip Tour</button>'
+      + '  <div style="display:flex;gap:6px;">'
+      + (_tourIdx > 0 ? '<button type="button" class="lba-btn ghost" style="padding:6px 10px;font-size:12px;" onclick="lbaStepTour(-1)">Back</button>' : '')
+      + '    <button type="button" class="lba-btn primary" style="padding:6px 13px;font-size:12px;" onclick="lbaStepTour(1)">' + (_tourIdx === TOUR_STEPS.length - 1 ? 'Done' : 'Next &rarr;') + '</button>'
+      + '  </div></div>';
+  }
+  window.lbaOpenWelcomeSample = async function () {
+    var r = await postApi("/api/addons/welcome-seed", { force: true });
+    if (r && r.ok && r.session_id) {
+      if (typeof window.loadLibrary === "function") window.loadLibrary();
+      if (typeof window.openPastSession === "function") window.openPastSession(r.session_id);
+      toast("Welcome Guide loaded (feel free to delete it later)!", "ok");
+    }
+  };
+  window.lbaStartTour = function (force) {
+    if (!force && localStorage.getItem(TOUR_KEY) === "1") return;
+    if (!force && (isVisibleModal("authOverlay") || isVisibleModal("wizardModal"))) return;
+    clearTourNodes();
+    _tourIdx = 0;
+    var spot = document.createElement("div"); spot.className = "lba-tour-spot";
+    var finger = document.createElement("div"); finger.className = "lba-tour-finger"; finger.innerHTML = FINGER_SVG;
+    var card = document.createElement("div"); card.className = "lba-tour-card";
+    document.body.appendChild(spot); document.body.appendChild(finger); document.body.appendChild(card);
+    _tourNodes = [spot, finger, card];
+    window.addEventListener("resize", renderTourStep);
+    renderTourStep();
+  };
+  window.lbaStepTour = function (dir) {
+    _tourIdx += dir;
+    if (_tourIdx >= TOUR_STEPS.length) { lbaEndTour(); return; }
+    if (_tourIdx < 0) _tourIdx = 0;
+    renderTourStep();
+  };
+  window.lbaEndTour = function () {
+    try { localStorage.setItem(TOUR_KEY, "1"); } catch (e) {} postApi("/api/addons/mark-toured", {}).catch(function(){});
+    clearTourNodes();
+  };
+
+  // Watch for 3-Step Login Wizard completion -> automatically seed Welcome Note & start tour!
+  var _sawWizardOpen = false;
+  var _postWizTriggered = false; _checkedFreshUid = "";
+  async function launchPostWizardWelcomeAndTour() {
+    if (_postWizTriggered) return;
+    _postWizTriggered = true;
+    try {
+      var r = await postApi("/api/addons/welcome-seed", { force: true });
+      if (r && r.ok && r.session_id) {
+        if (typeof window.loadLibrary === "function") window.loadLibrary();
+        if (typeof window.openPastSession === "function") window.openPastSession(r.session_id);
+      }
+    } catch (e) {}
+    setTimeout(function () { lbaStartTour(true); }, 450);
+  }
+  setInterval(function () {
+    var wizOpen = isVisibleModal("wizardModal");
+    var authOpen = isVisibleModal("authOverlay");
+    if (wizOpen) {
+      _sawWizardOpen = true;
+      return;
+    }
+    if (!authOpen && _sawWizardOpen && localStorage.getItem(TOUR_KEY) !== "1") {
+      _sawWizardOpen = false;
+      launchPostWizardWelcomeAndTour();
+    }
+  }, 550);
+
+  // Wrap signOut & deleteMyAccount so switching accounts resets profile UI & re-enables first-time tour cleanly
+  ["signOut", "deleteMyAccount"].forEach(function (fnName) {
+    var orig = window[fnName];
+    if (typeof orig === "function" && !orig.__lbaWrapped) {
+      var wrapped = async function () {
+        var r = await orig.apply(this, arguments);
+        try {
+          localStorage.removeItem(TOUR_KEY);
+          localStorage.removeItem("lb_pc_tour_done_v1");
+        } catch (e) {}
+        _sawWizardOpen = false;
+        _postWizTriggered = false;
+        clearStaleAccountTabs(); try { localStorage.removeItem("lb_last_uid_v1"); } catch (e) {} applyProfileBadge({ name: "Student", goal: "", email: "", phone: "", avatar: "" });
+        return r;
+      };
+      wrapped.__lbaWrapped = true;
+      window[fnName] = wrapped;
+    }
+  });
+
+  /* =====================================================================
+     11. INTERACTIVE FULLSCREEN DIAGRAM ZOOM + FRESH 0-NOTE ONBOARDING
+     ===================================================================== */
+  var oldZoom = document.getElementById("lbaZoomBg");
+  if (oldZoom && oldZoom.parentNode) oldZoom.parentNode.removeChild(oldZoom);
+  var _zoomPct = 100;
+  var zoomDiv = document.createElement("div");
+  zoomDiv.id = "lbaZoomBg"; zoomDiv.className = "lba-zoom-bg";
+  zoomDiv.innerHTML = [
+    '<div class="lba-zoom-bar" onclick="event.stopPropagation()">',
+    '  <button type="button" class="lba-btn ghost" style="padding:5px 11px;" onclick="lbaStepZoom(-25)">−</button>',
+    '  <span id="lbaZoomLbl" style="font-size:12.5px;font-weight:700;color:#f8fafc;min-width:48px;text-align:center;">100%</span>',
+    '  <button type="button" class="lba-btn ghost" style="padding:5px 11px;" onclick="lbaStepZoom(25)">+</button>',
+    '  <button type="button" class="lba-btn ghost" style="padding:5px 11px;" onclick="lbaSetZoom(100)">Fit</button>',
+    '  <button type="button" class="lba-btn primary" style="padding:5px 12px;" onclick="lbaCloseZoom()">Close &times;</button>',
+    '</div>',
+    '<div class="lba-zoom-stage" onclick="event.stopPropagation()"><img id="lbaZoomImg" src="" alt="Full Size Diagram" onclick="lbaStepZoom(25)" /></div>'
+  ].join("");
+  zoomDiv.onclick = function () { lbaCloseZoom(); };
+  document.body.appendChild(zoomDiv);
+
+  function applyZoomSize() {
+    var zi = document.getElementById("lbaZoomImg"), zl = document.getElementById("lbaZoomLbl");
+    if (!zi) return;
+    var baseW = Math.min(window.innerWidth * 0.88, 1140);
+    zi.style.width = Math.round(baseW * (_zoomPct / 100)) + "px";
+    if (zl) zl.textContent = _zoomPct + "%";
+  }
+  window.lbaSetZoom = function (pct) { _zoomPct = Math.max(50, Math.min(500, pct)); applyZoomSize(); };
+  window.lbaStepZoom = function (d) { lbaSetZoom(_zoomPct + d); };
+  window.lbaCloseZoom = function () { zoomDiv.classList.remove("open"); };
+  window.lbaOpenZoom = function (src) {
+    if (!src) return;
+    var zi = document.getElementById("lbaZoomImg");
+    if (zi) { zi.src = src; _zoomPct = 100; zoomDiv.classList.add("open"); applyZoomSize(); }
+  };
+  window.lbaZoomCurrentDiag = function () {
+    if (_genDataUrl) { lbaOpenZoom(_genDataUrl); return; }
+    var img = document.querySelector("#lbaDgPreview img");
+    if (img && img.src) lbaOpenZoom(img.src);
+  };
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && zoomDiv.classList.contains("open")) lbaCloseZoom();
+  });
+  document.addEventListener("click", function (ev) {
+    var img = ev.target && ev.target.closest ? ev.target.closest("#lbaDgPreview img, #lbaDgImgPreview img, #notesContainer img, .note-body img") : null;
+    if (img && img.src) { ev.stopPropagation(); lbaOpenZoom(img.src); }
+  });
+
+  function clearStaleAccountTabs() {
+    try {
+      Object.keys(localStorage).forEach(function (k) {
+        if (/tab|session|note|open|recent|view/i.test(k) && !/theme|font|read/i.test(k)) {
+          localStorage.removeItem(k);
+        }
+      });
+    } catch (e) {}
+    var nc = document.getElementById("notesContainer");
+    if (nc) nc.innerHTML = "";
+    var tabs = document.getElementById("lbNoteTabs");
+    if (tabs) tabs.innerHTML = "";
+    if (typeof window.backToLive === "function") try { window.backToLive(); } catch (e) {}
+    if (typeof window.loadLibrary === "function") try { window.loadLibrary(); } catch (e) {}
+  }
+
+  function triggerThreeStepWizard() {
+    var fns = ["openWizardManual", "checkOnboardingWizard", "openWizard", "showWizard", "openOnboarding", "startOnboarding"];
+    for (var i = 0; i < fns.length; i++) {
+      if (typeof window[fns[i]] === "function") {
+        try { window[fns[i]](true); return true; } catch (e) {}
+      }
+    }
+    var ids = ["wizardModal", "onboardModal", "onboardingModal", "onboardOverlay", "setupWizard"];
+    for (var j = 0; j < ids.length; j++) {
+      var wm = document.getElementById(ids[j]);
+      if (wm) { wm.style.display = "flex"; wm.classList.add("open", "show"); return true; }
+    }
+    return false;
+  }
+
+  var _checkedFreshUid = "";
+  async function checkFreshAccountFlow() {
+    try {
+      if (isVisibleModal("authOverlay")) return;
+      var st = await postApi("/api/addons/fresh-account-status", {});
+      if (!st || !st.logged_in || !st.user_id) return;
+      if (_checkedFreshUid === st.user_id) return;
+      _checkedFreshUid = st.user_id;
+
+      var prevUid = localStorage.getItem("lb_last_uid_v1") || "";
+      if ((prevUid && prevUid !== st.user_id) || st.workspace_switched) {
+        clearStaleAccountTabs();
+        try { localStorage.removeItem(TOUR_KEY); } catch (e) {}
+      }
+      localStorage.setItem("lb_last_uid_v1", st.user_id);
+
+      if (st.is_fresh) {
+        try { localStorage.removeItem(TOUR_KEY); } catch (e) {}
+        _postWizTriggered = false;
+        var openedWiz = triggerThreeStepWizard();
+        if (openedWiz) {
+          _sawWizardOpen = true;
+        } else {
+          launchPostWizardWelcomeAndTour();
+        }
+      } else if (st.workspace_switched) {
+        await lbaRunCloudSync(false);
+        if (typeof window.loadLibrary === "function") window.loadLibrary();
+      }
+    } catch (e) {}
+  }
+  setTimeout(checkFreshAccountFlow, 900);
+  setInterval(checkFreshAccountFlow, 2200);
+
+
+  /* Reading Zoom 500% Safety Enhancer (smooth wrapping at 300%-500%) */
+  (function lbaBoostReadingZoom() {
+    var st = document.createElement("style");
+    st.textContent = "#notesContainer, #notesContainer *, .note-body { overflow-wrap: anywhere; word-break: break-word; } #notesContainer img { cursor: zoom-in; max-width: 100%; height: auto; border-radius: 12px; }";
+    document.head.appendChild(st);
+  })();
+
 })();

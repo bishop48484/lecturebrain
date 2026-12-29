@@ -1,6 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /auth-confirmed.html
-Disallow: /reset-password.html
 
 Sitemap: https://lecturebrain.pages.dev/sitemap.xml
