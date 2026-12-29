@@ -2767,7 +2767,7 @@
           document.getElementById("lb-upd-notes").textContent = res.release_notes || "A newer version with fixes and improvements is available.";
           document.getElementById("lb-update-banner").classList.add("show");
         } else if (manual && typeof showToast === "function") {
-          showToast("You are on the latest version (v" + ((res && res.current_version) || "1.1.0") + ").", "ok");
+          showToast("You are on the latest version (v" + ((res && res.current_version) || "1.2.0") + ").", "ok");
         }
       } catch (e) {
         if (manual && typeof showToast === "function") showToast("Could not check for updates right now.", "warn");
@@ -5915,6 +5915,314 @@ let _lbBrowsing = false;
     window.addEventListener("keydown", function (ev) { if (ev.key === "Escape") closeSetupGuide(); });
     mountGuideButtons();
     setTimeout(mountGuideButtons, 400);
+  })();
+</script>
+
+<!-- LB_V120_UPGRADE -->
+<style id="lb-v120-style">
+  /* Hide legacy top update banner; replaced by in-app silent updater modal */
+  #lb-update-banner { display: none !important; }
+  /* Always-Ink note layout with Dark / Light reading-only surfaces */
+  body.ink-mode #notesContainer {
+    max-width: 900px !important;
+    margin: 14px auto !important;
+    padding: 26px 32px !important;
+    border-radius: 10px !important;
+    font-family: "LBHandwritten", "Segoe Print", "Bradley Hand", cursive !important;
+    font-size: 17.5px;
+    line-height: 1.46 !important;
+    letter-spacing: 0.25px;
+  }
+  body.ink-mode #notesContainer .katex { font-family: KaTeX_Main, "Times New Roman", serif !important; font-size: 0.96em !important; }
+  body.ink-mode #notesContainer h2, body.ink-mode #notesContainer h3 {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 2px 0 3px 0 !important;
+    margin: 16px 0 8px 0 !important;
+    font-size: 19px !important;
+  }
+  body.ink-mode #notesContainer h3 .topic-dot { display: none !important; }
+  body.ink-mode #notesContainer ul { list-style: none !important; padding-left: 6px !important; margin: 6px 0 10px !important; }
+  body.ink-mode #notesContainer ul > li { position: relative; padding-left: 15px !important; margin: 4px 0 !important; }
+  body.ink-mode #notesContainer ul > li::before { content: "* "; position: absolute; left: 0; top: 0; font-weight: 700; }
+  body.ink-mode #notesContainer ul > li > strong:first-child { font-weight: 700 !important; }
+  body.ink-mode #notesContainer ul > li > strong:first-child::after { content: " \2192  "; font-weight: 700; }
+  body.ink-mode #notesContainer em { font-style: normal !important; text-decoration: underline !important; text-underline-offset: 2px; font-weight: 700; }
+  body.ink-mode #notesContainer table { width: 100% !important; border-collapse: collapse !important; margin: 12px 0 !important; }
+  body.ink-mode #notesContainer th, body.ink-mode #notesContainer td { padding: 7px 10px !important; text-align: left !important; vertical-align: top !important; }
+  body.ink-mode #notesContainer table th { text-align: center !important; font-size: 18px !important; font-weight: 700 !important; letter-spacing: 0.6px; }
+  body.ink-mode #notesContainer .thought-cloud::before, body.ink-mode #notesContainer .thought-cloud::after, body.ink-mode #notesContainer [contenteditable="false"] > svg { display: none !important; }
+  /* Dark Reading Mode (matte-slate surface with soft Ink colors) */
+  body.ink-mode:not(.paper-mode) { background: #0a0d16 !important; color: #e2e8f0 !important; }
+  body.ink-mode:not(.paper-mode) .main-col { background: #0a0d16 !important; }
+  body.ink-mode:not(.paper-mode) #notesContainer {
+    background: #121726 !important;
+    color: #e6edf7 !important;
+    border: 1px solid rgba(148,163,184,0.14) !important;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.42) !important;
+  }
+  body.ink-mode:not(.paper-mode) #notesContainer .doc-header { border-bottom: 2px solid #f43f5e !important; margin-bottom: 14px !important; padding-bottom: 8px !important; }
+  body.ink-mode:not(.paper-mode) #notesContainer .doc-subject { color: #fda4af !important; background: rgba(225,29,72,0.18) !important; border: 1.4px solid rgba(251,113,133,0.45) !important; }
+  body.ink-mode:not(.paper-mode) #notesContainer .doc-chapter { color: #f8fafc !important; font-size: 26px !important; font-weight: 700 !important; }
+  body.ink-mode:not(.paper-mode) #notesContainer h2, body.ink-mode:not(.paper-mode) #notesContainer h3 { border-bottom: 1.6px solid #a78bfa !important; color: #c4b5fd !important; }
+  body.ink-mode:not(.paper-mode) #notesContainer ul > li { color: #e2e8f0 !important; }
+  body.ink-mode:not(.paper-mode) #notesContainer ul > li::before, body.ink-mode:not(.paper-mode) #notesContainer ul > li > strong:first-child, body.ink-mode:not(.paper-mode) #notesContainer ul > li > strong:first-child::after { color: #fb7185 !important; }
+  body.ink-mode:not(.paper-mode) #notesContainer em { color: #f8fafc !important; }
+  body.ink-mode:not(.paper-mode) #notesContainer table { background: #0f1422 !important; border: 1.4px solid rgba(148,163,184,0.34) !important; }
+  body.ink-mode:not(.paper-mode) #notesContainer th, body.ink-mode:not(.paper-mode) #notesContainer td { border: 1.2px solid rgba(148,163,184,0.28) !important; color: #e2e8f0 !important; }
+  body.ink-mode:not(.paper-mode) #notesContainer table:nth-of-type(odd) th:nth-child(1) { background: rgba(234,179,8,0.22) !important; color: #fef08a !important; }
+  body.ink-mode:not(.paper-mode) #notesContainer table:nth-of-type(odd) th:nth-child(2) { background: rgba(14,165,233,0.22) !important; color: #bae6fd !important; }
+  body.ink-mode:not(.paper-mode) #notesContainer table:nth-of-type(even) th:nth-child(1) { background: rgba(249,115,22,0.22) !important; color: #fed7aa !important; }
+  body.ink-mode:not(.paper-mode) #notesContainer table:nth-of-type(even) th:nth-child(2) { background: rgba(132,204,22,0.22) !important; color: #d9f99d !important; }
+  body.ink-mode:not(.paper-mode) #notesContainer table th:nth-child(n+3) { background: rgba(168,85,247,0.22) !important; color: #e9d5ff !important; }
+  body.ink-mode:not(.paper-mode) #notesContainer .shape-key, body.ink-mode:not(.paper-mode) #notesContainer .shape-trap, body.ink-mode:not(.paper-mode) #notesContainer .shape-sticky, body.ink-mode:not(.paper-mode) #notesContainer .thought-cloud { background: rgba(234,179,8,0.12) !important; border: 1.2px solid rgba(148,163,184,0.26) !important; border-left: 4px solid #f43f5e !important; border-radius: 6px !important; padding: 7px 11px !important; margin: 8px 0 !important; color: #f1f5f9 !important; box-shadow: none !important; }
+  body.ink-mode:not(.paper-mode) #notesContainer .shape-key { background: rgba(14,165,233,0.14) !important; border-left-color: #38bdf8 !important; }
+  body.ink-mode:not(.paper-mode) #notesContainer img, body.ink-mode:not(.paper-mode) #notesContainer svg { background: #f8fafc; border-radius: 8px; padding: 5px; }
+  /* Light Reading Mode (crisp white Ink notebook paper) */
+  body.ink-mode.paper-mode { background: #e5e7eb !important; color: #111827 !important; }
+  body.ink-mode.paper-mode .main-col { background: #e5e7eb !important; }
+  body.ink-mode.paper-mode #notesContainer {
+    background: #ffffff !important;
+    color: #111827 !important;
+    border: 1px solid #d1d5db !important;
+    box-shadow: 0 10px 28px rgba(15,23,42,0.12) !important;
+  }
+  body.ink-mode.paper-mode #notesContainer .doc-header { border-bottom: 2px solid #dc2626 !important; margin-bottom: 14px !important; padding-bottom: 8px !important; }
+  body.ink-mode.paper-mode #notesContainer .doc-subject { color: #dc2626 !important; background: #fef2f2 !important; border: 1.4px solid #fca5a5 !important; }
+  body.ink-mode.paper-mode #notesContainer .doc-chapter { color: #111827 !important; font-size: 26px !important; font-weight: 700 !important; }
+  body.ink-mode.paper-mode #notesContainer h2, body.ink-mode.paper-mode #notesContainer h3 { border-bottom: 1.6px solid #7c3aed !important; color: #5b21b6 !important; }
+  body.ink-mode.paper-mode #notesContainer ul > li { color: #111827 !important; }
+  body.ink-mode.paper-mode #notesContainer ul > li::before, body.ink-mode.paper-mode #notesContainer ul > li > strong:first-child, body.ink-mode.paper-mode #notesContainer ul > li > strong:first-child::after { color: #dc2626 !important; }
+  body.ink-mode.paper-mode #notesContainer em { color: #111827 !important; }
+  body.ink-mode.paper-mode #notesContainer table { background: #ffffff !important; border: 1.5px solid #1f2937 !important; }
+  body.ink-mode.paper-mode #notesContainer th, body.ink-mode.paper-mode #notesContainer td { border: 1.3px solid #1f2937 !important; color: #111827 !important; }
+  body.ink-mode.paper-mode #notesContainer table:nth-of-type(odd) th:nth-child(1) { background: #fef9c3 !important; color: #6b21a8 !important; }
+  body.ink-mode.paper-mode #notesContainer table:nth-of-type(odd) th:nth-child(2) { background: #e0f2fe !important; color: #6b21a8 !important; }
+  body.ink-mode.paper-mode #notesContainer table:nth-of-type(even) th:nth-child(1) { background: #ffedd5 !important; color: #111827 !important; }
+  body.ink-mode.paper-mode #notesContainer table:nth-of-type(even) th:nth-child(2) { background: #ecfccb !important; color: #111827 !important; }
+  body.ink-mode.paper-mode #notesContainer table th:nth-child(n+3) { background: #f3e8ff !important; color: #111827 !important; }
+  body.ink-mode.paper-mode #notesContainer .shape-key, body.ink-mode.paper-mode #notesContainer .shape-trap, body.ink-mode.paper-mode #notesContainer .shape-sticky, body.ink-mode.paper-mode #notesContainer .thought-cloud { background: #fefce8 !important; border: 1.3px solid #1f2937 !important; border-left: 4px solid #dc2626 !important; border-radius: 6px !important; padding: 7px 11px !important; margin: 8px 0 !important; color: #111827 !important; box-shadow: none !important; }
+  body.ink-mode.paper-mode #notesContainer .shape-key { background: #ecfeff !important; border-left-color: #0284c7 !important; }
+  /* Export Modal Featured Ink PDF Card */
+  #lbExportOverlay .lb-exp-featured { grid-column: 1 / -1 !important; border-color: rgba(244,63,94,0.45) !important; background: rgba(225,29,72,0.12) !important; }
+  #lbExportOverlay .lb-exp-featured:hover { border-color: #f43f5e !important; background: rgba(225,29,72,0.22) !important; }
+  /* Silent In-App Auto-Update Modal */
+  #lbAutoUpdOverlay { display: none !important; position: fixed !important; inset: 0 !important; z-index: 10060 !important; background: rgba(2,6,23,0.78) !important; backdrop-filter: blur(5px); align-items: center !important; justify-content: center !important; padding: 14px; }
+  #lbAutoUpdOverlay.open { display: flex !important; }
+  .lb-upd-box { width: min(460px, 94vw); background: #0d1220; border: 1px solid rgba(244,63,94,0.42); border-radius: 16px; box-shadow: 0 26px 70px rgba(0,0,0,0.82); overflow: hidden; color: #e2e8f0; }
+  .lb-upd-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: #111827; border-bottom: 1px solid rgba(148,163,184,0.16); }
+  .lb-upd-head h4 { margin: 0; font-size: 14.8px; font-weight: 800; color: #ffffff; }
+  .lb-upd-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgba(225,29,72,0.2); border: 1px solid rgba(244,63,94,0.5); color: #fda4af; font-size: 11px; font-weight: 700; margin-left: 8px; }
+  .lb-upd-body { padding: 15px 16px 16px; }
+  .lb-upd-meta { font-size: 12.4px; color: #94a3b8; margin-bottom: 10px; }
+  .lb-upd-meta strong { color: #f8fafc; }
+  .lb-upd-notes { max-height: 150px; overflow-y: auto; padding: 10px 12px; border-radius: 10px; background: #080c16; border: 1px solid rgba(148,163,184,0.18); font-size: 12px; line-height: 1.5; color: #cbd5e1; white-space: pre-wrap; margin-bottom: 13px; }
+  .lb-upd-prog-wrap { display: none; margin: 6px 0 12px; }
+  .lb-upd-prog-wrap.show { display: block; }
+  .lb-upd-track { width: 100%; height: 10px; border-radius: 999px; background: #1e293b; overflow: hidden; }
+  .lb-upd-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #e11d48 0%, #fb7185 100%); transition: width 0.2s ease; }
+  .lb-upd-stat { display: flex; justify-content: space-between; font-size: 11.6px; color: #94a3b8; margin-top: 7px; font-family: Consolas, monospace; }
+  .lb-upd-err { display: none; padding: 8px 10px; border-radius: 8px; background: rgba(220,38,38,0.16); border: 1px solid rgba(248,113,113,0.45); color: #fecaca; font-size: 12px; margin-bottom: 10px; }
+  .lb-upd-err.show { display: block; }
+  .lb-upd-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+</style>
+<div id="lbAutoUpdOverlay" onclick="if(event.target===this && !window._lbUpdBusy) closeAutoUpdModal()">
+  <div class="lb-upd-box" role="dialog" aria-label="LectureBrain Update">
+    <div class="lb-upd-head">
+      <h4>Update Available<span id="lbUpdBadge" class="lb-upd-badge">v1.2.0</span></h4>
+      <button type="button" class="lb-sw-close" id="lbUpdCloseX" onclick="closeAutoUpdModal()">&times;</button>
+    </div>
+    <div class="lb-upd-body">
+      <div id="lbUpdMeta" class="lb-upd-meta">A newer version of LectureBrain is ready to install silently in the background.</div>
+      <div id="lbUpdNotes" class="lb-upd-notes">Improvements and bug fixes.</div>
+      <div id="lbUpdErr" class="lb-upd-err"></div>
+      <div id="lbUpdProgWrap" class="lb-upd-prog-wrap">
+        <div class="lb-upd-track"><div id="lbUpdFill" class="lb-upd-fill"></div></div>
+        <div class="lb-upd-stat"><span id="lbUpdMsg">Starting download...</span><span id="lbUpdPct">0%</span></div>
+      </div>
+      <div id="lbUpdActions" class="lb-upd-actions">
+        <button type="button" class="lb-tab-action subtle" id="lbUpdLaterBtn" onclick="closeAutoUpdModal()">Later</button>
+        <button type="button" class="lb-tab-action" id="lbUpdNowBtn" onclick="runSilentUpdate()">Update Now</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script id="lb-v120-script">
+  (function () {
+    function applyReadMode(mode) {
+      const isLight = (mode === "light" || mode === "paper" || mode === "ink");
+      const savedMode = isLight ? "light" : "dark";
+      document.body.classList.add("ink-mode");
+      document.body.classList.toggle("paper-mode", isLight);
+      const btn = document.getElementById("themeBtn");
+      if (btn) {
+        btn.textContent = isLight ? "Dark" : "Light";
+        btn.title = "Reading Mode: " + (isLight ? "Light" : "Dark") + " (notes stay in Ink format)";
+      }
+      try { localStorage.setItem("lb_read_mode", savedMode); } catch (e) {}
+    }
+    window.togglePaperMode = function () {
+      const curLight = document.body.classList.contains("paper-mode");
+      const next = curLight ? "dark" : "light";
+      applyReadMode(next);
+      if (typeof showToast === "function") showToast("Reading mode: " + next.toUpperCase() + " (Ink notes)", "info", 1400);
+    };
+    function simplifyExportModal() {
+      const grid = document.querySelector("#lbExportOverlay .lb-exp-grid");
+      if (!grid || grid.dataset.lbV120) return;
+      grid.dataset.lbV120 = "1";
+      grid.innerHTML = ""
+        + "<button type=\"button\" class=\"lb-exp-card lb-exp-featured\" onclick=\"printWithStyle(true)\"><b>A4 PDF (Ink)</b><span>Crisp native vector handwritten notebook PDF</span></button>"
+        + "<button type=\"button\" class=\"lb-exp-card\" onclick=\"closeExportModal();exportAnki();\"><b>Anki Flashcards (PDF)</b><span>Printable active-recall deck</span></button>"
+        + "<button type=\"button\" class=\"lb-exp-card\" onclick=\"closeExportModal();downloadMd();\"><b>Markdown (.md)</b><span>Raw portable note source</span></button>";
+    }
+    const _origPrintWithStyle = window.printWithStyle;
+    window.printWithStyle = async function () {
+      if (typeof _origPrintWithStyle === "function") return _origPrintWithStyle(true);
+    };
+    let _updInfo = null;
+    let _updTimer = null;
+    window._lbUpdBusy = false;
+    function openAutoUpdModal(info) {
+      _updInfo = info || _updInfo;
+      if (!_updInfo) return;
+      document.getElementById("lbUpdBadge").textContent = "v" + (_updInfo.latest_version || "1.2.0");
+      const szTxt = _updInfo.size_mb ? (" (" + _updInfo.size_mb + " MB)") : "";
+      document.getElementById("lbUpdMeta").innerHTML = "Current <strong>v" + (_updInfo.current_version || "1.2.0") + "</strong> &rarr; New <strong>v" + (_updInfo.latest_version || "") + "</strong>" + szTxt + ". Updates silently in the background.";
+      document.getElementById("lbUpdNotes").textContent = (_updInfo.notes || "Performance improvements, UI polish, and bug fixes.").replace(/[#*]/g, "").trim();
+      document.getElementById("lbUpdErr").classList.remove("show");
+      document.getElementById("lbUpdProgWrap").classList.remove("show");
+      document.getElementById("lbUpdFill").style.width = "0%";
+      document.getElementById("lbUpdActions").style.display = "flex";
+      const nowBtn = document.getElementById("lbUpdNowBtn");
+      const laterBtn = document.getElementById("lbUpdLaterBtn");
+      nowBtn.style.display = "inline-flex";
+      nowBtn.textContent = "Update Now";
+      nowBtn.disabled = false;
+      laterBtn.style.display = "inline-flex";
+      laterBtn.textContent = "Later";
+      document.getElementById("lbUpdCloseX").style.visibility = "visible";
+      document.getElementById("lbAutoUpdOverlay").classList.add("open");
+    }
+    window.closeAutoUpdModal = function () {
+      clearInterval(_updTimer);
+      window._lbUpdBusy = false;
+      const ov = document.getElementById("lbAutoUpdOverlay");
+      if (ov) ov.classList.remove("open");
+    };
+    window.checkForUpdates = async function (manual) {
+      if (manual && typeof showToast === "function") showToast("Checking for updates...", "info", 1800);
+      try {
+        const d = await (await fetch("/api/auto-update/check" + (manual ? "?force=1" : ""), { credentials: "same-origin" })).json();
+        if (d && d.ok && d.update_available) {
+          openAutoUpdModal(d);
+          return;
+        }
+        if (manual && typeof showToast === "function") {
+          if (d && d.ok) showToast("You are up to date (v" + (d.current_version || "1.2.0") + ").", "ok", 2600);
+          else showToast("Could not reach update server.", "warn", 2600);
+        }
+      } catch (e) {
+        if (manual && typeof showToast === "function") showToast("Update check failed (offline).", "warn", 2600);
+      }
+    };
+    function showUpdError(msg) {
+      clearInterval(_updTimer);
+      window._lbUpdBusy = false;
+      const err = document.getElementById("lbUpdErr");
+      err.textContent = msg || "Update failed.";
+      err.classList.add("show");
+      document.getElementById("lbUpdActions").style.display = "flex";
+      const nowBtn = document.getElementById("lbUpdNowBtn");
+      nowBtn.style.display = "inline-flex";
+      nowBtn.textContent = "Retry";
+      nowBtn.disabled = false;
+      const laterBtn = document.getElementById("lbUpdLaterBtn");
+      laterBtn.textContent = "Later";
+      laterBtn.style.display = "inline-flex";
+      document.getElementById("lbUpdCloseX").style.visibility = "visible";
+    }
+    function pollUpdateStatus() {
+      clearInterval(_updTimer);
+      _updTimer = setInterval(async function () {
+        try {
+          const st = await (await fetch("/api/auto-update/status", { credentials: "same-origin" })).json();
+          const fill = document.getElementById("lbUpdFill");
+          const msg = document.getElementById("lbUpdMsg");
+          const pct = document.getElementById("lbUpdPct");
+          if (fill) fill.style.width = (st.progress || 0) + "%";
+          if (pct) pct.textContent = (st.progress || 0) + "%";
+          if (st.phase === "downloading") {
+            const sz = st.total_mb ? (st.downloaded_mb + " / " + st.total_mb + " MB") : (st.downloaded_mb + " MB");
+            if (msg) msg.textContent = "Downloading: " + sz + " (" + st.speed_mbps + " MB/s)";
+          } else if (st.phase === "verifying") {
+            if (msg) msg.textContent = "Verifying SHA-256 integrity...";
+          } else if (st.phase === "installing") {
+            clearInterval(_updTimer);
+            if (msg) msg.textContent = "Installing silently and restarting...";
+          } else if (st.phase === "ready_dev") {
+            clearInterval(_updTimer);
+            window._lbUpdBusy = false;
+            if (msg) msg.textContent = st.message || "Downloaded & verified (dev mode).";
+            document.getElementById("lbUpdActions").style.display = "flex";
+            document.getElementById("lbUpdNowBtn").style.display = "none";
+            document.getElementById("lbUpdLaterBtn").textContent = "Close";
+            document.getElementById("lbUpdLaterBtn").style.display = "inline-flex";
+            document.getElementById("lbUpdCloseX").style.visibility = "visible";
+          } else if (st.phase === "error") {
+            showUpdError(st.error || "Background update failed.");
+          }
+        } catch (e) {}
+      }, 350);
+    }
+    window.runSilentUpdate = async function () {
+      if (!_updInfo) return;
+      window._lbUpdBusy = true;
+      document.getElementById("lbUpdErr").classList.remove("show");
+      document.getElementById("lbUpdProgWrap").classList.add("show");
+      document.getElementById("lbUpdActions").style.display = "none";
+      document.getElementById("lbUpdCloseX").style.visibility = "hidden";
+      document.getElementById("lbUpdMsg").textContent = "Starting background download...";
+      document.getElementById("lbUpdPct").textContent = "0%";
+      document.getElementById("lbUpdFill").style.width = "0%";
+      try {
+        const tok = window.__LB_TOKEN || "";
+        const hdrs = { "Content-Type": "application/json" };
+        if (tok) { hdrs["X-LB-Token"] = tok; hdrs["Authorization"] = "Bearer " + tok; }
+        const resp = await fetch("/api/auto-update/start", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: hdrs,
+          body: JSON.stringify({ download_url: _updInfo.download_url || "", sha256: _updInfo.sha256 || "", version: _updInfo.latest_version || "" })
+        });
+        const d = await resp.json();
+        if (!d || !d.ok) { showUpdError((d && d.error) || "Could not start update."); return; }
+        pollUpdateStatus();
+      } catch (e) {
+        showUpdError("Failed to contact local updater.");
+      }
+    };
+    function injectUpdMenuItem() {
+      const m = document.getElementById("lbGlobalToolsMenu");
+      if (!m || m.querySelector("[data-lb-upd]")) return;
+      const b = document.createElement("button");
+      b.type = "button"; b.dataset.lbUpd = "1";
+      b.innerHTML = "<span>Check for Updates</span><small>v1.2.0 Auto</small>";
+      b.addEventListener("click", function (ev) { ev.stopPropagation(); m.classList.remove("open"); window.checkForUpdates(true); });
+      m.appendChild(b);
+    }
+    window.addEventListener("pointerdown", function () { setTimeout(injectUpdMenuItem, 14); }, true);
+    window.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !window._lbUpdBusy) closeAutoUpdModal(); });
+    let initMode = "dark";
+    try {
+      const sv = localStorage.getItem("lb_read_mode");
+      if (sv === "light" || sv === "dark") initMode = sv;
+    } catch (e) {}
+    applyReadMode(initMode);
+    simplifyExportModal();
+    setTimeout(simplifyExportModal, 250);
+    setTimeout(function () { window.checkForUpdates(false); }, 2600);
   })();
 </script>
 </body>

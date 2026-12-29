@@ -1215,7 +1215,7 @@ async def api_export_pdf(request: _LBDiagRequest):
     sid = str(body.get("session_id") or "").strip()
     md_text = str(body.get("markdown") or "").strip()
     title = str(body.get("title") or "LectureBrain_Notes").strip()
-    use_ink = bool(body.get("ink", False))
+    use_ink = True
     compact = bool(body.get("compact", True))
     p, resolved_sid = _resolve_md_path(sid or None)
     if p and p.exists():
@@ -1232,4 +1232,19 @@ async def api_export_pdf(request: _LBDiagRequest):
     except Exception as exc:
         worker.log(f"PDF Export error: {exc}")
         return _LBPlain(f"PDF render failed: {exc}", status_code=500)
+# --- v1.2.0 Silent Auto-Updater Routes ---
+@app.get("/api/auto-update/check")
+async def api_auto_update_check(force: int = 0):
+    import asyncio as _upd_aio, updater as _lb_upd
+    return await _upd_aio.to_thread(_lb_upd.check_update, bool(force))
+@app.post("/api/auto-update/start")
+async def api_auto_update_start(request: _LBDiagRequest):
+    import updater as _lb_upd
+    try: body = await request.json()
+    except Exception: body = {}
+    return _lb_upd.start_update(str(body.get("download_url") or ""), str(body.get("sha256") or ""), str(body.get("version") or ""))
+@app.get("/api/auto-update/status")
+def api_auto_update_status():
+    import updater as _lb_upd
+    return _lb_upd.get_status()
 
