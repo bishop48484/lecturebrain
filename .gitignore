@@ -39,3 +39,11 @@ _backup_*/
 _github_repo_files/
 build_staging/
 user_session.json
+*.keystore
+*.jks
+keystore.properties
+profile.json
+addons_meta.json
+mistakes.json
+_backup_*
+app.log

@@ -579,6 +579,7 @@
     .wiz-tip b { color: var(--text); display: block; margin-bottom: 2px; font-size: 12px; }
     .wiz-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
   </style>
+  <link rel="stylesheet" href="/addons.css?v=3" />
 </head>
 <body>
 <!-- LB_BOOT_SPLASH -->
@@ -6208,7 +6209,7 @@ let _lbBrowsing = false;
       if (!m || m.querySelector("[data-lb-upd]")) return;
       const b = document.createElement("button");
       b.type = "button"; b.dataset.lbUpd = "1";
-      b.innerHTML = "<span>Check for Updates</span><small>v1.2.0 Auto</small>";
+      b.innerHTML = "<span>Check for Updates</span><small>v1.4.0 Auto</small>";
       b.addEventListener("click", function (ev) { ev.stopPropagation(); m.classList.remove("open"); window.checkForUpdates(true); });
       m.appendChild(b);
     }
@@ -6225,5 +6226,6 @@ let _lbBrowsing = false;
     setTimeout(function () { window.checkForUpdates(false); }, 2600);
   })();
 </script>
+  <script src="/addons.js?v=3" defer></script>
 </body>
 </html>

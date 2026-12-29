@@ -1,0 +1,839 @@
+"""LectureBrain PC Parity Addons (Ask Cortex, Profile, Cloud Sync, Formula Vault, Import PDF, Walk Mode, Mistakes & Revision Radar)."""
+from __future__ import annotations
+
+import base64
+import asyncio
+import mimetypes
+import subprocess
+import tempfile
+import threading
+import uuid
+import json
+import os
+import re
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+from fastapi import APIRouter, FastAPI, Request
+from fastapi.responses import FileResponse, JSONResponse
+
+_MODELS_CACHE: Dict[str, Any] = {"key": "", "ts": 0.0, "models": []}
+
+
+def _read_json(path: Path, default: Any) -> Any:
+    try:
+        if path.exists():
+            return json.loads(path.read_text(encoding="utf-8", errors="ignore"))
+    except Exception:
+        pass
+    return default
+
+
+def _write_json(path: Path, data: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def _http_json(
+    url: str,
+    method: str = "GET",
+    headers: Optional[Dict[str, str]] = None,
+    payload: Any = None,
+    timeout: int = 45,
+) -> Tuple[int, Any]:
+    hdrs = dict(headers or {})
+    data_bytes = None
+    if payload is not None:
+        data_bytes = json.dumps(payload).encode("utf-8")
+        hdrs.setdefault("Content-Type", "application/json; charset=UTF-8")
+    req = urllib.request.Request(url, data=data_bytes, headers=hdrs, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read().decode("utf-8", errors="ignore")
+            try:
+                return resp.status, json.loads(raw) if raw.strip() else {}
+            except Exception:
+                return resp.status, raw
+    except urllib.error.HTTPError as he:
+        raw = he.read().decode("utf-8", errors="ignore")
+        try:
+            return he.code, json.loads(raw) if raw.strip() else {}
+        except Exception:
+            return he.code, raw
+
+
+def _get_api_keys(config_path: Path) -> Dict[str, str]:
+    cfg = _read_json(config_path, {})
+    ak = cfg.get("api_keys") if isinstance(cfg.get("api_keys"), dict) else {}
+    gemini = str(ak.get("gemini") or cfg.get("gemini_api_key") or os.environ.get("GEMINI_API_KEY") or "").strip()
+    groq = str(ak.get("groq") or os.environ.get("GROQ_API_KEY") or "").strip()
+    openrouter = str(ak.get("openrouter") or os.environ.get("OPENROUTER_API_KEY") or "").strip()
+    return {"gemini": gemini, "groq": groq, "openrouter": openrouter}
+
+
+def _discover_gemini_models(api_key: str) -> List[str]:
+    now = time.time()
+    if _MODELS_CACHE["key"] == api_key and (now - _MODELS_CACHE["ts"]) < 600 and _MODELS_CACHE["models"]:
+        return list(_MODELS_CACHE["models"])
+    code, data = _http_json(
+        f"https://generativelanguage.googleapis.com/v1beta/models?key={urllib.parse.quote(api_key)}",
+        timeout=12,
+    )
+    out: List[str] = []
+    if code == 200 and isinstance(data, dict):
+        for m in data.get("models") or []:
+            nm = str(m.get("name") or "").replace("models/", "")
+            meth = m.get("supportedGenerationMethods") or []
+            if "generateContent" not in meth or not nm:
+                continue
+            if re.search(r"embedding|imagen|tts|aqa|veo|lyria|robotics|computer-use|image-generation|customtools", nm, re.I):
+                continue
+            out.append(nm)
+    _MODELS_CACHE.update({"key": api_key, "ts": now, "models": out})
+    return list(out)
+
+
+def _call_gemini_or_backup(
+    config_path: Path,
+    prompt: str,
+    extra_parts: Optional[List[Dict[str, Any]]] = None,
+    mode: str = "smart",
+    temperature: float = 0.35,
+    fallback_worker: Any = None,
+) -> str:
+    keys = _get_api_keys(config_path)
+    gkey = keys["gemini"]
+    parts: List[Dict[str, Any]] = [{"text": prompt}]
+    if extra_parts:
+        parts.extend(extra_parts)
+
+    last_err = "Connect a Gemini or Groq key in Settings first."
+    if gkey:
+        try:
+            discovered = _discover_gemini_models(gkey)
+        except Exception:
+            discovered = []
+        if mode == "smart":
+            pref = [
+                "gemini-3-flash-preview",
+                "gemini-3.1-pro-preview",
+                "gemini-pro-latest",
+                "gemma-4-31b-it",
+                "gemini-flash-latest",
+                "gemini-flash-lite-latest",
+            ]
+        else:
+            pref = [
+                "gemini-flash-lite-latest",
+                "gemini-3-flash-preview",
+                "gemini-flash-latest",
+                "gemini-pro-latest",
+                "gemma-4-31b-it",
+            ]
+        cands: List[str] = []
+        for m in pref:
+            if not discovered or m in discovered:
+                cands.append(m)
+        for m in discovered:
+            if re.search(r"2\.(0|5)|customtools", m, re.I):
+                continue
+            if m not in cands and len(cands) < 8:
+                cands.append(m)
+        if not cands:
+            cands = ["gemini-flash-lite-latest"]
+
+        payload = {
+            "contents": [{"role": "user", "parts": parts}],
+            "generationConfig": {"temperature": temperature},
+        }
+        for model in cands:
+            ep = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(model)}:generateContent?key={urllib.parse.quote(gkey)}"
+            try:
+                code, resp = _http_json(ep, method="POST", payload=payload, timeout=40)
+            except Exception as exc:
+                last_err = f"Timeout/network: {exc}"
+                continue
+            if 200 <= code < 300 and isinstance(resp, dict):
+                c0 = (resp.get("candidates") or [{}])[0]
+                rparts = (c0.get("content") or {}).get("parts") or []
+                txt = "".join(str(p.get("text") or "") for p in rparts).strip()
+                if txt:
+                    return txt
+            elif code in (401, 403):
+                raise RuntimeError("Invalid Gemini API key — please check Settings.")
+            elif code == 429:
+                last_err = "Free AI rate limit reached — retrying backup."
+            else:
+                last_err = f"AI busy (HTTP {code})"
+
+    # Text fallback to Groq / OpenRouter / existing worker LLM
+    has_binary = bool(extra_parts)
+    if not has_binary and keys["groq"]:
+        code, resp = _http_json(
+            "https://api.groq.com/openai/v1/chat/completions",
+            method="POST",
+            headers={"Authorization": f"Bearer {keys['groq']}"},
+            payload={
+                "model": "llama-3.3-70b-versatile",
+                "messages": [{"role": "user", "content": prompt}],
+                "temperature": temperature,
+            },
+            timeout=35,
+        )
+        if 200 <= code < 300 and isinstance(resp, dict):
+            txt = str((((resp.get("choices") or [{}])[0].get("message") or {}).get("content") or "")).strip()
+            if txt:
+                return txt
+
+    if not has_binary and keys["openrouter"]:
+        code, resp = _http_json(
+            "https://openrouter.ai/api/v1/chat/completions",
+            method="POST",
+            headers={"Authorization": f"Bearer {keys['openrouter']}"},
+            payload={
+                "model": "meta-llama/llama-3.3-70b-instruct:free",
+                "messages": [{"role": "user", "content": prompt}],
+                "temperature": temperature,
+            },
+            timeout=35,
+        )
+        if 200 <= code < 300 and isinstance(resp, dict):
+            txt = str((((resp.get("choices") or [{}])[0].get("message") or {}).get("content") or "")).strip()
+            if txt:
+                return txt
+
+    if not has_binary and fallback_worker is not None and getattr(fallback_worker, "llm", None) is not None:
+        try:
+            txt = str(fallback_worker.llm.generate("You are Cortex, an expert academic tutor.", prompt) or "").strip()
+            if txt:
+                return txt
+        except Exception:
+            pass
+
+    raise RuntimeError(last_err)
+
+
+def _extract_subject_chapter(sid: str, md: str) -> Tuple[str, str]:
+    for line in md.splitlines()[:12]:
+        s = line.strip()
+        if s.startswith("# "):
+            hdr = s[2:].strip()
+            for sep in ("|", "—", " - ", ":"):
+                if sep in hdr:
+                    a, b = hdr.split(sep, 1)
+                    if a.strip() and b.strip():
+                        return a.strip()[:60], b.strip()[:90]
+            return "Study", hdr[:90]
+    cleaned = re.sub(r"^\d{8}_\d{6}_", "", sid).replace("_", " ").strip()
+    return "Study", (cleaned or sid)[:90]
+
+
+def _load_supabase_ctx(base_dir: Path, app_dir: Path) -> Tuple[str, str, Dict[str, Any], Path]:
+    ac = _read_json(base_dir / "auth_config.json", {})
+    if not ac.get("supabase_url"):
+        ac = _read_json(app_dir / "auth_config.json", {})
+    url = str(ac.get("supabase_url") or "").strip().rstrip("/")
+    key = str(ac.get("supabase_anon_key") or "").strip()
+    sess_path = base_dir / "user_session.json"
+    sess = _read_json(sess_path, {})
+    return url, key, sess, sess_path
+
+
+def _refresh_sb_session(url: str, key: str, sess: Dict[str, Any], sess_path: Path) -> Dict[str, Any]:
+    rt = str(sess.get("refresh_token") or "").strip()
+    if not (url and key and rt):
+        return sess
+    code, data = _http_json(
+        f"{url}/auth/v1/token?grant_type=refresh_token",
+        method="POST",
+        headers={"apikey": key},
+        payload={"refresh_token": rt},
+        timeout=15,
+    )
+    if 200 <= code < 300 and isinstance(data, dict) and data.get("access_token"):
+        sess["access_token"] = data["access_token"]
+        if data.get("refresh_token"):
+            sess["refresh_token"] = data["refresh_token"]
+        u = data.get("user") or {}
+        if u.get("id"):
+            sess["id"] = u["id"]
+        _write_json(sess_path, sess)
+    return sess
+
+
+def _sb_req(
+    url: str,
+    key: str,
+    sess: Dict[str, Any],
+    sess_path: Path,
+    path_and_q: str,
+    method: str = "GET",
+    payload: Any = None,
+    extra_headers: Optional[Dict[str, str]] = None,
+) -> Tuple[int, Any]:
+    tok = str(sess.get("access_token") or "").strip()
+    hdrs = {"apikey": key, "Authorization": f"Bearer {tok}"}
+    if extra_headers:
+        hdrs.update(extra_headers)
+    code, res = _http_json(url + path_and_q, method=method, headers=hdrs, payload=payload, timeout=25)
+    if code == 401 and sess.get("refresh_token"):
+        sess = _refresh_sb_session(url, key, sess, sess_path)
+        tok2 = str(sess.get("access_token") or "").strip()
+        if tok2:
+            hdrs["Authorization"] = f"Bearer {tok2}"
+            code, res = _http_json(url + path_and_q, method=method, headers=hdrs, payload=payload, timeout=25)
+    return code, res
+
+
+def register_pc_addons(
+    app: FastAPI,
+    app_dir: Path,
+    base_dir: Path,
+    config_path: Path,
+    sessions_dir: Path,
+    auth_mgr: Any,
+    worker: Any,
+    resolve_md_path: Callable[[Optional[str]], Tuple[Optional[Path], Optional[str]]],
+    sanitize_markdown: Callable[[str], str],
+) -> None:
+    # Direct app route registration
+    profile_path = base_dir / "profile.json"
+    meta_path = base_dir / "addons_meta.json"
+    mistakes_path = base_dir / "mistakes.json"
+
+    def load_meta() -> Dict[str, Dict[str, Any]]:
+        d = _read_json(meta_path, {})
+        return d if isinstance(d, dict) else {}
+
+    def save_meta(d: Dict[str, Dict[str, Any]]) -> None:
+        _write_json(meta_path, d)
+
+    def list_local_sessions() -> List[Dict[str, Any]]:
+        meta = load_meta()
+        out: List[Dict[str, Any]] = []
+        if not sessions_dir.exists():
+            return out
+        for d in sessions_dir.iterdir():
+            if not d.is_dir():
+                continue
+            md_p = d / "notes.md"
+            if not md_p.exists():
+                continue
+            sid = d.name
+            md = md_p.read_text(encoding="utf-8", errors="ignore")
+            m = meta.get(sid) or {}
+            subj, chap = _extract_subject_chapter(sid, md)
+            if m.get("subject"):
+                subj = str(m["subject"])
+            if m.get("chapter"):
+                chap = str(m["chapter"])
+            mtime_ms = int(md_p.stat().st_mtime * 1000)
+            out.append({
+                "id": sid,
+                "path": md_p,
+                "subject": subj,
+                "chapter": chap,
+                "markdown": md,
+                "pinned": bool(m.get("pinned", False)),
+                "review_stage": int(m.get("review_stage", 0)),
+                "next_review_at": int(m.get("next_review_at", mtime_ms + 86400000)),
+                "updated_at": max(mtime_ms, int(m.get("updated_at", 0))),
+            })
+        out.sort(key=lambda x: (not x["pinned"], -x["updated_at"]))
+        return out
+
+    # Serve modular frontend files directly (works in source & PyInstaller builds)
+    @app.get("/addons.css")
+    def serve_addons_css():
+        return FileResponse(app_dir / "ui" / "addons.css", media_type="text/css")
+
+    @app.get("/addons.js")
+    def serve_addons_js():
+        return FileResponse(app_dir / "ui" / "addons.js", media_type="application/javascript")
+
+
+    # 0. NATIVE WINDOWS FILE PICKER (Bypasses WebView2 blocked <input type="file"> dialogs)
+    _pick_lock = threading.Lock()
+    _picked_pdfs: Dict[str, Path] = {}
+
+    def _open_native_picker(kind: str) -> Dict[str, Any]:
+        if kind == "probe":
+            return {"ok": True, "native_picker": True}
+        if not _pick_lock.acquire(blocking=False):
+            return {"ok": False, "busy": True, "message": "File picker is already open."}
+        tmp_path: Optional[Path] = None
+        try:
+            fd, tmp_name = tempfile.mkstemp(prefix="lb_pick_", suffix=".txt")
+            os.close(fd)
+            tmp_path = Path(tmp_name)
+            if kind == "pdf":
+                flt = "PDF Files (*.pdf)|*.pdf|All Files (*.*)|*.*"
+                title = "Select Class Notes PDF"
+            else:
+                flt = "Image Files (*.png;*.jpg;*.jpeg;*.webp;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.webp;*.bmp;*.gif|All Files (*.*)|*.*"
+                title = "Select Image"
+            out_esc = str(tmp_path).replace("'", "''")
+            flt_esc = flt.replace("'", "''")
+            ttl_esc = title.replace("'", "''")
+            ps_code = (
+                "Add-Type -AssemblyName System.Windows.Forms; "
+                "Add-Type -AssemblyName System.Drawing; "
+                "[System.Windows.Forms.Application]::EnableVisualStyles(); "
+                "$f = New-Object System.Windows.Forms.Form; "
+                "$f.TopMost = $true; $f.ShowInTaskbar = $false; "
+                "$f.FormBorderStyle = 'None'; $f.Size = New-Object System.Drawing.Size(1,1); "
+                "$f.StartPosition = 'CenterScreen'; $f.Opacity = 0.0; "
+                "$f.Show(); $f.Activate(); $f.BringToFront(); "
+                "$d = New-Object System.Windows.Forms.OpenFileDialog; "
+                f"$d.Title = '{ttl_esc}'; "
+                f"$d.Filter = '{flt_esc}'; "
+                "$d.Multiselect = $false; "
+                "$d.RestoreDirectory = $true; "
+                "$res = $d.ShowDialog($f); "
+                "$f.Close(); $f.Dispose(); "
+                "if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $d.FileName) { "
+                f"[System.IO.File]::WriteAllText('{out_esc}', $d.FileName, [System.Text.UTF8Encoding]::new($false)) "
+                "}"
+            )
+            cflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+            subprocess.run(
+                ["powershell.exe", "-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-Command", ps_code],
+                creationflags=cflags,
+                timeout=180,
+                check=False,
+            )
+            chosen_str = tmp_path.read_text(encoding="utf-8", errors="ignore").strip()
+            if not chosen_str:
+                return {"ok": False, "cancelled": True}
+            chosen = Path(chosen_str)
+            if not chosen.exists() or not chosen.is_file():
+                return {"ok": False, "message": "Selected file could not be opened."}
+            size_b = chosen.stat().st_size
+            if size_b > 15 * 1024 * 1024:
+                return {"ok": False, "message": "Please select a file under 15 MB."}
+            if kind == "pdf":
+                tok = uuid.uuid4().hex
+                _picked_pdfs[tok] = chosen
+                return {
+                    "ok": True,
+                    "kind": "pdf",
+                    "pdf_token": tok,
+                    "name": chosen.name,
+                    "size_mb": round(size_b / (1024 * 1024), 2),
+                }
+            raw = chosen.read_bytes()
+            mime = mimetypes.guess_type(chosen.name)[0] or "image/jpeg"
+            if not mime.startswith("image/"):
+                mime = "image/jpeg"
+            b64 = base64.b64encode(raw).decode("ascii")
+            return {
+                "ok": True,
+                "kind": "image",
+                "name": chosen.name,
+                "mime": mime,
+                "data_url": f"data:{mime};base64,{b64}",
+                "size_mb": round(size_b / (1024 * 1024), 2),
+            }
+        except subprocess.TimeoutExpired:
+            return {"ok": False, "cancelled": True, "message": "File picker timed out."}
+        except Exception as exc:
+            return {"ok": False, "message": f"File picker error: {exc}"}
+        finally:
+            if tmp_path and tmp_path.exists():
+                try:
+                    tmp_path.unlink()
+                except Exception:
+                    pass
+            _pick_lock.release()
+
+    @app.post("/api/addons/pick-file")
+    async def api_pick_file(request: Request):
+        try:
+            body = await request.json()
+        except Exception:
+            body = {}
+        kind = str(body.get("kind") or "image").strip().lower()
+        return await asyncio.to_thread(_open_native_picker, kind)
+
+    # 1. PROFILE (GET/SAVE + PFP + STATS + SUPABASE METADATA SYNC)
+    @app.post("/api/addons/profile/get")
+    def api_profile_get():
+        prof = _read_json(profile_path, {})
+        sess = _read_json(base_dir / "user_session.json", {})
+        items = list_local_sessions()
+        now_ms = int(time.time() * 1000)
+        due_cnt = sum(1 for x in items if x["next_review_at"] and now_ms >= x["next_review_at"])
+        mistakes = _read_json(mistakes_path, [])
+        return {
+            "ok": True,
+            "profile": {
+                "name": prof.get("name") or sess.get("name") or "Student",
+                "goal": prof.get("goal") or "",
+                "email": prof.get("email") or sess.get("email") or "",
+                "phone": prof.get("phone") or "",
+                "avatar": prof.get("avatar") or sess.get("avatar_url") or "",
+            },
+            "stats": {
+                "chapters": len(items),
+                "pinned": sum(1 for x in items if x["pinned"]),
+                "due": due_cnt,
+                "mistakes": len(mistakes) if isinstance(mistakes, list) else 0,
+            },
+            "logged_in": bool(sess.get("access_token") and sess.get("id")),
+        }
+
+    @app.post("/api/addons/profile/save")
+    async def api_profile_save(request: Request):
+        body = await request.json()
+        prof = _read_json(profile_path, {})
+        for k in ("name", "goal", "email", "phone"):
+            if k in body:
+                prof[k] = str(body.get(k) or "").strip()[:140]
+        if "avatar" in body:
+            av = str(body.get("avatar") or "")
+            if av == "" or av.startswith("data:image/") or av.startswith("https://"):
+                prof["avatar"] = av[:350000]
+        _write_json(profile_path, prof)
+
+        # Mirror display name into local user_session.json & Supabase user_metadata
+        url, key, sess, sess_path = _load_supabase_ctx(base_dir, app_dir)
+        if sess.get("id"):
+            if prof.get("name"):
+                sess["name"] = prof["name"]
+                _write_json(sess_path, sess)
+            if url and key and sess.get("access_token"):
+                try:
+                    _sb_req(
+                        url, key, sess, sess_path, "/auth/v1/user", method="PUT",
+                        payload={"data": {"name": prof.get("name", ""), "full_name": prof.get("name", ""), "goal": prof.get("goal", ""), "phone": prof.get("phone", "")}},
+                    )
+                except Exception:
+                    pass
+        return {"ok": True, "profile": prof}
+
+    # 2. ASK CORTEX (STANDALONE FULL-KNOWLEDGE ENGINE + SNAP-A-DOUBT + SAVE TO CHAPTER)
+    @app.post("/api/addons/cortex")
+    async def api_ask_cortex(request: Request):
+        body = await request.json()
+        q = str(body.get("question") or "").strip()[:1200]
+        img_b64 = str(body.get("image_base64") or "").strip()
+        img_mime = str(body.get("image_mime") or "image/jpeg").strip()
+        sid = str(body.get("session_id") or "").strip()
+        if not q and not img_b64:
+            return {"ok": False, "answer": "Type a question or paste a screenshot (Ctrl+V)."}
+
+        ctx_line = ""
+        if sid:
+            p, real_sid = resolve_md_path(sid)
+            if p and p.exists():
+                subj, chap = _extract_subject_chapter(real_sid or sid, p.read_text(encoding="utf-8", errors="ignore")[:600])
+                ctx_line = f"Current study context: {subj} - {chap}.\n"
+
+        prompt = (
+            "You are Cortex, an expert academic tutor. Answer the student's question or solve the attached problem image directly and accurately from your complete subject knowledge "
+            "(do NOT say 'based on the chapter notes' and do NOT restrict yourself to notes).\n"
+            f"{ctx_line}"
+            "Give clear step-by-step reasoning, crisp bullet points, exact formulas in LaTeX ($...$), and a clean final answer.\n\n"
+            f"Question: {q or 'Solve this attached problem step-by-step.'}"
+        )
+        extras = [{"inlineData": {"mimeType": img_mime, "data": img_b64}}] if img_b64 else None
+        try:
+            ans = _call_gemini_or_backup(config_path, prompt, extra_parts=extras, mode="smart", temperature=0.4, fallback_worker=worker)
+            return {"ok": True, "answer": sanitize_markdown(ans)}
+        except Exception as exc:
+            return {"ok": False, "answer": f"Cortex couldn't answer right now: {exc}"}
+
+    @app.post("/api/addons/save-to-chapter")
+    async def api_save_to_chapter(request: Request):
+        body = await request.json()
+        sid = str(body.get("session_id") or "").strip()
+        q = str(body.get("question") or "Solved Doubt").strip()[:160]
+        ans = sanitize_markdown(str(body.get("answer") or "").strip())
+        if not ans:
+            return {"ok": False, "message": "Nothing to save."}
+        p, real_sid = resolve_md_path(sid or None)
+        if not p or not p.exists():
+            return {"ok": False, "message": "Open a chapter first to save this solution."}
+        cur = p.read_text(encoding="utf-8", errors="ignore").rstrip()
+        block = f"\n\n### Solved Doubt: {q}\n{ans}\n"
+        new_md = cur + block
+        if worker and getattr(worker, "memory", None) and getattr(worker, "session_id", "") == real_sid:
+            worker.memory.save_markdown(new_md)
+        else:
+            p.write_text(new_md, encoding="utf-8")
+        meta = load_meta()
+        entry = meta.get(real_sid or sid, {})
+        entry["updated_at"] = int(time.time() * 1000)
+        meta[real_sid or sid] = entry
+        save_meta(meta)
+        return {"ok": True, "session_id": real_sid or sid}
+
+    # 3. PC <-> PHONE TWO-WAY CLOUD SYNC (SUPABASE lb_cloud_notes)
+    @app.post("/api/addons/cloud-sync")
+    def api_cloud_sync():
+        url, key, sess, sess_path = _load_supabase_ctx(base_dir, app_dir)
+        if not (url and key and sess.get("access_token") and sess.get("id")):
+            return {"ok": False, "status": "Sign in to sync across PC & Phone"}
+        uid = str(sess["id"])
+        code, remote = _sb_req(url, key, sess, sess_path, "/rest/v1/lb_cloud_notes?select=*&order=updated_at.desc", method="GET")
+        if code == 404:
+            return {"ok": False, "status": "Run Cloud Sync SQL in Supabase first"}
+        if not (200 <= code < 300) or not isinstance(remote, list):
+            return {"ok": False, "status": f"Cloud sync paused (HTTP {code})"}
+
+        local_list = list_local_sessions()
+        local_map = {x["id"]: x for x in local_list}
+        remote_map: Dict[str, Dict[str, Any]] = {}
+        meta = load_meta()
+        pulled = 0
+        pushed = 0
+
+        for rm in remote:
+            rid = str(rm.get("id") or "").strip()
+            if not rid:
+                continue
+            safe_id = re.sub(r"[^A-Za-z0-9_-]+", "_", rid)[:80]
+            remote_map[safe_id] = rm
+            loc = local_map.get(safe_id)
+            rm_upd = int(rm.get("updated_at") or 0)
+            if not loc or rm_upd > loc["updated_at"]:
+                subj = str(rm.get("subject") or "Study").strip()
+                chap = str(rm.get("chapter") or "Untitled").strip()
+                md = str(rm.get("markdown") or "").strip()
+                if md and not md.lstrip().startswith("# "):
+                    md = f"# {subj} | {chap}\n\n{md}\n"
+                sdir = sessions_dir / safe_id
+                sdir.mkdir(parents=True, exist_ok=True)
+                (sdir / "notes.md").write_text(sanitize_markdown(md), encoding="utf-8")
+                meta[safe_id] = {
+                    "subject": subj,
+                    "chapter": chap,
+                    "pinned": bool(rm.get("pinned", False)),
+                    "review_stage": int(rm.get("review_stage") or 0),
+                    "next_review_at": int(rm.get("next_review_at") or (int(time.time() * 1000) + 86400000)),
+                    "updated_at": rm_upd or int(time.time() * 1000),
+                }
+                pulled += 1
+
+        for sid, loc in local_map.items():
+            rm = remote_map.get(sid)
+            rm_upd = int((rm or {}).get("updated_at") or 0)
+            if not rm or loc["updated_at"] > rm_upd:
+                row = {
+                    "user_id": uid,
+                    "id": sid,
+                    "subject": loc["subject"],
+                    "chapter": loc["chapter"],
+                    "markdown": loc["markdown"],
+                    "edited_html": "",
+                    "plain_text": "",
+                    "pinned": loc["pinned"],
+                    "review_stage": loc["review_stage"],
+                    "next_review_at": loc["next_review_at"],
+                    "updated_at": loc["updated_at"],
+                }
+                pc, _ = _sb_req(
+                    url, key, sess, sess_path, "/rest/v1/lb_cloud_notes?on_conflict=user_id,id",
+                    method="POST", payload=row, extra_headers={"Prefer": "resolution=merge-duplicates,return=minimal"},
+                )
+                if 200 <= pc < 300:
+                    pushed += 1
+
+        save_meta(meta)
+        return {
+            "ok": True,
+            "pulled": pulled,
+            "pushed": pushed,
+            "status": f"Synced ({pulled} pulled, {pushed} uploaded)",
+        }
+
+    # 4. FORMULA VAULT (1-CLICK SUBJECT CHEAT SHEET)
+    @app.post("/api/addons/formula-vault/list")
+    def api_vault_list():
+        groups: Dict[str, int] = {}
+        for x in list_local_sessions():
+            if "formula vault" in x["chapter"].lower():
+                continue
+            groups[x["subject"]] = groups.get(x["subject"], 0) + 1
+        return {"ok": True, "subjects": [{"subject": k, "count": v} for k, v in sorted(groups.items())]}
+
+    @app.post("/api/addons/formula-vault/build")
+    async def api_vault_build(request: Request):
+        body = await request.json()
+        subject = str(body.get("subject") or "").strip()
+        chaps = [x for x in list_local_sessions() if x["subject"].lower() == subject.lower() and "formula vault" not in x["chapter"].lower()]
+        if not chaps:
+            return {"ok": False, "message": "No chapters found for that subject."}
+        combined = "\n\n".join(f"### {c['chapter']}\n{c['markdown'][:2600]}" for c in chaps)[:16000]
+        prompt = (
+            "You are LectureBrain's Formula Vault engine.\n"
+            f"Compile EVERY key formula, equation, physical constant, law, reaction condition, and sign convention from the {subject} chapters below into a crisp, printable 1-2 page Ink Formula Cheat Sheet.\n"
+            "Group by chapter (## Chapter Name), put ALL math in LaTeX ($...$), use compact tables for constants/comparisons, and add > [!TRAP] for common exam traps. Return ONLY Markdown.\n\n"
+            + combined
+        )
+        try:
+            md = sanitize_markdown(_call_gemini_or_backup(config_path, prompt, mode="fast", temperature=0.25, fallback_worker=worker))
+            sid = "vault_" + re.sub(r"[^a-z0-9]+", "_", subject.lower()).strip("_")
+            sdir = sessions_dir / sid
+            sdir.mkdir(parents=True, exist_ok=True)
+            full_md = f"# {subject} | {subject} — Formula Vault\n\n{md}\n"
+            (sdir / "notes.md").write_text(full_md, encoding="utf-8")
+            meta = load_meta()
+            meta[sid] = {
+                "subject": subject,
+                "chapter": f"{subject} — Formula Vault",
+                "pinned": True,
+                "review_stage": 0,
+                "next_review_at": int(time.time() * 1000) + 86400000,
+                "updated_at": int(time.time() * 1000),
+            }
+            save_meta(meta)
+            return {"ok": True, "session_id": sid}
+        except Exception as exc:
+            return {"ok": False, "message": str(exc)}
+
+    # 5. IMPORT CLASS NOTES PDF (PW / UNACADEMY BOARD PDFs -> INK NOTES)
+    @app.post("/api/addons/import-pdf")
+    async def api_import_pdf(request: Request):
+        body = await request.json()
+        b64 = str(body.get("pdf_base64") or "").strip()
+        subject = re.sub(r"[\r\n|#]+", " ", str(body.get("subject") or "Study")).strip()[:60] or "Study"
+        chapter = re.sub(r"[\r\n|#]+", " ", str(body.get("chapter") or "Class Notes")).strip()[:90] or "Class Notes"
+        preset = str(body.get("preset") or "brief").strip()
+        if not b64:
+            return {"ok": False, "message": "Select a PDF file first."}
+        if len(b64) > 22_000_000:
+            return {"ok": False, "message": "Keep PDF under 15 MB."}
+        rules = {
+            "brief": "High-Yield Brief exam notes: crisp bullets (**Term:** concise definition), compact comparison tables, bold LaTeX formulas ($...$), and > [!KEY] callout.",
+            "balanced": "Balanced Notes organized by ## sections, clear bullets, LaTeX formulas ($...$), tables, and > [!KEY] takeaways.",
+            "deep": "Comprehensive study notes with derivations, worked examples, LaTeX formulas ($...$), tables, and > [!TRAP] exam traps.",
+        }
+        prompt = (
+            f"You are LectureBrain.\nSubject: {subject}\nChapter: {chapter}\n"
+            "Read every page of this teacher/coaching board notes PDF (including handwritten slides) and convert it into clean, exam-ready Ink Markdown notes.\n"
+            f"{rules.get(preset, rules['brief'])}\nReturn ONLY clean Markdown (start from ## sections, no # title). Use $...$ for math."
+        )
+        try:
+            md = sanitize_markdown(
+                _call_gemini_or_backup(
+                    config_path, prompt, extra_parts=[{"inlineData": {"mimeType": "application/pdf", "data": b64}}], mode="fast", temperature=0.3
+                )
+            )
+            slug = re.sub(r"[^A-Za-z0-9_-]+", "_", chapter)[:36].strip("_") or "PDF_Notes"
+            sid = datetime.now().strftime("%Y%m%d_%H%M%S_") + slug
+            sdir = sessions_dir / sid
+            sdir.mkdir(parents=True, exist_ok=True)
+            (sdir / "notes.md").write_text(f"# {subject} | {chapter}\n\n{md}\n", encoding="utf-8")
+            meta = load_meta()
+            meta[sid] = {
+                "subject": subject,
+                "chapter": chapter,
+                "pinned": False,
+                "review_stage": 0,
+                "next_review_at": int(time.time() * 1000) + 86400000,
+                "updated_at": int(time.time() * 1000),
+            }
+            save_meta(meta)
+            return {"ok": True, "session_id": sid}
+        except Exception as exc:
+            return {"ok": False, "message": str(exc)}
+
+    # 6. WALK MODE (2-MIN SPOKEN AI AUDIO RECAP)
+    @app.post("/api/addons/recap")
+    async def api_walk_recap(request: Request):
+        body = await request.json()
+        sid = str(body.get("session_id") or "").strip()
+        p, real_sid = resolve_md_path(sid or None)
+        if not p or not p.exists():
+            return {"ok": False, "message": "Open a chapter first."}
+        md = p.read_text(encoding="utf-8", errors="ignore")[:7000]
+        subj, chap = _extract_subject_chapter(real_sid or sid, md)
+        prompt = (
+            "Write a clear, natural 2-minute spoken revision script (220-280 words) summarizing this chapter for a student listening with earphones. "
+            "Spell out formulas in plain spoken English (zero LaTeX symbols, zero markdown bullets).\n\n"
+            f"Chapter: {subj} - {chap}\n{md}"
+        )
+        try:
+            script = _call_gemini_or_backup(config_path, prompt, mode="fast", temperature=0.4, fallback_worker=worker)
+            return {"ok": True, "script": script, "title": chap}
+        except Exception as exc:
+            return {"ok": False, "message": str(exc)}
+
+    # 7. MISTAKE NOTEBOOK & 1-3-7-21 REVISION RADAR
+    @app.post("/api/addons/radar/list")
+    def api_radar_list():
+        now_ms = int(time.time() * 1000)
+        items = list_local_sessions()
+        mistakes = _read_json(mistakes_path, [])
+        if not isinstance(mistakes, list):
+            mistakes = []
+        return {
+            "ok": True,
+            "chapters": [
+                {
+                    "id": x["id"],
+                    "subject": x["subject"],
+                    "chapter": x["chapter"],
+                    "due": bool(x["next_review_at"] and now_ms >= x["next_review_at"]),
+                    "review_stage": x["review_stage"],
+                    "next_review_at": x["next_review_at"],
+                }
+                for x in items
+            ],
+            "mistakes": mistakes,
+        }
+
+    @app.post("/api/addons/radar/mark-revised")
+    async def api_mark_revised(request: Request):
+        body = await request.json()
+        sid = str(body.get("session_id") or "").strip()
+        p, real_sid = resolve_md_path(sid or None)
+        target = real_sid or sid
+        if not target:
+            return {"ok": False, "message": "Open a chapter first."}
+        days_sched = [1, 3, 7, 21]
+        meta = load_meta()
+        cur = meta.get(target) or {}
+        stg = int(cur.get("review_stage", 0))
+        days = days_sched[min(stg, len(days_sched) - 1)]
+        cur["review_stage"] = min(len(days_sched) - 1, stg + 1)
+        cur["next_review_at"] = int(time.time() * 1000) + days * 86400000
+        cur["updated_at"] = int(time.time() * 1000)
+        meta[target] = cur
+        save_meta(meta)
+        return {"ok": True, "days": days}
+
+    @app.post("/api/addons/mistakes/save")
+    async def api_mistakes_save(request: Request):
+        body = await request.json()
+        arr = _read_json(mistakes_path, [])
+        if not isinstance(arr, list):
+            arr = []
+        action = str(body.get("action") or "add")
+        if action == "clear":
+            arr = []
+        elif action == "remove":
+            mid = str(body.get("id") or "")
+            arr = [x for x in arr if x.get("id") != mid]
+        elif action == "add":
+            q = str(body.get("q") or "").strip()
+            if q and not any(x.get("q") == q for x in arr):
+                arr.insert(0, {
+                    "id": f"m_{int(time.time()*1000)}",
+                    "subject": str(body.get("subject") or "Study"),
+                    "chapter": str(body.get("chapter") or "Chapter"),
+                    "q": q,
+                    "opts": body.get("opts") or [],
+                    "ans": int(body.get("ans") or 0),
+                    "exp": str(body.get("exp") or ""),
+                })
+                arr = arr[:120]
+        _write_json(mistakes_path, arr)
+        return {"ok": True, "count": len(arr), "mistakes": arr}
+

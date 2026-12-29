@@ -1,7 +1,7 @@
 """LectureBrain Silent Background Auto-Updater (Windows)."""
 from __future__ import annotations
 import hashlib, json, os, pathlib, re, ssl, subprocess, sys, tempfile, threading, time, urllib.parse, urllib.request
-CURRENT_VERSION = "1.2.0"
+CURRENT_VERSION = "1.4.0"
 MANIFEST_URLS = [
     "https://lecturebrain.pages.dev/version.json",
     "https://raw.githubusercontent.com/bishop48484/lecturebrain/main/website/version.json",

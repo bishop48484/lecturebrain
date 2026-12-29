@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>LectureBrain</title>
+  <script defer src="vendor/katex.min.js"></script>
+  <script defer src="vendor/auto-render.min.js"></script>
+  <script defer src="vendor/marked.min.js"></script>
+  <script defer src="vendor/mermaid.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- UNIFIED SIGN IN / SIGN UP OVERLAY -->
+  <div id="authOverlay" class="full-overlay">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-dot" style="width:36px;height:36px;font-size:14px;">LB</div>
+        <h2>LectureBrain</h2>
+      </div>
+      <p class="auth-sub">One account across Android &amp; PC</p>
+
+      <div class="oauth-grid">
+        <button type="button" class="oauth-btn" onclick="startSocialAuth('google')">
+          <svg class="oauth-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          <span>Google</span>
+        </button>
+        <button type="button" class="oauth-btn" onclick="startSocialAuth('github')">
+          <svg class="oauth-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#ffffff" d="M12 1.27a11 11 0 0 0-3.48 21.46c.55.1.75-.24.75-.53v-1.85c-3.05.66-3.7-1.47-3.7-1.47-.5-1.27-1.22-1.6-1.22-1.6-1-.68.08-.67.08-.67 1.1.08 1.68 1.13 1.68 1.13.98 1.68 2.57 1.2 3.2.92.1-.71.38-1.2.7-1.47-2.44-.28-5-1.22-5-5.43 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.92 0 0 .92-.3 3.02 1.13a10.5 10.5 0 0 1 5.5 0c2.1-1.43 3.02-1.13 3.02-1.13.6 1.52.22 2.64.11 2.92.7.77 1.13 1.75 1.13 2.95 0 4.22-2.57 5.15-5.02 5.42.39.34.74 1.01.74 2.04v3.02c0 .29.2.63.76.53A11 11 0 0 0 12 1.27z"/>
+          </svg>
+          <span>GitHub</span>
+        </button>
+      </div>
+
+      <div class="divider">or continue with email</div>
+
+      <!-- Email + Password + Confirmation Link + Forgot Password -->
+      <form id="emailAuthForm" onsubmit="submitEmailAuth(event)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span id="emailModeLabel" style="font-size:12.5px;font-weight:700;color:#fff;">Sign in with Email</span>
+          <button type="button" class="link-btn" id="emailSwitchBtn" onclick="toggleEmailMode()">New here? Create account</button>
+        </div>
+        <div id="authNameWrap" style="display:none;">
+          <label class="lbl" for="authName">Full Name</label>
+          <input id="authName" type="text" placeholder="Your name" autocomplete="name" />
+        </div>
+        <label class="lbl" for="authEmail">Email Address</label>
+        <input id="authEmail" type="email" placeholder="you@gmail.com" autocomplete="email" />
+        <label class="lbl" for="authPass">Password</label>
+        <div class="pw-wrap">
+          <input id="authPass" type="password" placeholder="At least 6 characters" autocomplete="current-password" />
+          <button type="button" class="pw-eye" onclick="togglePwVis('authPass', this)">Show</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;">
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;color:#cbd5e1;">
+            <input id="authRemember" type="checkbox" checked style="width:16px;height:16px;accent-color:#e11d48;" />
+            <span>Keep me signed in</span>
+          </label>
+          <button type="button" class="link-btn" onclick="sendPasswordReset()">Forgot password?</button>
+        </div>
+        <div id="authErr" class="err-txt"></div>
+        <button type="submit" class="btn primary lg full" id="authSubmitBtn" style="margin-top:8px;">Sign In</button>
+        <div id="resendWrap" style="text-align:center;margin-top:8px;display:none;">
+          <button type="button" class="link-btn" onclick="resendVerificationEmail()">Resend confirmation email</button>
+        </div>
+      </form>
+
+      <div style="text-align:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+        <button type="button" class="link-btn" onclick="openSetupGuide('login')">60s Getting Started Guide</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3-STEP WELCOME WIZARD (CLEAN, USER-FRIENDLY) -->
+  <div id="wizOverlay" class="full-overlay">
+    <div class="wiz-card">
+      <div class="wiz-head">
+        <h3>Quick Setup</h3>
+        <span class="pill-badge" id="wizCounter">Step 1 of 3</span>
+      </div>
+      <div class="wiz-pills">
+        <div class="wiz-pill active" id="wizPill1">1. Connect AI</div>
+        <div class="wiz-pill" id="wizPill2">2. Study Style</div>
+        <div class="wiz-pill" id="wizPill3">3. Ready</div>
+      </div>
+
+      <div class="wiz-pane active" id="wizPane1">
+        <div class="hint" style="color:#e2e8f0;">Connect a free AI account to generate Ink notes automatically. Your keys remain private on your device.</div>
+        <div class="pill-row">
+          <button type="button" class="chip active" data-wizprov="gemini" onclick="setWizProvider('gemini')">Google Gemini (Recommended)</button>
+          <button type="button" class="chip" data-wizprov="groq" onclick="setWizProvider('groq')">Groq (Fast)</button>
+          <button type="button" class="chip" data-wizprov="later" onclick="setWizProvider('later')">Set up later</button>
+        </div>
+        <div id="wizKeyBox" class="card" style="background:#080c16;margin-top:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+            <b id="wizKeyTitle" style="font-size:13.2px;color:#fff;">Google Gemini Free Key</b>
+            <button type="button" class="btn sm ghost" id="wizGetKeyBtn" onclick="openExternal('https://aistudio.google.com/api-keys')">Get Free Key &#8599;</button>
+          </div>
+          <div class="hint" id="wizKeyHelp">1. Tap <b>Get Free Key</b> &rarr; sign in &rarr; tap <b>Create API key</b>.<br/>2. Paste it below and tap <b>Verify</b>.</div>
+          <button type="button" class="btn sm soft" onclick="openSetupGuide('auto')" style="margin-bottom:8px;">Watch 30-sec Visual Guide &rarr;</button>
+          <input id="wizApiKey" type="password" placeholder="Paste your key here..." />
+          <div class="row-actions" style="margin-top:8px;">
+            <button type="button" class="btn sm primary" id="wizTestBtn" onclick="wizTestKey()">Verify</button>
+            <span id="wizKeyMsg" class="hint" style="margin:auto 0;"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="wiz-pane" id="wizPane2">
+        <div class="hint" style="color:#e2e8f0;">Choose your preferred note depth and reading appearance. Notes always generate in clean Ink style.</div>
+        <label class="lbl">Default Note Length</label>
+        <div class="pill-row">
+          <button type="button" class="chip active" data-wizpreset="brief" onclick="setWizPreset('brief')">High-Yield Brief</button>
+          <button type="button" class="chip" data-wizpreset="balanced" onclick="setWizPreset('balanced')">Balanced</button>
+          <button type="button" class="chip" data-wizpreset="deep" onclick="setWizPreset('deep')">Comprehensive</button>
+        </div>
+        <label class="lbl">Reading Surface</label>
+        <div class="pill-row">
+          <button type="button" class="chip active" data-wizmode="dark" onclick="setWizMode('dark')">Dark Reading</button>
+          <button type="button" class="chip" data-wizmode="light" onclick="setWizMode('light')">Light Paper</button>
+        </div>
+        <label class="lbl" for="wizGroqBackup">Optional Backup AI Key (Groq)</label>
+        <input id="wizGroqBackup" type="password" placeholder="Optional - leave blank to skip" />
+      </div>
+
+      <div class="wiz-pane" id="wizPane3">
+        <div class="hint" style="color:#e2e8f0;">Your notebook is configured and ready.</div>
+        <div id="wizChecks"></div>
+      </div>
+
+      <div class="row-actions" style="justify-content:space-between;margin-top:14px;">
+        <button type="button" class="btn sm ghost" id="wizBackBtn" onclick="wizNav(-1)" style="display:none;">Back</button>
+        <button type="button" class="btn sm ghost" id="wizSkipBtn" onclick="finishWizard()">Skip</button>
+        <button type="button" class="btn primary" id="wizNextBtn" onclick="wizNav(1)">Continue &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLEAN TOP HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot">LB</div>
+      <span class="brand-title">LectureBrain</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="live-chip" id="liveTopChip" onclick="switchTab('Home')">
+        <span class="rec-dot"></span><span id="liveTopText">LIVE</span>
+      </button>
+      <button type="button" class="btn sm ghost" id="readModeBtn" onclick="toggleReadMode()">Light</button>
+      <button type="button" class="avatar-btn" id="topAvatarBtn" onclick="switchTab('Profile')" title="Profile">U</button>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- TAB 1: HOME (LIVE LECTURE CAPTURE + QUICK NOTE STUDIO) -->
+    <section id="paneHome" class="tab-pane active">
+      <div class="card hero-capture" id="noKeyBanner" style="display:none;">
+        <h3>Connect Free AI to Start</h3>
+        <div class="hint">Takes 30 seconds — lets LectureBrain read your lecture slides, photos, and notes automatically.</div>
+        <div class="row-actions">
+          <button type="button" class="btn primary" onclick="openWizard()">Quick Setup</button>
+          <button type="button" class="btn ghost" onclick="openSetupGuide('gemini')">Visual Guide</button>
+        </div>
+      </div>
+
+      <div class="grid-expanded">
+        <!-- LIVE LECTURE CAPTURE -->
+        <div class="card hero-capture" id="capCard">
+          <h3>Live Lecture Capture</h3>
+          <div class="hint">Start capture, then switch to YouTube or your class app. LectureBrain saves slides and builds notes in parallel while running in the background.</div>
+
+          <div class="row-2">
+            <div>
+              <label class="lbl" for="capSubject">Subject</label>
+              <input id="capSubject" type="text" placeholder="e.g. Chemistry" />
+            </div>
+            <div>
+              <label class="lbl" for="capChapter">Topic / Chapter</label>
+              <input id="capChapter" type="text" placeholder="e.g. Thermodynamics" />
+            </div>
+          </div>
+
+
+          <label class="lbl" style="margin-top:11px;">Type of Notes</label>
+          <div class="pill-row" id="presetRow">
+            <button type="button" class="chip active" data-preset="brief">High-Yield Brief</button>
+            <button type="button" class="chip" data-preset="balanced">Balanced</button>
+            <button type="button" class="chip" data-preset="deep">Comprehensive</button>
+            <button type="button" class="chip" data-preset="review">Quick Review</button>
+            <button type="button" class="chip" data-preset="cards">Flashcards</button>
+          </div>
+          <div id="presetHint" class="preset-hint">Crisp exam bullets, key formulas &amp; high-yield takeaways.</div>
+
+          <details class="clean-fold">
+            <summary>Capture Options</summary>
+            <div class="row-2" style="margin-top:8px;">
+              <div>
+                <label class="lbl" for="capInterval">Slide Check Speed</label>
+                <select id="capInterval">
+                  <option value="8">Fast (8 sec)</option>
+                  <option value="12" selected>Balanced (12 sec)</option>
+                  <option value="20">Battery Saver (20 sec)</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" for="capAudio">Audio Source</label>
+                <select id="capAudio">
+                  <option value="playback" selected>Lecture Audio</option>
+                  <option value="coaching_mic">Coaching App (PW / Unacademy - Hinglish)</option>
+                  <option value="mic">Classroom Microphone</option>
+                  <option value="none">Slides Only</option>
+                </select>
+              </div>
+            </div>
+            <label class="lbl" style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:10px;">
+              <input id="capAutoAi" type="checkbox" checked style="width:17px;height:17px;accent-color:#e11d48;" />
+              <span>Write live Ink notes automatically in background</span>
+            </label>
+          </details>
+
+          <div class="stat-grid" id="capStatsRow" style="display:none;">
+            <div class="stat-box"><div class="stat-val" id="capSlidesVal">0</div><div class="stat-lbl">SLIDES</div></div>
+            <div class="stat-box"><div class="stat-val" id="capAudioVal">0</div><div class="stat-lbl">AUDIO</div></div>
+            <div class="stat-box"><div class="stat-val" id="capNotesVal">0</div><div class="stat-lbl">SECTIONS</div></div>
+          </div>
+
+          <div id="capStatusMsg" class="hint" style="color:#cbd5e1;margin-top:8px;display:none;">Ready to capture</div>
+          <div id="capDrmWarn" class="warn-strip">Protected app detected (PW / Unacademy). Switch Audio Source to <b>Coaching App (Hinglish)</b> or import the lecture PDF below.</div>
+
+          <div class="row-actions" id="capStartRow">
+            <button type="button" class="btn primary lg full" onclick="startLiveCapture()">Start Live Capture</button>
+          </div>
+          <div class="row-actions" id="capCtrlRow" style="display:none;">
+            <button type="button" class="btn ghost" style="flex:1;" id="capPauseBtn" onclick="togglePauseCapture()">Pause</button>
+            <button type="button" class="btn danger" style="flex:1;" onclick="stopLiveCapture()">Stop &amp; Save</button>
+          </div>
+
+          <!-- Recent / Pending Captures -->
+          <div id="capSessionsWrap" style="margin-top:14px;display:none;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <b style="font-size:13px;color:#fff;">Recorded Lectures</b>
+              <button type="button" class="link-btn" onclick="refreshCaptureSessions()">Refresh</button>
+            </div>
+            <div id="capProcProg" class="prog-strip">
+              <div class="prog-track"><div id="capProcFill" class="prog-fill"></div></div>
+              <div id="capProcLabel" class="hint" style="margin-top:5px;">Building notes in parallel...</div>
+            </div>
+            <div id="capSessionsList"></div>
+          </div>
+        </div>
+
+                <!-- QUICK CAPTURE (SCAN PHOTO & VOICE NOTE) -->
+        <div class="card">
+          <h3>Quick Capture</h3>
+          <div class="hint">Snap a whiteboard, textbook page, or record an offline class straight into Ink notes.</div>
+          <div class="quick-tiles">
+            <button type="button" class="quick-tile" onclick="openQuickCap('photo')">
+              <span class="quick-tile-ico">CAM</span>
+              <b>Scan Photo</b>
+              <span>Whiteboard, slide, or textbook page</span>
+            </button>
+            <button type="button" class="quick-tile" onclick="openQuickCap('voice')">
+              <span class="quick-tile-ico">MIC</span>
+              <b>Voice Note</b>
+              <span>Record class audio or pick a file</span>
+            </button>
+            <button type="button" class="quick-tile" onclick="openQuickCap('pdf')">
+              <span class="quick-tile-ico">PDF</span>
+              <b>Import PDF</b>
+              <span>PW / Unacademy class notes PDF</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: NOTES (CLEAN READER + ASK AI + TOOLS SHEET) -->
+    <section id="paneRead" class="tab-pane">
+      <div class="read-split">
+        <div id="chaptersBackdrop" onclick="closeChaptersSidebar()"></div>
+        <aside class="side-lib-pane card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <h3 style="margin:0;">Chapters</h3>
+            <button type="button" class="btn sm ghost" onclick="closeChaptersSidebar()">&times;</button>
+          </div>
+          <input id="sideLibSearch" type="text" placeholder="Filter chapters..." oninput="renderLibrary()" style="margin-bottom:8px;" />
+          <div id="sideLibList"></div>
+        </aside>
+        <div style="min-width:0;">
+          <div class="reader-sticky-wrap">
+<div class="reader-bar">
+            <div class="reader-bar-group">
+              <button type="button" class="btn sm ghost chapters-toggle-btn" id="chaptersToggleBtn" onclick="toggleChaptersSidebar()">Chapters</button>
+              <button type="button" class="btn sm primary" onclick="exportA4Pdf()">Save PDF</button>
+              <button type="button" class="btn sm soft" onclick="openAskModal()">Ask Cortex</button>
+              <button type="button" class="btn sm ghost" onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()" onclick="highlightSelectedText()">Highlight</button>
+              <button type="button" class="btn sm ghost" id="editSaveBtn" style="display:none;" onclick="toggleEditNote()">Save Edit</button>
+              <button type="button" class="btn sm ghost" id="restoreBtn" style="display:none;" onclick="restoreOriginalChapter()">Restore</button>
+            </div>
+            <div class="reader-bar-group">
+              <button type="button" class="btn sm soft" id="timerBadge" style="display:none;" onclick="openTimerModal()">25:00</button>
+              <button type="button" class="btn sm ghost" onclick="openToolsSheet()">&bull;&bull;&bull; Tools</button>
+            </div>
+          </div>
+
+          <div id="findBar" class="find-bar">
+            <input id="findInput" type="text" placeholder="Search in this note..." oninput="runInNoteFind()" />
+            <button type="button" class="btn sm ghost" onclick="clearInNoteFind()">Done</button>
+          </div>
+          <div id="tocBox" class="toc-box"></div>
+          <div id="editToolbar" class="edit-toolbar">
+            <span style="font-size:12.5px;font-weight:700;color:#fda4af;">Editing note — tap anywhere to type</span>
+            <div class="edit-toolbar-grp">
+              <button type="button" class="btn sm ghost" onclick="cancelEditNote()">Cancel</button>
+              <button type="button" class="btn sm primary" onclick="saveVisualEditNote()">Save</button>
+            </div>
+          </div>
+          </div>
+
+          <div id="notesPaper">
+            <div class="empty-state">No chapter open yet. Start a live capture or create notes on Home.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LIBRARY -->
+    <section id="paneLibrary" class="tab-pane">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <h3 style="margin:0;">My Library</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <input id="restoreLibInput" type="file" accept=".json,application/json" style="display:none;" />
+            <button type="button" class="btn sm soft" onclick="openFormulaVaultModal()">Formula Vault</button>
+            <button type="button" class="btn sm ghost" id="mistakesLibBtn" onclick="openMistakesModal()">Mistakes (0)</button>
+            <button type="button" class="btn sm ghost" onclick="syncCloudNotes(true)">Sync</button>
+            <button type="button" class="btn sm ghost" onclick="backupLibraryJson()">Backup</button>
+            <button type="button" class="btn sm ghost" onclick="document.getElementById('restoreLibInput').click()">Import</button>
+          </div>
+        </div>
+        <input id="libSearch" type="text" placeholder="Search chapters or subjects..." oninput="renderLibrary()" style="margin-bottom:8px;" />
+        <div id="libFilters" class="pill-row"></div>
+        <div id="libList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PROFILE & SETTINGS -->
+    <section id="paneProfile" class="tab-pane">
+      <div class="grid-expanded">
+        <!-- Personal Profile & PFP -->
+        <div class="card">
+          <h3>My Profile</h3>
+          <div class="profile-hero">
+            <div class="pfp-circle" id="profAvatar">U</div>
+            <div style="flex:1;min-width:160px;">
+              <div id="profNameTitle" style="font-size:17px;font-weight:800;color:#fff;">Student</div>
+              <div id="profSubTitle" class="hint" style="margin:2px 0 8px;">Ready to study</div>
+              <input id="pfpInput" type="file" accept="image/*" style="display:none;" />
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn sm soft" onclick="document.getElementById('pfpInput').click()">Change Photo</button>
+                <button type="button" class="btn sm ghost" id="removePfpBtn" style="display:none;" onclick="removeProfilePhoto()">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-box"><div class="stat-val" id="statNotes">0</div><div class="stat-lbl">CHAPTERS</div></div>
+            <div class="stat-box"><div class="stat-val" id="statPinned">0</div><div class="stat-lbl">PINNED</div></div>
+            <div class="stat-box"><div class="stat-val" id="statCaps">0</div><div class="stat-lbl">LECTURES</div></div>
+          </div>
+
+          <div class="row-2">
+            <div>
+              <label class="lbl" for="profName">Display Name</label>
+              <input id="profName" type="text" placeholder="Your name" />
+            </div>
+            <div>
+              <label class="lbl" for="profGoal">Study Goal / Exam</label>
+              <input id="profGoal" type="text" placeholder="e.g. Class 12 / JEE" />
+            </div>
+          </div>
+          <div class="row-2">
+            <div>
+              <label class="lbl" for="profEmail">Email</label>
+              <input id="profEmail" type="email" placeholder="you@gmail.com" />
+            </div>
+            <div>
+              <label class="lbl" for="profPhone">Mobile Number</label>
+              <input id="profPhone" type="tel" placeholder="+91 ..." />
+            </div>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="btn primary" style="flex:1;" onclick="saveProfileInfo()">Save Profile</button>
+            <button type="button" class="btn danger" onclick="signOutUser()">Sign Out</button>
+          </div>
+        </div>
+
+        <!-- AI Connection & Preferences -->
+        <div>
+          <div class="card">
+            <h3>AI Connection</h3>
+            <div class="hint">Connect your free Google Gemini key for live slides, photos, and notes.</div>
+            <label class="lbl" for="setGeminiKey">Google Gemini Key</label>
+            <input id="setGeminiKey" type="password" placeholder="Paste your Gemini key..." />
+            <div class="row-actions">
+              <button type="button" class="btn primary" style="flex:1;" onclick="saveAndTestGemini()">Save &amp; Verify</button>
+              <button type="button" class="btn ghost" onclick="openExternal('https://aistudio.google.com/api-keys')">Get Free Key &#8599;</button>
+            </div>
+            <div id="geminiStatus" class="hint"></div>
+
+            <details class="clean-fold">
+              <summary>Backup AI Providers (Optional)</summary>
+              <div class="hint" style="margin-top:6px;">Automatically takes over if your primary AI reaches its daily limit.</div>
+              <label class="lbl" for="setGroqKey">Groq Key</label>
+              <div style="display:flex;gap:6px;">
+                <input id="setGroqKey" type="password" placeholder="Paste Groq key" />
+                <button type="button" class="btn sm ghost" onclick="openExternal('https://console.groq.com/keys')">Get &#8599;</button>
+              </div>
+              <label class="lbl" for="setAltKey">OpenRouter / Cerebras Key</label>
+              <div class="pill-row" style="margin:4px 0 6px;">
+                <button type="button" class="chip" onclick="fillAltProvider('https://openrouter.ai/api/v1','meta-llama/llama-3.3-70b-instruct:free')">OpenRouter</button>
+                <button type="button" class="chip" onclick="fillAltProvider('https://api.cerebras.ai/v1','llama-3.3-70b')">Cerebras</button>
+              </div>
+              <input id="setAltUrl" type="url" placeholder="Provider URL" style="margin-bottom:6px;" />
+              <input id="setAltKey" type="password" placeholder="Paste backup key" style="margin-bottom:6px;" />
+              <input id="setAltModel" type="text" placeholder="Model name" />
+              <div class="row-actions">
+                <button type="button" class="btn ok full" onclick="saveBackups()">Save Backups</button>
+              </div>
+            </details>
+          </div>
+
+          <div class="card">
+            <h3>Cloud Sync &amp; Updates</h3>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+              <span class="sync-pill" id="cloudSyncBadge">Cloud Sync Ready</span>
+              <button type="button" class="btn sm ghost" onclick="syncCloudNotes(true)">Sync Now</button>
+            </div>
+            <div class="row-actions" style="margin-top:4px;">
+              <button type="button" class="btn ghost" style="flex:1;" onclick="openWizard()">Quick Setup</button>
+              <button type="button" class="btn soft" style="flex:1;" onclick="openSetupGuide('gemini')">Visual Guide</button>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="btn primary full" onclick="checkAppUpdate(true)">Check for Updates</button>
+            </div>
+</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 4-TAB CLEAN NAVIGATION -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="Home" onclick="switchTab('Home')">Home</button>
+    <button type="button" class="nav-btn" data-tab="Read" onclick="switchTab('Read')">Notes</button>
+    <button type="button" class="nav-btn" data-tab="Library" onclick="switchTab('Library')">Library</button>
+    <button type="button" class="nav-btn" data-tab="Profile" onclick="switchTab('Profile')">Profile</button>
+  </nav>
+
+  <!-- STUDY TOOLS BOTTOM SHEET (DECLUTTERED) -->
+  <div id="toolsSheet" class="modal-bg sheet" onclick="if(event.target===this) closeToolsSheet()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h4>Study Tools</h4>
+        <button type="button" class="btn sm ghost" onclick="closeToolsSheet()">&times;</button>
+      </div>
+      <div class="tools-grid">
+        <button type="button" class="tool-tile" onclick="closeToolsSheet();openQuizModal();"><b>Chapter Quiz</b><span>5 MCQs from this chapter</span></button>
+        <button type="button" class="tool-tile" onclick="closeToolsSheet();openFlashModal();"><b>Flashcards</b><span>Flip deck &amp; Anki export</span></button>
+        <button type="button" class="tool-tile" onclick="closeToolsSheet();openWalkModal();"><b>Walk Mode (Listen)</b><span>Hands-free audio recap</span></button>
+        <button type="button" class="tool-tile" onclick="closeToolsSheet();markCurrentRevised();"><b id="reviseTileTitle">Mark Revised</b><span>1-3-7-21 spaced tracker</span></button>
+        <button type="button" class="tool-tile" onclick="closeToolsSheet();compressCurrentChapter();"><b>Compress Note</b><span>Shorten for fast revision</span></button>
+        <button type="button" class="tool-tile" onclick="closeToolsSheet();toggleEditNote();"><b>Edit Note</b><span>Modify text directly</span></button>
+        <button type="button" class="tool-tile" onclick="closeToolsSheet();toggleToc();"><b>Jump to Topic</b><span>Chapter headings list</span></button>
+        <button type="button" class="tool-tile" onclick="closeToolsSheet();toggleFind();"><b>Search Note</b><span>Highlight keywords</span></button>
+        <button type="button" class="tool-tile" onclick="closeToolsSheet();openDiagramModal();"><b>Add Diagram</b><span>Insert study figures</span></button>
+        <button type="button" class="tool-tile" onclick="closeToolsSheet();openTimerModal();"><b>Study Timer</b><span>Custom countdown &amp; uptime</span></button>
+        <button type="button" class="tool-tile" onclick="closeToolsSheet();toggleAwake();"><b id="awakeTileTitle">Keep Screen On</b><span>Prevent sleep while reading</span></button>
+        <button type="button" class="tool-tile" onclick="adjustZoom(-0.1)"><b>Smaller Text (A-)</b><span>Compact view</span></button>
+        <button type="button" class="tool-tile" onclick="adjustZoom(0.1)"><b>Larger Text (A+)</b><span>Easier reading</span></button>
+        <button type="button" class="tool-tile" onclick="closeToolsSheet();togglePinCurrent();"><b id="pinTileTitle">Pin Chapter</b><span>Keep at top of Library</span></button>
+        <button type="button" class="tool-tile" onclick="closeToolsSheet();exportMarkdown();"><b>Share Markdown</b><span>Export .md file</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ASK NOTE AI MODAL -->
+  <div id="askModal" class="modal-bg" onclick="if(event.target===this) closeAskModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h4>Ask Cortex</h4>
+        <button type="button" class="btn sm ghost" onclick="closeAskModal()">&times;</button>
+      </div>
+      <div id="askLog" class="chat-log">
+        <div class="chat-msg ai">Ask any concept, formula, derivation, or numerical doubt.</div>
+      </div>
+      <input id="askCamInput" type="file" accept="image/*" capture="environment" style="display:none;" />
+      <input id="askImgInput" type="file" accept="image/*" style="display:none;" />
+      <div id="askAttachChip" class="ask-attach-chip">
+        <span id="askAttachLabel">Doubt photo attached</span>
+        <button type="button" class="btn sm danger" style="min-height:26px;padding:2px 8px;" onclick="clearAskImage()">Remove</button>
+      </div>
+      <div class="ask-bar">
+        <button type="button" class="btn sm ghost" onclick="document.getElementById('askCamInput').click()" title="Snap Doubt">Cam</button>
+        <button type="button" class="btn sm ghost" onclick="document.getElementById('askImgInput').click()" title="Pick Photo">Img</button>
+        <input id="askInput" type="text" placeholder="Ask or snap a doubt..." onkeydown="if(event.key==='Enter') sendAskQuestion()" />
+        <button type="button" class="btn primary" id="askSendBtn" onclick="sendAskQuestion()">Ask</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 60-SECOND VISUAL GUIDE MODAL -->
+  <div id="guideModal" class="modal-bg" onclick="if(event.target===this) closeSetupGuide()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h4>60-Second Visual Guide</h4>
+        <button type="button" class="btn sm ghost" onclick="closeSetupGuide()">&times;</button>
+      </div>
+      <div class="gd-tabs">
+        <button type="button" class="gd-tab active" data-gdtab="gemini" onclick="setGuideTab('gemini')">1. Gemini</button>
+        <button type="button" class="gd-tab" data-gdtab="groq" onclick="setGuideTab('groq')">2. Groq</button>
+        <button type="button" class="gd-tab" data-gdtab="login" onclick="setGuideTab('login')">3. Quick Start</button>
+      </div>
+      <div class="gd-stage">
+        <div class="gd-bar"><span class="gd-dot r"></span><span class="gd-dot y"></span><span class="gd-dot g"></span><span id="gdUrl" style="margin-left:6px;"></span></div>
+        <div id="gdCanvas" class="gd-canvas"></div>
+      </div>
+      <div id="gdTitle" style="font-size:14px;font-weight:800;color:#fff;margin-bottom:4px;"></div>
+      <div id="gdDesc" class="hint" style="min-height:38px;color:#cbd5e1;"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <div id="gdDots" class="gd-pdots"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn sm ghost" id="gdExtBtn">Open &#8599;</button>
+          <button type="button" class="btn sm ghost" id="gdPrevBtn" onclick="stepGuide(-1)">Back</button>
+          <button type="button" class="btn sm primary" id="gdNextBtn" onclick="stepGuide(1)">Next &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPDATE MODAL -->
+  <div id="updModal" class="modal-bg" onclick="if(event.target===this && !window._lbUpdBusy) closeUpdModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h4>Update Available <span id="updBadge" class="pill-badge">New</span></h4>
+        <button type="button" class="btn sm ghost" id="updCloseX" onclick="closeUpdModal()">&times;</button>
+      </div>
+      <div id="updMeta" class="hint" style="color:#cbd5e1;">A new update is ready to install.</div>
+      <div id="updNotes" class="upd-notes"></div>
+      <div id="updErr" class="err-txt"></div>
+      <div id="updProgWrap" style="display:none;">
+        <div class="prog-track"><div id="updFill" class="prog-fill"></div></div>
+        <div class="upd-stat"><span id="updMsg">Downloading...</span><span id="updPct">0%</span></div>
+      </div>
+      <div class="row-actions" style="justify-content:flex-end;" id="updBtns">
+        <button type="button" class="btn sm ghost" id="updLaterBtn" onclick="closeUpdModal()">Later</button>
+        <button type="button" class="btn primary" id="updNowBtn" onclick="startAppAutoUpdate()">Update Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ MODAL -->
+  <div id="quizModal" class="modal-bg" onclick="if(event.target===this) closeQuizModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h4>Chapter Quiz</h4>
+        <button type="button" class="btn sm ghost" onclick="closeQuizModal()">&times;</button>
+      </div>
+      <div id="quizScore" class="hint" style="color:#6ee7b7;font-weight:700;"></div>
+      <div id="quizBody"></div>
+    </div>
+  </div>
+
+  <!-- FLASHCARDS MODAL -->
+  <div id="flashModal" class="modal-bg" onclick="if(event.target===this) closeFlashModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h4>Flashcards</h4>
+        <button type="button" class="btn sm ghost" onclick="closeFlashModal()">&times;</button>
+      </div>
+      <div id="flashCounter" class="hint" style="text-align:center;"></div>
+      <div id="flashCard" class="flash-card" onclick="flipFlashCard()">Tap to flip</div>
+      <div class="row-actions" style="justify-content:space-between;">
+        <button type="button" class="btn sm ghost" onclick="stepFlash(-1)">&larr; Prev</button>
+        <button type="button" class="btn sm ok" onclick="exportAnkiCsv()">Anki .csv</button>
+        <button type="button" class="btn sm primary" onclick="stepFlash(1)">Next &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIAGRAMS MODAL -->
+  <div id="diagModal" class="modal-bg" onclick="if(event.target===this) closeDiagramModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h4>Study Diagrams</h4>
+        <button type="button" class="btn sm ghost" onclick="closeDiagramModal()">&times;</button>
+      </div>
+      <div id="diagGrid" class="diag-grid"></div>
+    </div>
+  </div>
+
+  <!-- QUICK CAPTURE MODAL (SCAN PHOTO / VOICE NOTE / SHARED CONTENT) -->
+  <div id="quickCapModal" class="modal-bg sheet" onclick="if(event.target===this) closeQuickCap()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h4 id="qcTitle">Scan Photo</h4>
+        <button type="button" class="btn sm ghost" onclick="closeQuickCap()">&times;</button>
+      </div>
+      <div id="qcHint" class="hint">Take a photo or pick one from Gallery to turn it into Ink notes.</div>
+
+      <input id="imgInput" type="file" accept="image/*" style="display:none" />
+      <input id="camInput" type="file" accept="image/*" capture="environment" style="display:none" />
+      <input id="audInput" type="file" accept="audio/*" style="display:none" />
+      <input id="pdfInput" type="file" accept="application/pdf,.pdf" style="display:none" />
+
+      <div id="qcPhotoBtns" class="row-actions" style="margin-top:4px;">
+        <button type="button" class="btn soft" style="flex:1;" onclick="document.getElementById('camInput').click()">Take Photo</button>
+        <button type="button" class="btn ghost" style="flex:1;" onclick="document.getElementById('imgInput').click()">Gallery</button>
+      </div>
+      <div id="qcVoiceBtns" class="row-actions" style="margin-top:4px;display:none;">
+        <button type="button" class="btn soft" style="flex:1;" id="recBtn" onclick="toggleMicRecord()">Record Mic</button>
+        <button type="button" class="btn ghost" style="flex:1;" onclick="document.getElementById('audInput').click()">Audio File</button>
+      </div>
+      <div id="qcPdfBtns" class="row-actions" style="margin-top:4px;display:none;">
+        <button type="button" class="btn soft full" onclick="document.getElementById('pdfInput').click()">Choose Class Notes PDF (max 15 MB)</button>
+      </div>
+      <div id="attachPreview" class="attach-preview">
+        <span id="attachLabel"></span>
+        <button type="button" class="btn sm danger" onclick="clearAttachment()">Remove</button>
+      </div>
+      <div id="qcShareTextWrap" style="display:none;margin-top:8px;">
+        <label class="lbl" for="qcShareText">Shared Content</label>
+        <textarea id="qcShareText" style="min-height:84px;"></textarea>
+      </div>
+
+      <div class="pill-row" style="margin-top:10px;">
+        <button type="button" class="chip" onclick="fillSubject('Physics')">Physics</button>
+        <button type="button" class="chip" onclick="fillSubject('Chemistry')">Chemistry</button>
+        <button type="button" class="chip" onclick="fillSubject('Mathematics')">Maths</button>
+        <button type="button" class="chip" onclick="fillSubject('Biology')">Biology</button>
+      </div>
+      <div class="row-2">
+        <div>
+          <label class="lbl" for="qcSubject">Subject</label>
+          <input id="qcSubject" type="text" placeholder="e.g. Physics" />
+        </div>
+        <div>
+          <label class="lbl" for="qcChapter">Chapter / Topic</label>
+          <input id="qcChapter" type="text" placeholder="e.g. Electrostatics" />
+        </div>
+      </div>
+
+      <div class="row-actions" style="margin-top:14px;">
+        <button type="button" class="btn primary lg full" id="qcGenBtn" onclick="generateQuickNotes()">Generate Ink Notes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDY TIMER MODAL (COUNTDOWN + READING UPTIME + REMOVE) -->
+  <div id="timerModal" class="modal-bg" onclick="if(event.target===this) closeTimerModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h4>Study Timer</h4>
+        <button type="button" class="btn sm ghost" onclick="closeTimerModal()">&times;</button>
+      </div>
+      <div class="seg-tabs">
+        <button type="button" class="seg-tab active" id="tmTabDown" onclick="setTimerMode('countdown')">Countdown</button>
+        <button type="button" class="seg-tab" id="tmTabUp" onclick="setTimerMode('uptime')">Reading Uptime</button>
+      </div>
+      <div id="timerModalReadout" class="timer-readout">25:00</div>
+      <div id="timerDownPanel">
+        <div class="pill-row">
+          <button type="button" class="chip" data-tmmin="15" onclick="setTimerPreset(15)">15 min</button>
+          <button type="button" class="chip active" data-tmmin="25" onclick="setTimerPreset(25)">25 min</button>
+          <button type="button" class="chip" data-tmmin="45" onclick="setTimerPreset(45)">45 min</button>
+          <button type="button" class="chip" data-tmmin="60" onclick="setTimerPreset(60)">60 min</button>
+        </div>
+        <div class="timer-custom-row">
+          <input id="timerCustomMin" type="text" inputmode="numeric" placeholder="Custom minutes (e.g. 30)" />
+          <button type="button" class="btn sm ghost" onclick="applyCustomTimer()">Set</button>
+        </div>
+      </div>
+      <div id="timerUpPanel" style="display:none;">
+        <div class="hint" style="text-align:center;">Counts up from 00:00 so you can track total reading time.</div>
+      </div>
+      <div class="row-actions" style="margin-top:14px;">
+        <button type="button" class="btn primary" style="flex:1;" id="timerStartBtn" onclick="toggleTimerRun()">Start</button>
+        <button type="button" class="btn ghost" onclick="resetStudyTimer()">Reset</button>
+      </div>
+      <div class="row-actions" style="margin-top:8px;">
+        <button type="button" class="btn danger full" id="timerRemoveBtn" onclick="removeStudyTimer()">Remove Timer from Bar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORMULA VAULT MODAL -->
+  <div id="vaultModal" class="modal-bg" onclick="if(event.target===this) closeFormulaVaultModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h4>Formula Vault</h4>
+        <button type="button" class="btn sm ghost" onclick="closeFormulaVaultModal()">&times;</button>
+      </div>
+      <div class="hint" style="color:#cbd5e1;">Pick a subject to compile every formula, constant, law, and sign convention from all its saved chapters into one printable A4 Ink Cheat Sheet.</div>
+      <div id="vaultSubjList" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- AUTO MISTAKE NOTEBOOK MODAL -->
+  <div id="mistakesModal" class="modal-bg" onclick="if(event.target===this) closeMistakesModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h4>Mistake Notebook</h4>
+        <button type="button" class="btn sm ghost" onclick="closeMistakesModal()">&times;</button>
+      </div>
+      <div id="mistakesSub" class="hint" style="color:#cbd5e1;">Questions you missed in Chapter Quizzes are saved here automatically.</div>
+      <div class="row-actions" id="mistakesActions" style="margin:6px 0 10px;">
+        <button type="button" class="btn primary" style="flex:1;" onclick="startMistakesRetest()">Retest Weak Spots</button>
+        <button type="button" class="btn ghost" onclick="clearAllMistakes()">Clear All</button>
+      </div>
+      <div id="mistakesBody"></div>
+    </div>
+  </div>
+
+  <!-- WALK MODE (HANDS-FREE AUDIO RECAP) MODAL -->
+  <div id="walkModal" class="modal-bg sheet" onclick="if(event.target===this) closeWalkModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h4>Walk Mode &bull; Audio Recap</h4>
+        <button type="button" class="btn sm ghost" onclick="closeWalkModal()">&times;</button>
+      </div>
+      <div class="hint">Listen to your chapter hands-free while walking or revising before an exam.</div>
+      <div id="walkStatus" class="walk-status">Ready to read current chapter.</div>
+      <label class="lbl">Playback Speed</label>
+      <div class="pill-row">
+        <button type="button" class="chip" data-wspeed="0.85" onclick="setWalkSpeed(0.85)">0.85x</button>
+        <button type="button" class="chip active" data-wspeed="1" onclick="setWalkSpeed(1)">1.0x</button>
+        <button type="button" class="chip" data-wspeed="1.25" onclick="setWalkSpeed(1.25)">1.25x</button>
+        <button type="button" class="chip" data-wspeed="1.5" onclick="setWalkSpeed(1.5)">1.5x</button>
+      </div>
+      <div class="row-actions" style="margin-top:12px;">
+        <button type="button" class="btn primary" style="flex:1;" id="walkReadBtn" onclick="startWalkRead(false)">Read Offline</button>
+        <button type="button" class="btn soft" style="flex:1;" id="walkAiBtn" onclick="startWalkRead(true)">2-Min AI Recap</button>
+      </div>
+      <div class="row-actions" style="margin-top:8px;">
+        <button type="button" class="btn danger full" onclick="stopWalkRead()">Stop Audio</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>

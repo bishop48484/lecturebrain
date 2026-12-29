@@ -2,1095 +2,1072 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="google-site-verification" content="Jo3aEdDp_vlpoJfol1gXWmS43jgujhl7gzprA5D6dIU" />
-  <title>LectureBrain - Live AI Lecture Notes &amp; Offline Scientific Diagrams for Windows</title>
-  <meta name="description" content="Free open-source Windows desktop app that turns live Hinglish and English lectures into structured English notes with formulas, offline vector diagrams, custom image placement, and Anki PDF export." />
-  <meta name="keywords" content="LectureBrain, AI lecture note taker, Hinglish lecture notes, JEE NEET study app, YouTube lecture notes Windows, offline scientific diagrams, Anki PDF generator" />
-  <meta name="theme-color" content="#05070d" />
-  <link rel="canonical" href="https://lecturebrain.pages.dev/" />
-  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
-  <link rel="shortcut icon" href="favicon.ico" />
-
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="LectureBrain" />
-  <meta property="og:title" content="LectureBrain - Live AI Lecture Notes &amp; Offline Diagrams" />
-  <meta property="og:description" content="Turn Hinglish &amp; English lectures into clean exam-ready notes with offline vector diagrams, Ctrl+V screenshot placement, and Anki PDF export. Free &amp; open source for Windows." />
-  <meta property="og:url" content="https://lecturebrain.pages.dev/" />
-  <meta property="og:image" content="https://lecturebrain.pages.dev/assets/og-card.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="LectureBrain - Live AI Lecture Notes for Windows" />
-  <meta name="twitter:description" content="Free open-source Windows study studio: Hinglish-to-English live notes, offline scientific vector diagrams, click-between-lines image inserter &amp; Anki PDFs." />
-  <meta name="twitter:image" content="https://lecturebrain.pages.dev/assets/og-card.png" />
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "SoftwareApplication",
-        "name": "LectureBrain",
-        "operatingSystem": "Windows 10, Windows 11",
-        "applicationCategory": "EducationalApplication",
-        "softwareVersion": "1.2.0",
-        "fileSize": "93.3MB",
-        "url": "https://lecturebrain.pages.dev/",
-        "downloadUrl": "https://github.com/bishop48484/lecturebrain/releases/download/v1.2.0/LectureBrain_Setup.exe",
-        "screenshot": "https://lecturebrain.pages.dev/assets/og-card.png",
-        "description": "Free open-source Windows desktop app that captures lecture audio and slides to build structured English study notes with offline vector diagrams, custom image placement, RAG search, quizzes, and Anki PDF export.",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "INR"
-        }
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Is LectureBrain free and local-first?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. LectureBrain is free and open-source. Your notes, SQLite database, and diagrams stay locally on your Windows PC, and you connect your own free-tier Gemini or Groq API key directly."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Does LectureBrain understand Hinglish lectures?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. It captures system audio locally with Whisper and converts Hinglish or English explanations plus slides into structured English notes with formulas and scientific diagrams."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Why does Windows SmartScreen show a warning on first install?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Because LectureBrain is an independent open-source app without a paid EV code-signing certificate. You can verify the official SHA-256 hash on this page, then click More info and Run anyway."
-            }
-          }
-        ]
-      }
-    ]
-  }
-  </script>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>LectureBrain — Clean Ink Notes from Any Lecture (Windows &amp; Android)</title>
+  <meta name="description" content="Turn YouTube, PW, Unacademy, PDFs, or live lectures into crisp Ink handwriting notes with Ask Cortex, Formula Vault, Revision Radar, Walk Mode, and PC-to-Phone sync." />
+  <meta name="theme-color" content="#06080d" />
+  <link rel="icon" href="favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Patrick+Hand&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #05070d;
-      --surface: #0b0f19;
-      --surface-2: #111726;
-      --border: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(244, 63, 94, 0.45);
-      --text: #f8fafc;
+      --bg: #06080d;
+      --surface: #0c1018;
+      --surface-2: #121826;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-hi: rgba(244, 63, 94, 0.45);
+      --fg: #f1f5f9;
       --muted: #94a3b8;
-      --subtle: #64748b;
-      --crimson: #e11d48;
-      --rose: #fb7185;
-      --indigo: #6366f1;
-      --emerald: #10b981;
+      --dim: #64748b;
+      --red: #e11d48;
+      --red-2: #f43f5e;
+      --red-soft: rgba(225, 29, 72, 0.14);
+      --ok: #10b981;
+      --ink-paper: #f8fafc;
+      --ink-text: #111827;
+      --radius: 16px;
+      --max: 1120px;
+      --safe-x: max(16px, env(safe-area-inset-left, 0px));
+      --safe-r: max(16px, env(safe-area-inset-right, 0px));
+      --safe-t: env(safe-area-inset-top, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
     }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+      -webkit-text-size-adjust: 100%;
+      background: var(--bg);
+    }
+
     body {
       margin: 0;
-      font-family: 'Segoe UI', Inter, system-ui, -apple-system, sans-serif;
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(900px 480px at 18% -8%, rgba(225, 29, 72, 0.16), transparent 60%),
-        radial-gradient(850px 480px at 84% -6%, rgba(99, 102, 241, 0.15), transparent 60%),
-        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
-      background-size: auto, auto, 44px 44px, 44px 44px;
-      color: var(--text);
-      line-height: 1.6;
+      min-height: 100dvh;
+      overflow-x: clip;
+      background:
+        radial-gradient(900px 460px at 82% -8%, rgba(225, 29, 72, 0.16), transparent 62%),
+        radial-gradient(700px 380px at 10% 18%, rgba(225, 29, 72, 0.08), transparent 60%),
+        var(--bg);
+      color: var(--fg);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
-    a { color: inherit; text-decoration: none; }
-    code {
-      background: rgba(148, 163, 184, 0.12);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      padding: 1px 6px;
-      border-radius: 6px;
-      font-family: Consolas, ui-monospace, monospace;
-      font-size: 0.9em;
-      color: #e2e8f0;
-    }
-    .wrap { width: min(1140px, 92vw); margin: 0 auto; }
 
-    /* Top Nav */
-    header {
+    img, svg { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+
+    .wrap {
+      width: 100%;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding-left: var(--safe-x);
+      padding-right: var(--safe-r);
+    }
+
+    /* Sticky Matte Header */
+    .nav {
       position: sticky;
       top: 0;
       z-index: 60;
-      backdrop-filter: blur(16px);
-      background: rgba(5, 7, 13, 0.8);
+      padding-top: var(--safe-t);
+      background: rgba(6, 8, 13, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
-    .nav {
+    .nav-in {
+      height: 62px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 66px;
-      gap: 16px;
+      gap: 12px;
     }
     .brand {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 10px;
       font-weight: 800;
-      font-size: 17px;
-      letter-spacing: -0.025em;
+      font-size: 1.02rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
-    .brand img { width: 32px; height: 32px; border-radius: 8px; }
-    .nav-links { display: flex; align-items: center; gap: 26px; font-size: 13.8px; color: var(--muted); font-weight: 600; }
-    .nav-links a { transition: color 0.15s ease; }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, var(--red), #9f1239);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 0.04em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
     .nav-links a:hover { color: #fff; }
-    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
+    .menu-btn {
+      display: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #fff;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .mobile-drawer {
+      display: none;
+      border-top: 1px solid var(--border);
+      background: #080b12;
+      padding: 12px var(--safe-r) 16px var(--safe-x);
+    }
+    .mobile-drawer.open { display: grid; gap: 6px; }
+    .mobile-drawer a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid transparent;
+    }
+    .mobile-drawer a:hover { border-color: var(--border-hi); color: #fff; }
+
+    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 10px 18px;
-      border-radius: 10px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 11px;
       font-weight: 700;
-      font-size: 13.8px;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-    }
-    .btn:hover { transform: translateY(-1px); }
-    .btn-primary {
-      background: linear-gradient(95deg, #e11d48, #6366f1);
+      font-size: 0.92rem;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
       color: #fff;
-      box-shadow: 0 8px 28px rgba(225, 29, 72, 0.32);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
     }
-    .btn-primary:hover { box-shadow: 0 12px 36px rgba(225, 29, 72, 0.45); }
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.035);
-      border-color: var(--border);
-      color: #e2e8f0;
+    .btn:hover { border-color: var(--border-hi); background: #182032; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--red);
+      border-color: var(--red-2);
+      color: #fff;
     }
-    .btn-ghost:hover { border-color: rgba(148, 163, 184, 0.42); background: rgba(255, 255, 255, 0.07); }
+    .btn-primary:hover { background: #be123c; border-color: #fb7185; }
+    .btn-sm { min-height: 36px; padding: 0 13px; font-size: 0.82rem; border-radius: 9px; }
+    .btn-lg { min-height: 50px; padding: 0 22px; font-size: 0.95rem; width: 100%; }
+    .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
 
     /* Hero */
-    .hero { padding: 78px 0 54px; text-align: center; }
+    .hero { padding: clamp(28px, 6vw, 68px) 0 clamp(34px, 5vw, 56px); }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: clamp(26px, 5vw, 54px);
+      align-items: center;
+    }
     .pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 5px 14px;
+      padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(244, 63, 94, 0.34);
+      background: var(--red-soft);
+      border: 1px solid rgba(244, 63, 94, 0.36);
       color: #fda4af;
-      font-size: 12.2px;
+      font-size: 0.78rem;
       font-weight: 700;
-      margin-bottom: 22px;
+      letter-spacing: 0.02em;
+      max-width: 100%;
     }
-    .pill-dot { width: 7px; height: 7px; border-radius: 50%; background: #fb7185; box-shadow: 0 0 12px #fb7185; }
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      flex-shrink: 0;
+    }
     h1 {
-      margin: 0 auto 18px;
-      max-width: 840px;
-      font-size: clamp(36px, 5.5vw, 60px);
-      line-height: 1.06;
-      letter-spacing: -0.035em;
-      font-weight: 850;
-    }
-    .grad {
-      background: linear-gradient(95deg, #fda4af 0%, #f43f5e 42%, #818cf8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .hero-sub {
-      margin: 0 auto 30px;
-      max-width: 650px;
-      font-size: clamp(15.5px, 1.9vw, 18px);
-      color: var(--muted);
-    }
-    .hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 18px; }
-    .hero-cta .btn { padding: 13px 26px; font-size: 15px; }
-    .meta-strip {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: 10px 16px;
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-bottom: 46px;
-    }
-    .sha-btn {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid var(--border);
-      color: #cbd5e1;
-      padding: 4px 10px;
-      border-radius: 7px;
-      font-family: Consolas, monospace;
-      font-size: 11.4px;
-      cursor: pointer;
-      transition: border-color 0.15s ease, color 0.15s ease;
-    }
-    .sha-btn:hover { border-color: var(--border-strong); color: #fff; }
-
-    /* Interactive Hero Desktop Studio */
-    .studio-frame {
-      margin: 0 auto;
-      max-width: 1020px;
-      border-radius: 18px;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      background: #090d16;
-      box-shadow: 0 32px 100px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(244, 63, 94, 0.12);
-      overflow: hidden;
-      text-align: left;
-    }
-    .studio-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 16px;
-      background: #0e1422;
-      border-bottom: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .dots { display: flex; gap: 7px; }
-    .dots span { width: 10px; height: 10px; border-radius: 50%; }
-    .dots span:nth-child(1) { background: #f43f5e; }
-    .dots span:nth-child(2) { background: #f59e0b; }
-    .dots span:nth-child(3) { background: #10b981; }
-    .studio-grid {
-      display: grid;
-      grid-template-columns: 245px 1fr;
-      min-height: 410px;
-    }
-    .studio-side {
-      border-right: 1px solid var(--border);
-      padding: 16px;
-      background: #070a12;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .side-lbl {
-      font-size: 10.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: var(--subtle);
-      font-weight: 700;
-      margin: 2px 4px 6px;
-    }
-    .side-ch {
-      width: 100%;
-      text-align: left;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 12.8px;
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid transparent;
-      color: #cbd5e1;
-      cursor: pointer;
-      font-family: inherit;
-      font-weight: 600;
-      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-    }
-    .side-ch small { display: block; font-size: 10.8px; color: var(--subtle); font-weight: 500; margin-top: 2px; }
-    .side-ch:hover { background: rgba(255, 255, 255, 0.05); color: #fff; }
-    .side-ch.active {
-      background: linear-gradient(90deg, rgba(225, 29, 72, 0.18), rgba(99, 102, 241, 0.12));
-      border-color: rgba(244, 63, 94, 0.48);
-      color: #fff;
-    }
-    .side-ch.active small { color: #fda4af; }
-    .studio-main { padding: 22px 26px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
-    .note-tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    .ntag {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: rgba(99, 102, 241, 0.14);
-      color: #a5b4fc;
-      border: 1px solid rgba(99, 102, 241, 0.34);
-    }
-    .ntag.red { background: rgba(225, 29, 72, 0.14); color: #fda4af; border-color: rgba(244, 63, 94, 0.34); }
-    .ntag.green { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.34); }
-    .studio-main h3 { margin: 4px 0 6px; font-size: 19px; letter-spacing: -0.015em; }
-    .studio-main p { margin: 0 0 10px; font-size: 13.6px; color: #cbd5e1; }
-    .eq-box {
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.92);
-      border-left: 3px solid var(--crimson);
-      font-family: Cambria, Georgia, serif;
-      font-size: 15px;
-      color: #f8fafc;
-      margin-bottom: 12px;
-    }
-    .hero-diag-card {
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 8px;
-      max-width: 560px;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-    }
-    .hero-diag-card img { width: 100%; height: auto; display: block; border-radius: 8px; }
-
-    /* Trust / Architecture Strip */
-    .trust-strip {
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      background: rgba(11, 15, 25, 0.65);
-      padding: 20px 0;
-    }
-    .trust-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 14px;
-      text-align: center;
-    }
-    .trust-item strong { display: block; font-size: 15px; color: #fff; }
-    .trust-item span { font-size: 12.2px; color: var(--muted); }
-
-    /* Sections */
-    section { padding: 72px 0; }
-    .sec-head { text-align: center; max-width: 680px; margin: 0 auto 40px; }
-    .sec-kicker {
-      display: inline-block;
-      font-size: 11.5px;
+      margin: 16px 0 14px;
+      font-size: clamp(2rem, 5.2vw, 3.5rem);
       font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--rose);
-      margin-bottom: 8px;
-    }
-    .sec-head h2 { margin: 0 0 10px; font-size: clamp(27px, 3.8vw, 38px); letter-spacing: -0.028em; line-height: 1.15; }
-    .sec-head p { margin: 0; color: var(--muted); font-size: 15.5px; }
-
-    /* Interactive Diagram Studio Explorer */
-    .explorer {
-      border-radius: 18px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      overflow: hidden;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
-    }
-    .explorer-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.015);
-    }
-    .diag-tabs { display: flex; flex-wrap: wrap; gap: 7px; }
-    .dtab {
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.025);
-      color: #cbd5e1;
-      font-size: 12.8px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.15s ease;
-    }
-    .dtab:hover, .dtab.active {
-      border-color: var(--rose);
-      background: rgba(225, 29, 72, 0.2);
+      line-height: 1.07;
+      letter-spacing: -0.032em;
       color: #fff;
+      word-break: break-word;
     }
-    .diag-search {
-      min-width: 240px;
-      flex: 0 1 300px;
-      padding: 9px 13px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #06080f;
-      color: #f8fafc;
-      font-size: 13px;
-      font-family: inherit;
-      outline: none;
-    }
-    .diag-search:focus { border-color: var(--rose); }
-
-    .explorer-body {
-      display: grid;
-      grid-template-columns: 340px 1fr;
-      min-height: 460px;
-    }
-    .explorer-list {
-      border-right: 1px solid var(--border);
-      padding: 12px;
-      max-height: 480px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      background: #080b14;
-    }
-    .ditem {
-      width: 100%;
-      text-align: left;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      background: rgba(255, 255, 255, 0.02);
-      color: #e2e8f0;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 12.8px;
-      font-weight: 600;
-      line-height: 1.35;
-      transition: all 0.14s ease;
-    }
-    .ditem small { display: block; font-size: 10.6px; color: var(--subtle); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 2px; }
-    .ditem:hover { background: rgba(255, 255, 255, 0.05); border-color: var(--border); }
-    .ditem.active {
-      background: rgba(225, 29, 72, 0.15);
-      border-color: var(--border-strong);
-      color: #fff;
-    }
-    .ditem.active small { color: #fda4af; }
-
-    .explorer-stage {
-      padding: 22px 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-    }
-    .stage-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .stage-head h3 { margin: 0; font-size: 17px; letter-spacing: -0.01em; }
-    .stage-badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.14);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.34);
-    }
-    .stage-canvas {
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 330px;
-      cursor: zoom-in;
-      transition: transform 0.15s ease;
-    }
-    .stage-canvas:hover { transform: scale(1.005); }
-    .stage-canvas img { width: 100%; max-height: 360px; object-fit: contain; display: block; }
-    .stage-foot {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 12.6px;
+    h1 span { color: var(--red-2); }
+    .hero-sub {
+      margin: 0 0 22px;
+      font-size: clamp(0.95rem, 2.2vw, 1.08rem);
       color: var(--muted);
+      max-width: 560px;
+      line-height: 1.62;
     }
-
-    /* Zoom Lightbox */
-    #lbZoomOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      background: rgba(3, 5, 10, 0.88);
-      backdrop-filter: blur(10px);
-      padding: 24px;
-      cursor: zoom-out;
-    }
-    #lbZoomOverlay.open { display: flex; }
-    #lbZoomOverlay img {
-      max-width: min(1040px, 94vw);
-      max-height: 88vh;
-      background: #fff;
-      padding: 14px;
-      border-radius: 16px;
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8);
-    }
-
-    /* Feature Grid */
-    .feat-grid {
+    .cta-pair {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(305px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 500px;
     }
-    .card {
-      padding: 24px;
-      border-radius: 15px;
+    .cta-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.18;
+      text-align: left;
+    }
+    .cta-meta small {
+      font-size: 0.69rem;
+      font-weight: 600;
+      opacity: 0.82;
+    }
+    .hero-specs {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 0.79rem;
+      color: var(--dim);
+      font-weight: 600;
+    }
+    .hero-specs span::before {
+      content: "•";
+      color: var(--red-2);
+      margin-right: 7px;
+    }
+
+    /* Dual-Device Pure CSS Mockup (Zero Distortion Across Every Ratio) */
+    .stage {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      padding-bottom: 24px;
+    }
+    .mock-pc {
       background: var(--surface);
-      border: 1px solid var(--border);
-      transition: border-color 0.18s ease, transform 0.18s ease;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.62);
     }
-    .card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
-    .card-badge {
+    .mock-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: #080b12;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .dots { display: flex; gap: 5px; }
+    .dots i { width: 8px; height: 8px; border-radius: 50%; background: #334155; display: block; }
+    .dots i:first-child { background: var(--red); }
+    .mock-paper {
+      margin: 12px;
+      padding: 15px 14px 18px;
+      border-radius: 11px;
+      background: var(--ink-paper);
+      color: var(--ink-text);
+      font-family: "Patrick Hand", system-ui, sans-serif;
+      border: 1px solid #cbd5e1;
+      line-height: 1.42;
+      font-size: 0.96rem;
+    }
+    .mp-tag {
       display: inline-block;
-      font-size: 11px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.6rem;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--rose);
-      margin-bottom: 9px;
+      color: var(--red);
+      border: 1px solid rgba(225, 29, 72, 0.35);
+      border-radius: 999px;
+      padding: 2px 7px;
+      margin-bottom: 4px;
     }
-    .card h3 { margin: 0 0 8px; font-size: 17px; }
-    .card p { margin: 0; font-size: 14px; color: var(--muted); }
+    .mp-h {
+      font-size: 1.24rem;
+      font-weight: 700;
+      border-bottom: 2px solid var(--red);
+      padding-bottom: 4px;
+      margin: 0 0 8px;
+      color: #0f172a;
+    }
+    .mp-line { margin: 4px 0; }
+    .mp-line b { color: #b91c1c; font-weight: 700; }
+    .mp-hl { background: #fef08a; padding: 0 4px; border-radius: 4px; }
+    .mp-eq {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: #fefce8;
+      border-left: 3px solid var(--red);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: #0f172a;
+    }
+    .mock-phone {
+      position: absolute;
+      right: -8px;
+      bottom: 0;
+      width: min(44%, 178px);
+      background: #05070c;
+      border: 2px solid #273248;
+      border-radius: 20px;
+      padding: 8px;
+      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.78);
+    }
+    .ph-notch {
+      width: 36px;
+      height: 4px;
+      border-radius: 99px;
+      background: #1e293b;
+      margin: 0 auto 7px;
+    }
+    .ph-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 7px;
+      border-radius: 8px;
+      background: var(--red-soft);
+      border: 1px solid rgba(244, 63, 94, 0.32);
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: #fda4af;
+      margin-bottom: 6px;
+    }
+    .ph-card {
+      padding: 7px 8px;
+      border-radius: 8px;
+      background: #0f1624;
+      border: 1px solid var(--border);
+      font-size: 0.62rem;
+      color: #e2e8f0;
+      margin-bottom: 5px;
+      line-height: 1.35;
+    }
+    .ph-card strong { color: #fff; display: block; margin-bottom: 2px; font-size: 0.66rem; }
+    .ph-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.52rem;
+      color: var(--dim);
+      font-weight: 700;
+    }
+    .ph-nav .on { color: var(--red-2); }
 
-    /* Steps */
-    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
-    .step-num {
+    /* Sections */
+    section.block { padding: clamp(40px, 6.5vw, 76px) 0; border-top: 1px solid rgba(148, 163, 184, 0.1); }
+    .sec-head { max-width: 660px; margin-bottom: clamp(22px, 4vw, 34px); }
+    .eyebrow {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--red-2);
+      margin-bottom: 8px;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.5rem, 3.8vw, 2.3rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: #fff;
+    }
+    .sec-sub { margin: 0; color: var(--muted); font-size: clamp(0.92rem, 2vw, 1rem); }
+
+    /* Features Grid */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr));
+      gap: 14px;
+    }
+    .feat {
+      padding: 18px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+    .feat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .feat-ico {
       width: 34px;
       height: 34px;
       border-radius: 9px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 14px;
-      background: linear-gradient(135deg, #e11d48, #6366f1);
-      margin-bottom: 12px;
+      display: grid;
+      place-items: center;
+      background: var(--red-soft);
+      border: 1px solid rgba(244, 63, 94, 0.34);
+      color: #fda4af;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      flex-shrink: 0;
     }
+    .tag {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: var(--surface-2);
+      white-space: nowrap;
+    }
+    .feat h3 { margin: 4px 0 0; font-size: 1.01rem; font-weight: 700; color: #fff; }
+    .feat p { margin: 0; font-size: 0.87rem; color: var(--muted); line-height: 1.54; }
 
-    /* FAQ */
-    .faq-list { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
-    details.faq {
-      border-radius: 13px;
+    /* Interactive Workflow Tabs */
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--red-soft); border-color: var(--red-2); color: #fda4af; }
+    .tab-panel {
+      display: none;
+      padding: clamp(18px, 3.5vw, 26px);
+      border-radius: var(--radius);
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 15px 18px;
     }
-    details.faq[open] { border-color: var(--border-strong); }
+    .tab-panel.active {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: center;
+    }
+    .tp-list { margin: 10px 0 0; padding-left: 18px; color: #cbd5e1; font-size: 0.9rem; }
+    .tp-list li { margin: 6px 0; }
+    .tp-box {
+      padding: 16px;
+      border-radius: 12px;
+      background: #080b12;
+      border: 1px solid var(--border);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      line-height: 1.65;
+      overflow-x: auto;
+    }
+    .tp-box b { color: #fda4af; }
+    .tp-box .ok { color: #6ee7b7; }
+
+    /* Download Hub */
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .dl-card {
+      padding: clamp(18px, 3.5vw, 24px);
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .dl-card.featured { border-color: var(--border-hi); }
+    .dl-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .dl-card h3 { margin: 0; font-size: 1.2rem; font-weight: 800; color: #fff; }
+    .ver-badge {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--red-soft);
+      border: 1px solid rgba(244, 63, 94, 0.36);
+      color: #fda4af;
+      white-space: nowrap;
+    }
+    .dl-meta { font-size: 0.84rem; color: var(--muted); }
+    .dl-notes { margin: 0; padding-left: 17px; font-size: 0.84rem; color: #cbd5e1; }
+    .dl-notes li { margin: 4px 0; }
+    .sha-box {
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: #070a11;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .sha-txt {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      color: var(--dim);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+      flex: 1;
+    }
+    .copy-btn {
+      padding: 4px 9px;
+      min-height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #e2e8f0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .install-note {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .install-note b { color: #fff; }
+
+    /* Responsive Comparison Table */
+    .tbl-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    table { width: 100%; min-width: 540px; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.12); }
+    th { background: #0a0e16; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; color: #fda4af; }
+    tr:last-child td { border-bottom: none; }
+    td.yes { color: #6ee7b7; font-weight: 700; }
+
+    /* FAQ */
+    .faq-list { display: grid; gap: 10px; max-width: 820px; }
+    details.faq {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px 16px;
+    }
     details.faq summary {
       cursor: pointer;
       font-weight: 700;
-      font-size: 15px;
+      font-size: 0.94rem;
+      color: #fff;
       list-style: none;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
     }
-    details.faq summary::after { content: "+"; color: var(--rose); font-size: 20px; font-weight: 700; }
-    details.faq[open] summary::after { content: "-"; }
-    details.faq p { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+    details.faq summary::-webkit-details-marker { display: none; }
+    details.faq summary::after { content: "+"; color: var(--red-2); font-size: 1.2rem; font-weight: 600; flex-shrink: 0; }
+    details.faq[open] summary::after { content: "−"; }
+    details.faq p { margin: 10px 0 0; font-size: 0.87rem; color: var(--muted); line-height: 1.6; }
 
-    /* CTA */
-    .cta-box {
-      text-align: center;
-      padding: 48px 24px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, rgba(225, 29, 72, 0.14), rgba(99, 102, 241, 0.14));
-      border: 1px solid rgba(244, 63, 94, 0.34);
-    }
-    .cta-box h2 { margin: 0 0 10px; font-size: clamp(25px, 3.6vw, 36px); letter-spacing: -0.025em; }
-    .cta-box p { margin: 0 auto 24px; max-width: 560px; color: #cbd5e1; }
-
+    /* Footer */
     footer {
       border-top: 1px solid var(--border);
-      padding: 28px 0 42px;
-      color: var(--muted);
-      font-size: 13px;
+      padding: 28px 0 calc(28px + var(--safe-b));
+      color: var(--dim);
+      font-size: 0.82rem;
     }
-    .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
-    .foot-links { display: flex; gap: 20px; }
+    .foot-in {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 16px; }
     .foot-links a:hover { color: #fff; }
 
-    @media (max-width: 820px) {
-      .nav-links { display: none; }
-      .studio-grid, .explorer-body { grid-template-columns: 1fr; }
-      .studio-side, .explorer-list { border-right: none; border-bottom: 1px solid var(--border); max-height: 240px; }
+    /* Responsive Breakpoints (Tablets, Foldables, All Android Screen Ratios) */
+    @media (max-width: 920px) {
+      .hero-grid { grid-template-columns: minmax(0, 1fr); }
+      .stage { max-width: 420px; margin-top: 8px; }
+      .tab-panel.active { grid-template-columns: minmax(0, 1fr); }
+      .dl-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 780px) {
+      .nav-links, .nav-actions .hide-sm { display: none; }
+      .menu-btn { display: inline-flex; }
+    }
+    @media (max-width: 520px) {
+      .cta-pair { grid-template-columns: minmax(0, 1fr); max-width: 100%; }
+      .mock-phone { right: 4px; width: 46%; }
+      .mock-paper { font-size: 0.88rem; padding: 12px 11px 22px; }
+      .mp-h { font-size: 1.08rem; }
+      .hero-specs { gap: 6px 12px; font-size: 0.75rem; }
+    }
+    @media (max-width: 360px) {
+      .brand { font-size: 0.94rem; }
+      .mock-phone { display: none; }
+      .stage { padding-bottom: 0; }
+      .btn { font-size: 0.88rem; padding: 0 14px; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="wrap nav">
-      <a href="./" class="brand">
-        <img src="assets/logo.svg" alt="LectureBrain LB Logo" />
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="#top" aria-label="LectureBrain Home">
+        <span class="brand-mark">LB</span>
         <span>LectureBrain</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="#diagrams">Diagrams</a>
         <a href="#features">Features</a>
-        <a href="#setup">How It Works</a>
+        <a href="#workflow">How It Works</a>
+        <a href="#download">Download</a>
+        <a href="#platforms">Platforms</a>
         <a href="#faq">FAQ</a>
       </nav>
-      <div class="nav-right">
-        <a class="btn btn-ghost" href="https://github.com/bishop48484/lecturebrain" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a class="btn btn-primary" id="navDownloadBtn" href="https://github.com/bishop48484/lecturebrain/releases/download/v1.2.0/LectureBrain_Setup.exe">
-          Download v1.2.0
-        </a> <a href="https://github.com/bishop48484/lecturebrain" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.85);color:#f8fafc;font-weight:700;text-decoration:none;margin-left:10px;">View Source Code</a>
+      <div class="nav-actions">
+        <a class="btn btn-sm hide-sm" href="https://github.com/bishop48484/lecturebrain" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-sm btn-primary" href="#download">Get v1.4.0</a>
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
       </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="#features">Features</a>
+      <a href="#workflow">How It Works</a>
+      <a href="#download">Download (PC &amp; Android)</a>
+      <a href="#platforms">Windows vs Android</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/bishop48484/lecturebrain" target="_blank" rel="noopener">GitHub Repository</a>
     </div>
   </header>
 
-  <main>
+  <main id="top">
+    <!-- HERO -->
     <section class="hero">
-      <div class="wrap">
-        <div class="pill">
-          <span class="pill-dot"></span>
-          <span id="heroBadge">v1.2.0 &bull; Windows 10 / 11 (64-bit) &bull; Free &amp; Open Source</span>
-        </div>
-        <h1>Turn Live Lectures into <span class="grad">Exam-Ready Notes</span> Automatically</h1>
-        <p class="hero-sub">
-          Watch Hinglish or English lectures side-by-side while LectureBrain transcribes locally, writes clean notes with equations, embeds <strong>offline vector diagrams</strong>, and lets you place custom screenshots between any two lines.
-        </p>
-        <div class="hero-cta">
-          <a class="btn btn-primary" id="heroDownloadBtn" href="https://github.com/bishop48484/lecturebrain/releases/download/v1.2.0/LectureBrain_Setup.exe">
-            Download for Windows (.exe)
-          </a>
-          <a class="btn btn-ghost" href="#diagrams">
-            Try Interactive Diagrams
-          </a>
-        </div>
-        <div class="meta-strip">
-          <span id="sizeLabel">Installer: 93.3 MB</span>
-          <span>&bull;</span>
-          <span>No Admin Rights Needed</span>
-          <span>&bull;</span>
-          <span id="dlCountLabel">Full Windows Uninstaller Included</span>
-          <span>&bull;</span>
-          <button type="button" class="sha-btn" id="shaBtn" title="Click to copy full SHA-256 checksum" onclick="copySha()">SHA-256: 5de3d5a1...50a0b (Copy)</button>
+      <div class="wrap hero-grid">
+        <div>
+          <div class="pill"><span class="pill-dot"></span>v1.4.0 Live &bull; Windows &amp; Android</div>
+          <h1>Lectures turn into <span>clean Ink notes.</span></h1>
+          <p class="hero-sub">
+            Capture YouTube, PW, Unacademy, or board-notes PDFs into crisp handwritten-style notes with exact LaTeX math,
+            <strong>Ask Cortex</strong>, Formula Vault, Revision Radar, Walk Mode, and automatic PC &harr; Phone sync.
+          </p>
+          <div class="cta-pair">
+            <a class="btn btn-primary btn-lg" id="heroWinBtn" href="https://github.com/bishop48484/lecturebrain/releases/download/v1.4.0/LectureBrain_Setup.exe">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.6 4.4v7.1H3V5.5zm8.7-1.3L21 3v8.5h-9.3V4.2zM3 12.6h7.6v7.1L3 18.6v-6zm8.7 0H21V21l-9.3-1.3v-7.1z"/></svg>
+              <span class="cta-meta"><span>Windows PC</span><small id="heroWinMeta">v1.4.0 &bull; Installer (.exe)</small></span>
+            </a>
+            <a class="btn btn-lg" id="heroAndBtn" href="https://github.com/bishop48484/lecturebrain/releases/download/v1.4.0/LectureBrain.apk">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48 19.44 6.3a.63.63 0 0 0-1.09-.63l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.63.63 0 0 0-1.09.63L6.4 9.48A10.81 10.81 0 0 0 1 18h22a10.81 10.81 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
+              <span class="cta-meta"><span>Android APK</span><small id="heroAndMeta">v1.4.0 &bull; LectureBrain.apk</small></span>
+            </a>
+          </div>
+          <div class="hero-specs">
+            <span>Free BYOK (Gemini &amp; Groq)</span>
+            <span>One Account Across Devices</span>
+            <span>Offline Reading &amp; A4 PDFs</span>
+            <span>In-App Auto-Updates</span>
+          </div>
         </div>
 
-        <div class="studio-frame" aria-label="Interactive LectureBrain Workspace Preview">
-          <div class="studio-bar">
-            <div class="dots"><span></span><span></span><span></span></div>
-            <span id="heroWindowTitle">LectureBrain Studio &mdash; Physics | Ray Optics</span>
-            <span style="color:#6ee7b7;font-weight:700;">INTERACTIVE PREVIEW</span>
-          </div>
-          <div class="studio-grid">
-            <aside class="studio-side" id="heroSidebar">
-              <div class="side-lbl">Click a chapter to preview</div>
-            </aside>
-            <div class="studio-main">
-              <div>
-                <div class="note-tag-row" id="heroTags"></div>
-                <h3 id="heroNoteTitle"></h3>
-                <p id="heroNoteBody"></p>
-                <div class="eq-box" id="heroNoteEq"></div>
-              </div>
-              <div class="hero-diag-card">
-                <img id="heroNoteImg" alt="Live Vector Diagram Preview" />
-              </div>
+        <div class="stage" aria-label="LectureBrain desktop and mobile interface preview">
+          <div class="mock-pc">
+            <div class="mock-bar">
+              <div class="dots"><i></i><i></i><i></i></div>
+              <span>LectureBrain &bull; Windows</span>
+              <span style="color:#6ee7b7;">Synced</span>
             </div>
+            <div class="mock-paper">
+              <span class="mp-tag">Chemistry &bull; Ink Notes</span>
+              <div class="mp-h">Thermodynamics</div>
+              <div class="mp-line"><b>First Law:</b> Energy is conserved across heat and work transfer.</div>
+              <div class="mp-line"><b>State Functions:</b> Depend only on <span class="mp-hl">initial &amp; final states</span> (P, V, T, U, H).</div>
+              <div class="mp-eq">&Delta;U = Q &minus; W &nbsp;|&nbsp; &Delta;S &ge; 0</div>
+            </div>
+          </div>
+          <div class="mock-phone">
+            <div class="ph-notch"></div>
+            <div class="ph-chip"><span>LIVE CAPTURE</span><span>10 slides</span></div>
+            <div class="ph-card"><strong>Ask Cortex</strong>Solved numerical pinned to Thermodynamics.</div>
+            <div class="ph-card"><strong>Walk Mode</strong>2-min Indian-English recap ready offline.</div>
+            <div class="ph-card"><strong>Revision Radar</strong>1 chapter due today (Day 3).</div>
+            <div class="ph-nav"><span class="on">Home</span><span>Notes</span><span>Library</span><span>Profile</span></div>
           </div>
         </div>
       </div>
     </section>
 
-    <div class="trust-strip">
-      <div class="wrap trust-grid">
-        <div class="trust-item"><strong>Local-First Privacy</strong><span>Notes &amp; SQLite stay on your PC</span></div>
-        <div class="trust-item"><strong>Hinglish &rarr; English</strong><span>Whisper audio + slide capture</span></div>
-        <div class="trust-item"><strong>Offline Vector Engine</strong><span>Zero broken web images</span></div>
-        <div class="trust-item"><strong>Bring Your Own Key</strong><span>Works with free Gemini / Groq</span></div>
-      </div>
-    </div>
-
-    <section id="diagrams">
+    <!-- FEATURES -->
+    <section class="block" id="features">
       <div class="wrap">
         <div class="sec-head">
-          <span class="sec-kicker">Interactive Explorer</span>
-          <h2>Offline Scientific Vector Diagrams</h2>
-          <p>AI embeds matching diagrams inline during lectures, or browse and preview the built-in vector library right here. Need a custom figure? Paste any screenshot with <code>Ctrl+V</code> between lines.</p>
-        </div>
-        <div class="explorer">
-          <div class="explorer-top">
-            <div class="diag-tabs" id="diagTabs"></div>
-            <input class="diag-search" id="diagSearch" type="search" placeholder="Filter diagrams (e.g. heart, prism, bst, ellipse)..." oninput="renderExplorerList()" />
-          </div>
-          <div class="explorer-body">
-            <div class="explorer-list" id="diagList"></div>
-            <div class="explorer-stage">
-              <div class="stage-head">
-                <h3 id="stageTitle">Select a diagram</h3>
-                <span class="stage-badge" id="stageSubj">Offline SVG</span>
-              </div>
-              <div class="stage-canvas" onclick="openZoom()" title="Click to enlarge diagram">
-                <img id="stageImg" alt="Interactive Diagram Preview" />
-              </div>
-              <div class="stage-foot">
-                <span id="stageCaption">Crisp, resolution-independent vector diagram bundled inside LectureBrain.</span>
-                <button type="button" class="btn btn-ghost" style="padding:6px 12px;font-size:12px;" onclick="openZoom()">Expand View</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="features">
-      <div class="wrap">
-        <div class="sec-head">
-          <span class="sec-kicker">Workflow</span>
-          <h2>Built for Deep Focus &amp; Fast Revision</h2>
-          <p>Capture long lectures without breaking flow, then revise directly from clean local chapters.</p>
+          <div class="eyebrow">Feature Suite</div>
+          <h2>Everything built for real exam revision.</h2>
+          <p class="sec-sub">Same unified account, same study toolkit on both Windows PC and Android phones, tablets, and foldables.</p>
         </div>
         <div class="feat-grid">
-          <article class="card">
-            <span class="card-badge">Live Capture</span>
-            <h3>Hinglish Audio + Slide Vision</h3>
-            <p>Captures system loopback audio locally via Whisper and reads blackboard slides so spoken explanations become crisp English notes with structured equations.</p>
+          <article class="feat">
+            <div class="feat-top"><span class="feat-ico">CAP</span><span class="tag">PC &amp; Android</span></div>
+            <h3>Live Background Capture</h3>
+            <p>Captures slides and voice automatically while you watch lectures—no pause-and-screenshot grind. Pick note style right from the capture screen.</p>
           </article>
-          <article class="card">
-            <span class="card-badge">Vector Engine</span>
-            <h3>Auto-Inserted Scientific Diagrams</h3>
-            <p>Physics ray optics, circuits, mechanics, human anatomy, organic chemistry, conics, calculus, and CS diagrams render offline in sharp vector SVG.</p>
+          <article class="feat">
+            <div class="feat-top"><span class="feat-ico">PDF</span><span class="tag">PW / Unacademy</span></div>
+            <h3>Class Notes PDF &amp; Hinglish Mode</h3>
+            <p>DRM-protected coaching app? Import the teacher's board PDF (up to 15 MB) or switch to Hinglish reconstruction mode so formulas are never missed.</p>
           </article>
-          <article class="card">
-            <span class="card-badge">Custom Inserter</span>
-            <h3>Click-Between-Lines Image Placement</h3>
-            <p>Snip any NCERT or YouTube diagram with <code>Win+Shift+S</code>, press <code>Ctrl+V</code> or pick from File Explorer, and click between any two paragraphs to place it.</p>
+          <article class="feat">
+            <div class="feat-top"><span class="feat-ico">INK</span><span class="tag">A4 Export</span></div>
+            <h3>Readable Ink Notes &amp; KaTeX</h3>
+            <p>Patrick Hand typography, single-rendered math symbols, clean tables, callout boxes, select-to-highlight, direct visual editing, and printable A4 PDFs.</p>
           </article>
-          <article class="card">
-            <span class="card-badge">Revision Studio</span>
-            <h3>RAG Search, Quizzes &amp; Anki PDF</h3>
-            <p>Search across saved chapters, highlight high-yield lines, test yourself with generated quizzes, and export printable Anki study sheets as real PDFs.</p>
+          <article class="feat">
+            <div class="feat-top"><span class="feat-ico">AI</span><span class="tag">Ask Cortex</span></div>
+            <h3>Snap-a-Doubt Tutor</h3>
+            <p>Ask Cortex uses higher-reasoning Gemini models with Groq failover. Snap a book question or press Ctrl+V to paste a screenshot, then pin solutions to your chapter.</p>
           </article>
-          <article class="card">
-            <span class="card-badge">Zero Subscriptions</span>
-            <h3>Local Storage + Your Own API Key</h3>
-            <p>Notes, images, and SQLite indexes live on your own machine. Connect your free Google AI Studio or Groq key directly without monthly paywalls.</p>
+          <article class="feat">
+            <div class="feat-top"><span class="feat-ico">SYNC</span><span class="tag">Unified Account</span></div>
+            <h3>Instant PC &harr; Phone Cloud Sync</h3>
+            <p>Sign in once with Google, GitHub, or Email &amp; Password. Notes, highlights, pins, profile photos, and revision schedules stay synced across devices.</p>
           </article>
-          <article class="card">
-            <span class="card-badge">Native Desktop</span>
-            <h3>Clean Installer &amp; Auto-Updater</h3>
-            <p>Runs in a dedicated Windows WebView2 app, checks for updates automatically, and includes a proper Windows uninstaller that protects your saved notes.</p>
+          <article class="feat">
+            <div class="feat-top"><span class="feat-ico">EQN</span><span class="tag">1-Tap</span></div>
+            <h3>Formula Vault</h3>
+            <p>Scans every saved chapter in a subject and compiles laws, constants, sign conventions, and exam traps into one printable cheat sheet.</p>
+          </article>
+          <article class="feat">
+            <div class="feat-top"><span class="feat-ico">REV</span><span class="tag">1-3-7-21</span></div>
+            <h3>Mistake Notebook &amp; Revision Radar</h3>
+            <p>Missed quiz MCQs save automatically for targeted retests. Chapters show subtle Revise badges on a spaced 1-3-7-21 day schedule.</p>
+          </article>
+          <article class="feat">
+            <div class="feat-top"><span class="feat-ico">TTS</span><span class="tag">Hands-Free</span></div>
+            <h3>Walk Mode Audio Recap</h3>
+            <p>Listen to your chapter offline or generate a crisp 2-minute spoken summary in Indian-English voice at 0.85x to 1.5x speed.</p>
+          </article>
+          <article class="feat">
+            <div class="feat-top"><span class="feat-ico">TMR</span><span class="tag">Focus</span></div>
+            <h3>Custom Timer, Quiz &amp; Flashcards</h3>
+            <p>Set custom countdowns or Reading Uptime stopwatches (hideable anytime). Practice 5-question MCQs and flip cards with Anki export.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section id="setup">
+    <!-- WORKFLOW TABS -->
+    <section class="block" id="workflow">
       <div class="wrap">
         <div class="sec-head">
-          <span class="sec-kicker">Quick Start</span>
-          <h2>Up and Running in 2 Minutes</h2>
-          <p>No Python setup, no terminal commands, and no administrator password required.</p>
+          <div class="eyebrow">How It Works</div>
+          <h2>From raw lecture to exam-ready sheet in minutes.</h2>
         </div>
-        <div class="steps">
-          <div class="card">
-            <div class="step-num">1</div>
-            <h3>Install LectureBrain</h3>
-            <p>Download and run <code>LectureBrain_Setup.exe</code>. It installs cleanly under your user profile with Desktop and Start Menu shortcuts.</p>
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="t1">1. Capture or Import</button>
+          <button type="button" class="tab-btn" data-tab="t2">2. Study &amp; Ask Cortex</button>
+          <button type="button" class="tab-btn" data-tab="t3">3. Sync &amp; Revise</button>
+        </div>
+        <div class="tab-panel active" id="t1">
+          <div>
+            <h3>Pick the input that matches your class</h3>
+            <ul class="tp-list">
+              <li>Watch YouTube or desktop lectures while LectureBrain tracks slides in the background.</li>
+              <li>Use <strong>Import PDF</strong> for PW, Unacademy, or coaching handwritten board PDFs.</li>
+              <li>Choose from 5 note styles right on Home: Brief, Balanced, Comprehensive, Review, or Flashcards.</li>
+            </ul>
           </div>
-          <div class="card">
-            <div class="step-num">2</div>
-            <h3>Add Free API Key</h3>
-            <p>Sign in and paste your free Gemini or Groq key inside Settings, then pick your lecture video region once.</p>
+          <div class="tp-box">
+            <b>&gt; Source:</b> Coaching PDF / YouTube / Mic<br />
+            <b>&gt; Mode:</b> High-Yield Brief<br />
+            <span class="ok">&#10003; 10 slides captured safely offline</span><br />
+            <span class="ok">&#10003; Hinglish formulas reconstructed in LaTeX</span><br />
+            <span class="ok">&#10003; Saved to Thermodynamics (Ink Notes)</span>
           </div>
-          <div class="card">
-            <div class="step-num">3</div>
-            <h3>Hit Start &amp; Study</h3>
-            <p>Play your lecture on the left while LectureBrain builds structured notes, formulas, and diagrams live on the right.</p>
+        </div>
+        <div class="tab-panel" id="t2">
+          <div>
+            <h3>Read cleanly without scrolling back up</h3>
+            <ul class="tp-list">
+              <li>Sticky toolbar stays right below the top bar during long chapters on phones.</li>
+              <li>Select any sentence to highlight in yellow; edit visually with zero Markdown code.</li>
+              <li>Snap a tough numerical or paste with Ctrl+V into <strong>Ask Cortex</strong> and tap <em>+ Save to Chapter</em>.</li>
+            </ul>
+          </div>
+          <div class="tp-box">
+            <b>&gt; Ask Cortex:</b> [Photo] Carnot efficiency Q<br />
+            <span class="ok">&#10003; Step-by-step KaTeX derivation ready</span><br />
+            <span class="ok">&#10003; Pinned to chapter notes</span><br />
+            <b>&gt; Export:</b> Fixed A4 Ink PDF ready to share
+          </div>
+        </div>
+        <div class="tab-panel" id="t3">
+          <div>
+            <h3>Lock it in across PC and phone</h3>
+            <ul class="tp-list">
+              <li>Cloud Sync mirrors chapters, highlights, and revision stages between Windows and Android.</li>
+              <li>Build a subject-wide <strong>Formula Vault</strong> sheet before mocks or board exams.</li>
+              <li>Retest missed quiz questions inside Mistake Notebook and listen on Walk Mode.</li>
+            </ul>
+          </div>
+          <div class="tp-box">
+            <b>&gt; Cloud Sync:</b> PC &harr; iQOO / Android<br />
+            <span class="ok">&#10003; Thermodynamics synced across devices</span><br />
+            <span class="ok">&#10003; Formula Vault compiled (Physics)</span><br />
+            <b>&gt; Radar:</b> Next recap scheduled in 3 days
           </div>
         </div>
       </div>
     </section>
 
-    <section id="faq">
+    <!-- DOWNLOAD HUB -->
+    <section class="block" id="download">
       <div class="wrap">
         <div class="sec-head">
-          <span class="sec-kicker">Support</span>
-          <h2>Frequently Asked Questions</h2>
+          <div class="eyebrow">Downloads</div>
+          <h2>Install LectureBrain v1.4.0</h2>
+          <p class="sec-sub">Direct signed builds hosted on GitHub Releases. Existing installs update inside the app without opening a browser.</p>
+        </div>
+        <div class="dl-grid">
+          <div class="dl-card featured">
+            <div class="dl-top">
+              <h3>Windows PC</h3>
+              <span class="ver-badge" id="winVerBadge">v1.4.0</span>
+            </div>
+            <div class="dl-meta" id="winMeta">Windows 10 / 11 (64-bit) &bull; LectureBrain_Setup.exe</div>
+            <ul class="dl-notes" id="winNotes">
+              <li>Full Ask Cortex with Ctrl+V screenshot paste &amp; native file picker</li>
+              <li>Profile photo upload, Custom/Uptime Timer &amp; PC &harr; Phone sync</li>
+              <li>Formula Vault, Import PDF, Walk Mode, Mistakes &amp; 1-3-7-21 Radar</li>
+            </ul>
+            <a class="btn btn-primary btn-lg" id="winDlBtn" href="https://github.com/bishop48484/lecturebrain/releases/download/v1.4.0/LectureBrain_Setup.exe">Download LectureBrain_Setup.exe</a>
+            <div class="sha-box">
+              <span class="sha-txt" id="winSha">SHA-256: verifying from version.json...</span>
+              <button type="button" class="copy-btn" data-copy="winSha">Copy</button>
+            </div>
+          </div>
+
+          <div class="dl-card featured">
+            <div class="dl-top">
+              <h3>Android Phone &amp; Tablet</h3>
+              <span class="ver-badge" id="andVerBadge">v1.4.0</span>
+            </div>
+            <div class="dl-meta" id="andMeta">Android 8.0+ (phones, foldables &amp; tablets) &bull; LectureBrain.apk</div>
+            <ul class="dl-notes" id="andNotes">
+              <li>Live background capture + Coaching App (PW/Unacademy) Hinglish mode</li>
+              <li>Sticky mid-note toolbar, collapsible tablet Chapters drawer &amp; highlights</li>
+              <li>Signed release APK with built-in SHA-256 verified auto-updater</li>
+            </ul>
+            <a class="btn btn-primary btn-lg" id="andDlBtn" href="https://github.com/bishop48484/lecturebrain/releases/download/v1.4.0/LectureBrain.apk">Download LectureBrain.apk</a>
+            <div class="sha-box">
+              <span class="sha-txt" id="andSha">SHA-256: verifying from android_version.json...</span>
+              <button type="button" class="copy-btn" data-copy="andSha">Copy</button>
+            </div>
+          </div>
+        </div>
+        <div class="install-note">
+          <b>Android quick install:</b> Tap <b>LectureBrain.apk</b>, open the downloaded file, allow <i>"Install unknown apps"</i> once if prompted, and sign in with the same Google, GitHub, or Email account as your PC. Future releases update directly inside <b>Profile &rarr; Check for Updates</b>.
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPARISON TABLE -->
+    <section class="block" id="platforms">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="eyebrow">Feature Parity</div>
+          <h2>Windows PC &amp; Android side by side.</h2>
+        </div>
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th>Windows PC</th>
+                <th>Android</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Live Capture + Background Audio</td><td class="yes">Yes (Region / Mic / System)</td><td class="yes">Yes (Screen + Hinglish Mic)</td></tr>
+              <tr><td>Import Class PDF (PW / Unacademy)</td><td class="yes">Yes (Native Picker, 15 MB)</td><td class="yes">Yes (Direct PDF Vision, 15 MB)</td></tr>
+              <tr><td>Ask Cortex + Snap-a-Doubt</td><td class="yes">Yes (Photo + Ctrl+V Paste)</td><td class="yes">Yes (Camera + Gallery)</td></tr>
+              <tr><td>PC &harr; Phone Cloud Sync</td><td class="yes">Yes (Supabase)</td><td class="yes">Yes (Supabase)</td></tr>
+              <tr><td>Formula Vault &amp; A4 Ink PDF</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+              <tr><td>Mistake Notebook + 1-3-7-21 Radar</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+              <tr><td>Walk Mode Audio Recap (en-IN)</td><td class="yes">Yes (Web Speech)</td><td class="yes">Yes (Native Android TTS)</td></tr>
+              <tr><td>Tablet / Foldable Landscape Drawer</td><td>Full Split Workspace</td><td class="yes">Collapsible Chapters Sidebar</td></tr>
+              <tr><td>Silent In-App Auto-Updater</td><td class="yes">Yes (No Browser)</td><td class="yes">Yes (SHA-256 Verified)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="block" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="eyebrow">FAQ</div>
+          <h2>Common questions</h2>
         </div>
         <div class="faq-list">
           <details class="faq" open>
-            <summary>Why does Windows SmartScreen show "Windows protected your PC" on first launch?</summary>
-            <p>LectureBrain is a free, independent open-source app without a paid EV code-signing certificate. Click <strong>More info &rarr; Run anyway</strong>, or verify the file first using <code>certutil -hashfile LectureBrain_Setup.exe SHA256</code> against the official hash above.</p>
+            <summary>Is LectureBrain free to use?</summary>
+            <p>Yes. Connect your own free Gemini or Groq API key directly inside the app with zero subscription fees. Your notes stay stored locally on your device and optionally synced to your own account.</p>
           </details>
           <details class="faq">
-            <summary>Are my notes and API keys uploaded to any server?</summary>
-            <p>No. Your notes, diagrams, SQLite search index, and API keys stay in <code>%LOCALAPPDATA%\LectureBrain</code> on your PC. Audio transcription runs locally via Faster-Whisper.</p>
+            <summary>Does it work with Physics Wallah, Unacademy, or Allen apps?</summary>
+            <p>Coaching apps block screen capture on Android for DRM protection. LectureBrain solves this in two clean ways: use <strong>Import PDF</strong> to convert the downloadable teacher board PDF straight into Ink notes, or switch Audio Source to <strong>Coaching App (Hinglish)</strong> to capture mic explanations and reconstruct exact LaTeX formulas.</p>
           </details>
           <details class="faq">
-            <summary>How do I add my own textbook or slide diagrams?</summary>
-            <p>Take a screenshot with <code>Win + Shift + S</code> and press <code>Ctrl + V</code> inside LectureBrain (or open <strong>Diagram &rarr; + Upload / Paste Image</strong>). Hover between any two lines and click once to embed and save locally.</p>
+            <summary>Can I switch between my laptop and phone without losing notes?</summary>
+            <p>Yes. Sign in with the same Google, GitHub, or Email account on both Windows and Android and your chapters, highlights, pins, and revision schedule sync automatically.</p>
           </details>
           <details class="faq">
-            <summary>How do updates and uninstalling work?</summary>
-            <p>LectureBrain checks for new versions automatically and notifies you inside the app. Updating or uninstalling via Windows Installed Apps keeps your saved notes safe unless you explicitly choose to delete them.</p>
+            <summary>How do updates work after I install once?</summary>
+            <p>Both Windows and Android check signed manifests and download updates directly inside the app with SHA-256 integrity checks—no manual browser downloads needed.</p>
           </details>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="wrap">
-        <div class="cta-box">
-          <h2>Build Cleaner Study Notes, Faster</h2>
-          <p>Download LectureBrain for Windows today&mdash;free, open-source, and engineered for distraction-free learning.</p>
-          <div class="hero-cta" style="margin-bottom:0;">
-            <a class="btn btn-primary" id="footerDownloadBtn" href="https://github.com/bishop48484/lecturebrain/releases/download/v1.2.0/LectureBrain_Setup.exe">
-              Download LectureBrain v1.2.0 (93.3 MB)
-            </a>
-            <a class="btn btn-ghost" id="releaseNotesBtn" href="https://github.com/bishop48484/lecturebrain/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer">
-              Release Notes &amp; Checksums
-            </a>
-          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <div id="lbZoomOverlay" onclick="closeZoom()" title="Click anywhere to close">
-    <img id="lbZoomImg" alt="Expanded Diagram" />
-  </div>
-
   <footer>
-    <div class="wrap foot-row">
-      <div class="brand" style="font-size:15px;">
-        <img src="assets/logo.svg" alt="LB" style="width:24px;height:24px;" />
-        <span>LectureBrain &copy; 2026 &mdash; Built by Utkarsh Gupta</span>
-      </div>
+    <div class="wrap foot-in">
+      <div>&copy; 2026 LectureBrain &bull; Built by Utkarsh Gupta</div>
       <div class="foot-links">
-        <a href="https://github.com/bishop48484/lecturebrain" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://github.com/bishop48484/lecturebrain/releases" target="_blank" rel="noopener noreferrer">Releases</a>
-        <a href="./privacy.html">Privacy</a>
-        <a href="./terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="reset-password.html">Reset Password</a>
+        <a href="https://github.com/bishop48484/lecturebrain/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/bishop48484/lecturebrain" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
   </footer>
 
-  <script src="assets/diagrams/catalog.js"></script>
   <script>
-    let CURRENT_SHA = "801a9a23db7913dfb019a2a723958608c5506c0fa32dd4ec2c30d33811979775";
-    const CATALOG = Array.isArray(window.LB_DIAGRAMS) ? window.LB_DIAGRAMS : [];
-
-    // 1. Interactive Hero Studio Preview (clickable chapters)
-    const HERO_CHAPTERS = [
-      {
-        nav: "Physics - Ray Optics",
-        sub: "Prism & Refraction",
-        win: "LectureBrain Studio - Physics | Ray Optics",
-        tags: [["Hinglish -> English", "red"], ["Offline Vector SVG", ""], ["Auto-Placed", "green"]],
-        title: "Refraction Through a Glass Prism & Minimum Deviation",
-        body: "When light traverses a glass prism of refracting angle A, net deviation reaches its minimum when angle of incidence equals emergence (i = e).",
-        eq: "delta = i + e - A   |   n = sin((A + delta_m) / 2) / sin(A / 2)",
-        specId: "prism|deviation"
-      },
-      {
-        nav: "Biology - Human Physiology",
-        sub: "Double Circulation",
-        win: "LectureBrain Studio - Biology | Human Physiology",
-        tags: [["NEET / NCERT Ready", "green"], ["Offline Vector SVG", ""], ["High-Yield", "red"]],
-        title: "Human Heart - 4 Chambers & Double Circulation",
-        body: "Complete separation of oxygenated and deoxygenated blood via the interventricular septum maximizes oxygen delivery in warm-blooded vertebrates.",
-        eq: "Pulmonary: RV -> Lungs -> LA   |   Systemic: LV -> Body -> RA",
-        specId: "bio|human_heart"
-      },
-      {
-        nav: "Chemistry - Electrochemistry",
-        sub: "Galvanic Cells",
-        win: "LectureBrain Studio - Chemistry | Electrochemistry",
-        tags: [["JEE Main / Adv", "red"], ["Offline Vector SVG", ""], ["Equation Sync", ""]],
-        title: "Daniell Galvanic Cell & Salt Bridge Function",
-        body: "Zinc undergoes oxidation at the left anode while copper ions reduce at the right cathode; the KCl salt bridge maintains electrical neutrality.",
-        eq: "E_cell = E0_cell - (0.0591 / n) log([Zn2+] / [Cu2+])   |   E0 = +1.10 V",
-        specId: "chem|daniell_cell"
-      },
-      {
-        nav: "Maths - Conic Sections",
-        sub: "Coordinate Geometry",
-        win: "LectureBrain Studio - Maths | Conic Sections",
-        tags: [["Calculus & Conics", ""], ["Offline Vector SVG", "green"], ["Exam Sheet", "red"]],
-        title: "Standard Parabola - Focus, Directrix & Latus Rectum",
-        body: "Every point P(x, y) on a parabola stays equidistant from the fixed focus S(a, 0) and the directrix x = -a, giving eccentricity e = 1.",
-        eq: "y^2 = 4ax   |   Parametric: (at^2, 2at)   |   Latus Rectum = 4a",
-        specId: "math|conic_parabola"
-      },
-      {
-        nav: "CS - Computer Networks",
-        sub: "Transport Layer",
-        win: "LectureBrain Studio - CS | Computer Networks",
-        tags: [["DSA & Systems", ""], ["Offline Vector SVG", "green"], ["Clean Notes", "red"]],
-        title: "TCP 3-Way Handshake Connection Setup",
-        body: "Before HTTP or TLS application traffic flows, client and server synchronize initial sequence numbers across SYN, SYN-ACK, and ACK packets.",
-        eq: "Client SYN(x) -> Server SYN-ACK(y, x+1) -> Client ACK(x+1, y+1)",
-        specId: "cs|tcp_handshake"
+    (function () {
+      var mb = document.getElementById("menuBtn");
+      var dr = document.getElementById("mobileDrawer");
+      if (mb && dr) {
+        mb.addEventListener("click", function () {
+          var open = dr.classList.toggle("open");
+          mb.setAttribute("aria-expanded", open ? "true" : "false");
+        });
+        dr.querySelectorAll("a").forEach(function (a) {
+          a.addEventListener("click", function () {
+            dr.classList.remove("open");
+            mb.setAttribute("aria-expanded", "false");
+          });
+        });
       }
-    ];
 
-    let activeHeroIdx = 0;
-    function renderHeroStudio() {
-      const side = document.getElementById("heroSidebar");
-      side.innerHTML = '<div class="side-lbl">Click a chapter to preview</div>';
-      HERO_CHAPTERS.forEach((ch, idx) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "side-ch" + (idx === activeHeroIdx ? " active" : "");
-        b.innerHTML = ch.nav + "<small>" + ch.sub + "</small>";
-        b.onclick = () => { activeHeroIdx = idx; renderHeroStudio(); };
-        side.appendChild(b);
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var id = btn.getAttribute("data-tab");
+          document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.toggle("active", b === btn); });
+          document.querySelectorAll(".tab-panel").forEach(function (p) { p.classList.toggle("active", p.id === id); });
+        });
       });
-      const cur = HERO_CHAPTERS[activeHeroIdx];
-      document.getElementById("heroWindowTitle").textContent = cur.win;
-      const tagsBox = document.getElementById("heroTags");
-      tagsBox.innerHTML = "";
-      cur.tags.forEach(([txt, cls]) => {
-        const sp = document.createElement("span");
-        sp.className = "ntag" + (cls ? " " + cls : "");
-        sp.textContent = txt;
-        tagsBox.appendChild(sp);
+
+      document.querySelectorAll("[data-copy]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var el = document.getElementById(btn.getAttribute("data-copy"));
+          var txt = (el ? el.textContent : "").replace(/^SHA-256:\s*/i, "").trim();
+          if (!txt || txt.indexOf("verifying") !== -1) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(function () {
+              btn.textContent = "Copied";
+              setTimeout(function () { btn.textContent = "Copy"; }, 1400);
+            });
+          }
+        });
       });
-      document.getElementById("heroNoteTitle").textContent = cur.title;
-      document.getElementById("heroNoteBody").textContent = cur.body;
-      document.getElementById("heroNoteEq").textContent = cur.eq;
-      const found = CATALOG.find((x) => x.id === cur.specId) || CATALOG[0];
-      if (found) {
-        document.getElementById("heroNoteImg").src = "assets/diagrams/" + found.file;
-        document.getElementById("heroNoteImg").alt = found.label;
+
+      function loadManifest(url, map) {
+        fetch(url + "?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+          if (!d || !d.version) return;
+          var v = "v" + String(d.version).replace(/^v/i, "");
+          var sz = d.size_mb ? (d.size_mb + " MB") : "";
+          var elV = document.getElementById(map.badge); if (elV) elV.textContent = v;
+          var elH = document.getElementById(map.heroMeta); if (elH) elH.textContent = v + (sz ? " • " + sz : "");
+          var elM = document.getElementById(map.meta); if (elM) elM.textContent = map.os + (sz ? " • " + sz : "") + " • " + map.file;
+          if (d.download_url) {
+            var b1 = document.getElementById(map.btn); if (b1) b1.href = d.download_url;
+            var b2 = document.getElementById(map.heroBtn); if (b2) b2.href = d.download_url;
+          }
+          var elS = document.getElementById(map.sha);
+          if (elS) elS.textContent = d.sha256 ? ("SHA-256: " + d.sha256) : "SHA-256: pending release upload";
+        }).catch(function () {});
       }
-    }
-    renderHeroStudio();
 
-    // 2. Interactive Diagram Explorer (All real offline SVGs)
-    let activeSubj = "All";
-    let activeDiagId = CATALOG.length ? CATALOG[0].id : "";
-
-    function renderExplorerTabs() {
-      const subjs = ["All"];
-      CATALOG.forEach((d) => { if (!subjs.includes(d.subject)) subjs.push(d.subject); });
-      const box = document.getElementById("diagTabs");
-      box.innerHTML = "";
-      subjs.forEach((s) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "dtab" + (s === activeSubj ? " active" : "");
-        b.textContent = s;
-        b.onclick = () => { activeSubj = s; renderExplorerTabs(); renderExplorerList(); };
-        box.appendChild(b);
+      loadManifest("version.json", {
+        badge: "winVerBadge", heroMeta: "heroWinMeta", meta: "winMeta",
+        btn: "winDlBtn", heroBtn: "heroWinBtn", sha: "winSha",
+        os: "Windows 10 / 11 (64-bit)", file: "LectureBrain_Setup.exe"
       });
-    }
-
-    function selectExplorerDiagram(item) {
-      if (!item) return;
-      activeDiagId = item.id;
-      document.getElementById("stageTitle").textContent = item.label;
-      document.getElementById("stageSubj").textContent = item.subject + " | " + item.group;
-      const img = document.getElementById("stageImg");
-      img.src = "assets/diagrams/" + item.file;
-      img.alt = item.label;
-      document.getElementById("stageCaption").textContent = item.caption || "Offline vector SVG bundled in LectureBrain.";
-      document.querySelectorAll(".ditem").forEach((el) => {
-        el.classList.toggle("active", el.dataset.id === activeDiagId);
+      loadManifest("android_version.json", {
+        badge: "andVerBadge", heroMeta: "heroAndMeta", meta: "andMeta",
+        btn: "andDlBtn", heroBtn: "heroAndBtn", sha: "andSha",
+        os: "Android 8.0+ (phones & tablets)", file: "LectureBrain.apk"
       });
-    }
-
-    function renderExplorerList() {
-      const q = (document.getElementById("diagSearch").value || "").trim().toLowerCase();
-      const box = document.getElementById("diagList");
-      box.innerHTML = "";
-      const filtered = CATALOG.filter((d) => {
-        if (activeSubj !== "All" && d.subject !== activeSubj) return false;
-        if (!q) return true;
-        const hay = (d.label + " " + d.subject + " " + d.group + " " + (d.keywords || "")).toLowerCase();
-        return q.split(/\s+/).every((tok) => hay.includes(tok));
-      });
-      if (!filtered.length) {
-        box.innerHTML = '<div style="padding:14px;font-size:12.5px;color:#94a3b8;">No matching diagram found. Remember: inside LectureBrain you can also paste any custom screenshot with Ctrl+V.</div>';
-        return;
-      }
-      filtered.forEach((d) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "ditem" + (d.id === activeDiagId ? " active" : "");
-        b.dataset.id = d.id;
-        b.innerHTML = "<small>" + d.subject + " &bull; " + d.group + "</small>" + d.label;
-        b.onclick = () => selectExplorerDiagram(d);
-        box.appendChild(b);
-      });
-      const current = filtered.find((d) => d.id === activeDiagId) || filtered[0];
-      selectExplorerDiagram(current);
-    }
-
-    if (CATALOG.length) {
-      renderExplorerTabs();
-      renderExplorerList();
-    }
-
-    function openZoom() {
-      const src = document.getElementById("stageImg").src;
-      if (!src) return;
-      document.getElementById("lbZoomImg").src = src;
-      document.getElementById("lbZoomOverlay").classList.add("open");
-    }
-    function closeZoom() { document.getElementById("lbZoomOverlay").classList.remove("open"); }
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeZoom(); });
-
-    function copySha() {
-      const btn = document.getElementById("shaBtn");
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(CURRENT_SHA).then(() => {
-          btn.textContent = "SHA-256 Copied!";
-          setTimeout(() => {
-            btn.textContent = "SHA-256: " + CURRENT_SHA.slice(0, 8) + "..." + CURRENT_SHA.slice(-5) + " (Copy)";
-          }, 1800);
-        }).catch(() => {});
-      }
-    }
-
-    // 3. Hydrate latest release info on HTTPS (works on both Cloudflare Functions & Direct Upload)
-    async function hydrateRelease() {
-      if (location.protocol === "file:") return;
-      let data = null;
-      try {
-        const r = await fetch("/api/latest");
-        if (r.ok) data = await r.json();
-      } catch (_) {}
-      if (!data || !data.version) {
-        try {
-          const r2 = await fetch("./version.json", { cache: "no-store" });
-          if (r2.ok) data = await r2.json();
-        } catch (_) {}
-      }
-      if (!data || !data.version) return;
-      const v = String(data.version);
-      const sz = data.size_mb ? `${data.size_mb} MB` : "Windows 64-bit";
-      const dl = data.download_url || "https://github.com/bishop48484/lecturebrain/releases/latest";
-      const rp = data.release_page || "https://github.com/bishop48484/lecturebrain/releases/latest";
-
-      document.getElementById("navDownloadBtn").textContent = "Download v" + v;
-      document.getElementById("navDownloadBtn").href = dl;
-      document.getElementById("heroDownloadBtn").href = dl;
-      document.getElementById("footerDownloadBtn").href = dl;
-      document.getElementById("footerDownloadBtn").textContent = `Download LectureBrain v${v} (${sz})`;
-      document.getElementById("releaseNotesBtn").href = rp;
-      document.getElementById("heroBadge").textContent = `v${v} • Windows 10 / 11 (64-bit) • Free & Open Source`;
-      document.getElementById("sizeLabel").textContent = `Installer: ${sz}`;
-      if (data.sha256) {
-        CURRENT_SHA = String(data.sha256);
-        document.getElementById("shaBtn").textContent = "SHA-256: " + CURRENT_SHA.slice(0, 8) + "..." + CURRENT_SHA.slice(-5) + " (Copy)";
-      }
-      if (typeof data.downloads === "number" && data.downloads > 0) {
-        document.getElementById("dlCountLabel").textContent = `${data.downloads.toLocaleString()} Downloads`;
-      }
-    }
-    hydrateRelease();
+    })();
   </script>
 </body>
 </html>

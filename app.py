@@ -918,7 +918,7 @@ from pathlib import Path as _LBPath
 from fastapi import Request as _LBDiagRequest, Query as _LBQuery
 from fastapi.responses import Response as _LBDiagResponse, PlainTextResponse as _LBPlain
 
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.4.0"
 UPDATE_MANIFEST_URL = "https://lecturebrain.pages.dev/version.json"
 _LB_ALLOWED_UPDATE_PREFIXES = ("https://github.com/bishop48484/lecturebrain/", "https://lecturebrain.pages.dev/")
 _lb_latest_update_url = "https://github.com/bishop48484/lecturebrain/releases/latest"
@@ -1248,3 +1248,31 @@ def api_auto_update_status():
     import updater as _lb_upd
     return _lb_upd.get_status()
 
+# --- LB_PC_ADDONS_START ---
+import traceback as _lba_tb
+try:
+    import sys as _lba_sys
+    _lba_app_dir = APP_DIR if 'APP_DIR' in globals() else BASE_DIR
+    _lba_base_dir = BASE_DIR if 'BASE_DIR' in globals() else _lba_app_dir
+    if str(_lba_app_dir) not in _lba_sys.path:
+        _lba_sys.path.insert(0, str(_lba_app_dir))
+    from pc_addons import register_pc_addons as _register_pc_addons
+    _lba_before = len(app.router.routes)
+    _register_pc_addons(
+        app, _lba_app_dir, _lba_base_dir, CONFIG_PATH, SESSIONS_DIR,
+        auth, worker, _resolve_md_path, sanitize_markdown
+    )
+    _lba_added = list(app.router.routes[_lba_before:])
+    if _lba_added:
+        del app.router.routes[_lba_before:]
+        _lba_pos = next(
+            (i for i, _rt in enumerate(app.router.routes)
+             if type(_rt).__name__ == "Mount" and getattr(_rt, "path", None) in ("", "/")),
+            len(app.router.routes),
+        )
+        app.router.routes[_lba_pos:_lba_pos] = _lba_added
+    print(f"[PC_ADDONS] Registered {len(_lba_added)} routes (hoisted before root mount)", flush=True)
+except Exception as _lba_err:
+    print(f"[PC_ADDONS_ERR] {_lba_err}", flush=True)
+    _lba_tb.print_exc()
+# --- LB_PC_ADDONS_END ---
