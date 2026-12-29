@@ -1256,4 +1256,26 @@
     setInterval(hideStrayRemoveButtons, 250);
   })();
 
+
+  /* Ensure notes reading pane and its direct wrapper stretch cleanly to fit screen */
+  (function lbaWidenReader() {
+    function applyWide() {
+      var nc = document.getElementById("notesContainer");
+      if (!nc) return;
+      var cur = nc;
+      for (var d = 0; d < 4 && cur && cur !== document.body; d++) {
+        var cs = getComputedStyle(cur);
+        var mw = parseFloat(cs.maxWidth || "0");
+        if (mw && mw > 500 && mw < 1280) {
+          cur.style.maxWidth = "min(1560px, 96vw)";
+          cur.style.width = "100%";
+        }
+        cur = cur.parentElement;
+      }
+    }
+    applyWide();
+    setTimeout(applyWide, 700);
+    window.addEventListener("resize", applyWide);
+  })();
+
 })();

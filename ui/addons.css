@@ -259,3 +259,26 @@ header, .topbar, .top-bar, .lb-topbar, .lb-header, .controls, .toolbar, .tabbar,
 .lb-img-remove, .img-del-btn, #imgRemoveBtn, #lbImgRemoveBtn {
   z-index: 12 !important;
 }
+
+/* Fit-to-Screen Wide Reading Canvas (preserves @media print A4 layout) */
+@media screen {
+  main, .main, .workspace, .reader-wrap, .notes-wrap, .notes-shell, .notes-scroll, .paper-wrap, .paper-scroll, .sheet-wrap {
+    max-width: 100% !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+  #notesContainer, .notes-card, .note-sheet, .paper, .ink-paper, .notes-paper, .notes-body, .note-paper {
+    width: 100% !important;
+    max-width: min(1560px, 96vw) !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  #notesContainer img, .note-body img {
+    display: block;
+    margin: 14px auto;
+    max-width: min(100%, 1180px) !important;
+    max-height: 76vh;
+    width: auto;
+    height: auto;
+  }
+}

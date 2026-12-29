@@ -579,7 +579,7 @@
     .wiz-tip b { color: var(--text); display: block; margin-bottom: 2px; font-size: 12px; }
     .wiz-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
   </style>
-  <link rel="stylesheet" href="/addons.css?v=10" />
+  <link rel="stylesheet" href="/addons.css?v=11" />
 </head>
 <body>
 <!-- LB_BOOT_SPLASH -->
@@ -995,7 +995,7 @@
         <h4>2. Respect for Content Creators &amp; Copyright</h4>
         <p>You are responsible for ensuring your use of LectureBrain complies with the terms of the educational platforms and teachers you study from. Do not redistribute paid coaching materials or copyrighted courses commercially.</p>
         <h4>3. AI Accuracy Disclaimer</h4>
-        <p>Notes, flowcharts, quizzes, and doubt explanations are AI-assisted study aids. Always verify critical formulas, exam facts, and NCERT/textbook statements against official sources before exams.</p>
+        <p>Notes, flowcharts, quizzes, and doubt explanations are AI-assisted study aids. Always verify critical formulas, exam facts, and Textbook/textbook statements against official sources before exams.</p>
         <h4>4. Acceptable Use &amp; Security</h4>
         <p>You agree not to attempt unauthorized access, automated scraping, denial-of-service flooding, or abuse of authentication or cloud sync infrastructure.</p>
         <h4>5. Service Availability &amp; Future Plans</h4>
@@ -3102,12 +3102,12 @@
         <input id="lbCustomFileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" style="display:none;" onchange="handleCustomImageFile(this.files && this.files[0])" />
         <div class="lb-dropzone" id="lbCustomDropzone" onclick="browseCustomImageFile()">
           <strong>Drop any diagram image here, click to browse, or press Ctrl + V</strong>
-          <span>Supports Win+Shift+S screenshots, NCERT textbook snips, PNG, JPG, WebP, GIF, or SVG (up to 8 MB)</span>
+          <span>Supports Win+Shift+S screenshots, Textbook textbook snips, PNG, JPG, WebP, GIF, or SVG (up to 8 MB)</span>
         </div>
         <div id="lbCustomPreviewWrap" style="display:none;">
           <div class="lb-custom-preview-box"><img id="lbCustomPreviewImg" alt="Preview" /></div>
           <div class="lb-diag-row">
-            <input id="lbCustomCaption" type="text" placeholder="Optional caption (e.g. Fig 9.4 - Ray Diagram from NCERT)" />
+            <input id="lbCustomCaption" type="text" placeholder="Optional caption (e.g. Fig 9.4 - Ray Diagram from Textbook)" />
           </div>
           <div class="lb-diag-actions">
             <button type="button" class="lb-diag-go" id="lbCustomPlaceBtn" onclick="submitCustomDiagram(true)">Place Between Lines (Click Spot)</button>
@@ -6227,6 +6227,6 @@ let _lbBrowsing = false;
     setTimeout(function () { window.checkForUpdates(false); }, 2600);
   })();
 </script>
-  <script src="/addons.js?v=10" defer></script>
+  <script src="/addons.js?v=11" defer></script>
 </body>
 </html>
