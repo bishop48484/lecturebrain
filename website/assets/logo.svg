@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="lbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="52%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="lbBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14192b"/>
+      <stop offset="100%" stop-color="#090b12"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#lbBg)" stroke="url(#lbGrad)" stroke-width="10"/>
+  <rect x="28" y="28" width="200" height="200" rx="40" fill="url(#lbGrad)" opacity="0.14"/>
+  <text x="128" y="158" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="110" font-weight="800" letter-spacing="-4" fill="#ffffff">LB</text>
+  <rect x="64" y="190" width="128" height="12" rx="6" fill="url(#lbGrad)"/>
+</svg>

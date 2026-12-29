@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms of Use — LectureBrain</title>
+  <style>
+
+:root {
+  --bg: #090b12;
+  --surface: #111524;
+  --surface-2: #161b2e;
+  --border: rgba(148, 163, 184, 0.16);
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #e11d48;
+  --accent-2: #8b5cf6;
+  --ok: #22c55e;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: radial-gradient(circle at 18% 0%, rgba(225,29,72,0.14), transparent 38%),
+              radial-gradient(circle at 85% 12%, rgba(139,92,246,0.14), transparent 40%),
+              var(--bg);
+  color: var(--text);
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+a { color: #fda4af; text-decoration: none; }
+a:hover { color: #ffffff; }
+.wrap { max-width: 1060px; margin: 0 auto; padding: 0 22px; }
+nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 0; border-bottom: 1px solid var(--border);
+}
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 800; font-size: 18px; letter-spacing: 0.4px; color: var(--text);
+}
+.brand-badge {
+  width: 34px; height: 34px; border-radius: 9px;
+  background: linear-gradient(135deg, #e11d48, #8b5cf6);
+  display: grid; place-items: center; font-weight: 900; font-size: 14px; color: #fff;
+}
+.brand span { color: #fb7185; }
+.nav-links { display: flex; gap: 20px; align-items: center; font-size: 14px; color: var(--muted); }
+.nav-links a { color: var(--muted); font-weight: 500; }
+.nav-links a:hover { color: var(--text); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px 24px; border-radius: 12px; font-weight: 700; font-size: 15px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.btn:hover { transform: translateY(-1px); border-color: rgba(248,113,113,0.5); color: #fff; }
+.btn-primary {
+  background: linear-gradient(135deg, #e11d48, #be123c);
+  border-color: rgba(251,113,133,0.45);
+  box-shadow: 0 12px 30px rgba(225,29,72,0.32);
+}
+.btn-primary:hover { box-shadow: 0 16px 36px rgba(225,29,72,0.45); }
+.card {
+  background: rgba(17, 21, 36, 0.84); border: 1px solid var(--border);
+  border-radius: 18px; padding: 24px;
+}
+footer {
+  margin-top: 72px; padding: 28px 0 40px; border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px;
+  font-size: 13px; color: var(--muted);
+}
+
+    .doc { max-width: 780px; margin: 42px auto; }
+    .doc h1 { margin-top: 0; font-size: 30px; }
+    .doc h2 { margin-top: 26px; font-size: 18px; color: #fda4af; }
+    .doc p { color: var(--muted); font-size: 14.5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="/"><div class="brand-badge">LB</div><div>LECTURE<span>BRAIN</span></div></a>
+      <div class="nav-links"><a href="/">Home</a><a href="/privacy">Privacy</a></div>
+    </nav>
+    <div class="card doc">
+      <h1>Terms of Use</h1>
+      <p><strong>Effective Date:</strong> December 2026</p>
+      <h2>1. Personal Educational Use</h2>
+      <p>LectureBrain is provided free for personal study and note-taking. Please respect the copyright and terms of any lectures, courses, or educational platforms you watch.</p>
+      <h2>2. Bring Your Own AI Key / Local Models</h2>
+      <p>When you connect your own Gemini or Groq API key, your usage is governed by the respective provider's free-tier or billing terms.</p>
+      <h2>3. Warranty Disclaimer</h2>
+      <p>LectureBrain is open-source software provided "as is". Always double-check AI-generated formulas and exam facts against your textbooks or teacher's slides.</p>
+      <h2>4. Contact</h2>
+      <p>Questions or takedown requests: <a href="mailto:lecturebrain.support@gmail.com">lecturebrain.support@gmail.com</a>.</p>
+    </div>
+  </div>
+</body>
+</html>

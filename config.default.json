@@ -1,0 +1,12 @@
+{
+  "api_provider": "gemini",
+  "api_keys": {
+    "gemini": "",
+    "groq": ""
+  },
+  "gemini_api_key": "",
+  "interval_seconds": 150,
+  "whisper_model": "base",
+  "capture_region": null,
+  "onboarding_complete": false
+}

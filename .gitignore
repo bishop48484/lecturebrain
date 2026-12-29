@@ -1,0 +1,41 @@
+# Secrets & local user accounts (NEVER commit)
+config.json
+auth_config.json
+.env
+.env.*
+*secret*
+
+# Personal notes, databases & logs
+sessions/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.bak
+
+# Browser profiles & caches
+.lb_window_profile/
+app_window_profile/
+.lb_webview_profile/
+
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Compiled binaries & installers (uploaded via GitHub Releases)
+build/
+dist/
+release/
+*.exe
+*.zip
+*.egg-info/
+
+# Local backups, temp staging & active session token (NEVER commit)
+_backup_*/
+_github_repo_files/
+build_staging/
+user_session.json

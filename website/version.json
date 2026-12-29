@@ -1,0 +1,9 @@
+{
+    "version":  "1.1.0",
+    "release_date":  "2026-12-28",
+    "size_mb":  94.37,
+    "sha256":  "a93a7ba172accbfd96a4832b04022fc099e830a4643b7e443bc50798633c8a0a",
+    "download_url":  "https://github.com/bishop48484/lecturebrain/releases/download/v1.1.0/LectureBrain_Setup.exe",
+    "release_page":  "https://github.com/bishop48484/lecturebrain/releases/tag/v1.1.0",
+    "release_notes":  "Multi-Note Quick Switcher tabs (+New Note, Ctrl+K, Ctrl+Tab, pin \u0026 rename), smooth switching with scroll memory, Topic Jump TOC, Ctrl+F Find, Exam Revision Mode, Focus Timer \u0026 font zoom."
+}

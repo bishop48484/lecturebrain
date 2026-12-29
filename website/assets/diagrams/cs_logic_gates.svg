@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 390" width="720" height="390" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="csBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#2563eb"/></marker>
+    <marker id="csRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#e11d48"/></marker>
+    <marker id="csGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#059669"/></marker>
+  </defs>
+  <rect x="0" y="0" width="720" height="390" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="0" y="0" width="720" height="38" rx="12" fill="#0f172a"/>
+  <rect x="0" y="20" width="720" height="18" fill="#0f172a"/>
+  <line x1="0" y1="38" x2="720" y2="38" stroke="#06b6d4" stroke-width="2.5"/>
+  <text x="18" y="24" font-size="13.5" font-weight="700" fill="#f8fafc">Digital Logic Gates &amp; Boolean Expressions</text>
+  <text x="702" y="24" text-anchor="end" font-size="10.5" fill="#67e8f9" font-weight="600">CS OFFLINE VECTOR</text>
+  
+    <line x1="55" y1="95" x2="90" y2="95" stroke="#0f172a" stroke-width="2"/><line x1="55" y1="125" x2="90" y2="125" stroke="#0f172a" stroke-width="2"/>
+    <path d="M 90 80 L 128 80 A 30 30 0 0 1 128 140 L 90 140 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="2.4"/>
+    <line x1="158" y1="110" x2="190" y2="110" stroke="#0f172a" stroke-width="2"/>
+    <text x="122" y="164" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">AND: Y = A . B</text>
+
+    <line x1="280" y1="95" x2="316" y2="95" stroke="#0f172a" stroke-width="2"/><line x1="280" y1="125" x2="316" y2="125" stroke="#0f172a" stroke-width="2"/>
+    <path d="M 310 80 Q 350 80 375 110 Q 350 140 310 140 Q 326 110 310 80 Z" fill="#dcfce7" stroke="#059669" stroke-width="2.4"/>
+    <line x1="375" y1="110" x2="408" y2="110" stroke="#0f172a" stroke-width="2"/>
+    <text x="345" y="164" text-anchor="middle" font-size="12" font-weight="800" fill="#065f46">OR: Y = A + B</text>
+
+    <line x1="505" y1="110" x2="540" y2="110" stroke="#0f172a" stroke-width="2"/>
+    <polygon points="540,82 540,138 592,110" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.4"/>
+    <circle cx="598" cy="110" r="6" fill="#ffffff" stroke="#e11d48" stroke-width="2.4"/>
+    <line x1="604" y1="110" x2="640" y2="110" stroke="#0f172a" stroke-width="2"/>
+    <text x="572" y="164" text-anchor="middle" font-size="12" font-weight="800" fill="#9f1239">NOT: Y = A'</text>
+
+    <line x1="55" y1="230" x2="90" y2="230" stroke="#0f172a" stroke-width="2"/><line x1="55" y1="260" x2="90" y2="260" stroke="#0f172a" stroke-width="2"/>
+    <path d="M 90 215 L 126 215 A 30 30 0 0 1 126 275 L 90 275 Z" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.4"/>
+    <circle cx="162" cy="245" r="6" fill="#ffffff" stroke="#4f46e5" stroke-width="2.4"/>
+    <line x1="168" y1="245" x2="196" y2="245" stroke="#0f172a" stroke-width="2"/>
+    <text x="124" y="302" text-anchor="middle" font-size="12" font-weight="800" fill="#3730a3">NAND: (A.B)'</text>
+
+    <line x1="280" y1="230" x2="316" y2="230" stroke="#0f172a" stroke-width="2"/><line x1="280" y1="260" x2="316" y2="260" stroke="#0f172a" stroke-width="2"/>
+    <path d="M 310 215 Q 348 215 372 245 Q 348 275 310 275 Q 326 245 310 215 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2.4"/>
+    <circle cx="378" cy="245" r="6" fill="#ffffff" stroke="#d97706" stroke-width="2.4"/>
+    <line x1="384" y1="245" x2="412" y2="245" stroke="#0f172a" stroke-width="2"/>
+    <text x="345" y="302" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">NOR: (A+B)'</text>
+
+    <line x1="505" y1="230" x2="540" y2="230" stroke="#0f172a" stroke-width="2"/><line x1="505" y1="260" x2="540" y2="260" stroke="#0f172a" stroke-width="2"/>
+    <path d="M 530 215 Q 544 245 530 275" fill="none" stroke="#7c3aed" stroke-width="2.4"/>
+    <path d="M 540 215 Q 578 215 604 245 Q 578 275 540 275 Q 556 245 540 215 Z" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2.4"/>
+    <line x1="604" y1="245" x2="640" y2="245" stroke="#0f172a" stroke-width="2"/>
+    <text x="572" y="302" text-anchor="middle" font-size="12" font-weight="800" fill="#5b21b6">XOR: A (+) B</text>
+    
+  <rect x="18" y="350" width="684" height="28" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="360.0" y="368" text-anchor="middle" font-size="11.5" fill="#334155" font-weight="600">Universal Gates: NAND &amp; NOR can build any Boolean circuit | De Morgan: (A.B)&#x27; = A&#x27; + B&#x27;</text>
+</svg>
