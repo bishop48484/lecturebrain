@@ -47,9 +47,9 @@ Both apps verify updates via SHA-256 and update silently inside the app without 
 
 ## Sample Verified Diagrams
 
-| Human Heart Anatomy | Multipolar Neuron | Nephron Structure | DNA Replication Fork |
+| VSEPR Geometries | Daniell Cell | Convex Lens Optics | Series DC Circuit |
 | :---: | :---: | :---: | :---: |
-| <img src="https://lecturebrain.pages.dev/assets/diagrams/bio_human_heart.svg" width="210" alt="Human Heart Anatomy" /> | <img src="https://lecturebrain.pages.dev/assets/diagrams/bio_neuron.svg" width="210" alt="Multipolar Neuron" /> | <img src="https://lecturebrain.pages.dev/assets/diagrams/bio_nephron.svg" width="210" alt="Nephron Structure" /> | <img src="https://lecturebrain.pages.dev/assets/diagrams/bio_dna_replication.svg" width="210" alt="DNA Replication Fork" /> |
+| <img src="https://lecturebrain.pages.dev/assets/diagrams/chem_vsepr_geometries.svg" width="210" alt="VSEPR Geometries" /> | <img src="https://lecturebrain.pages.dev/assets/diagrams/chem_daniell_cell.svg" width="210" alt="Daniell Cell" /> | <img src="https://lecturebrain.pages.dev/assets/diagrams/convex_lens_between_f_2f.svg" width="210" alt="Convex Lens Optics" /> | <img src="https://lecturebrain.pages.dev/assets/diagrams/circuit_series_dc.svg" width="210" alt="Series DC Circuit" /> |
 
 ---
 
