@@ -1,9 +1,9 @@
 {
-    "version":  "1.5.1",
-    "release_date":  "2026-12-30",
-    "size_mb":  95,
-    "sha256":  "bf915c1169d346658ce0e818c03a6f76e0cc26291c9ba9040c6ebc3ec36e9c2a",
-    "download_url":  "https://github.com/bishop48484/lecturebrain/releases/download/v1.5.1/LectureBrain_Setup.exe",
-    "release_page":  "https://github.com/bishop48484/lecturebrain/releases/tag/v1.5.1",
-    "notes":  "v1.5.1: Bulletproof zero-browser silent Windows auto-updater (pure cmd.exe handoff with clean environment \u0026 guaranteed relaunch), plus all v1.5.0 upgrades (Smart Diagram Studio, Lecture Fusion, Ad Filter, Scoped Ask Cortex, 500% Zoom \u0026 Wide Reader)."
+  "version": "1.5.3",
+  "release_date": "2026-12-30",
+  "size_mb": 95.0,
+  "sha256": "9c9a6a2f10e4710c5c5244576d8c1d7c17c87a3b17fd25c96d46a55cf1e859be",
+  "download_url": "https://github.com/bishop48484/lecturebrain/releases/download/v1.5.3/LectureBrain_Setup.exe",
+  "release_page": "https://github.com/bishop48484/lecturebrain/releases/tag/v1.5.3",
+  "notes": "v1.5.3: Added compact Help & Support button in Profile (FAQ, Ask Cortex App Guide, Replay Tour, pre-filled GitHub Bug/Feature Issue Forms, Email Support & privacy-safe Copy System Info) across Windows & Android."
 }

@@ -159,3 +159,52 @@
 }
 .chat-msg.ai { color: #f1f5f9 !important; background: #131b2e !important; border: 1px solid rgba(148, 163, 184, 0.25); }
 .chat-msg.user { color: #ffffff !important; }
+
+/* Help & Support Modal (Android) */
+.lbm-help-foot-row {
+  display: flex; align-items: center; justify-content: center;
+  margin-top: 14px; padding: 8px 0 18px;
+}
+.lbm-help-link-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 999px;
+  background: transparent; border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #94a3b8; font-size: 11.5px; font-weight: 600;
+}
+#lbmHelpModalBg {
+  display: none; position: fixed; inset: 0; z-index: 99996;
+  background: rgba(2, 6, 16, 0.84); backdrop-filter: blur(4px);
+  align-items: center; justify-content: center;
+  padding: calc(var(--safe-top, 20px) + 12px) 12px calc(var(--safe-bot, 16px) + 12px);
+}
+#lbmHelpModalBg.open { display: flex; }
+.lbm-help-card {
+  width: min(440px, 100%); max-height: 86vh; overflow-y: auto;
+  background: #0d1322; color: #f1f5f9;
+  border: 1.5px solid rgba(244, 63, 94, 0.48); border-radius: 16px;
+  padding: 15px 15px 14px; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.86);
+}
+.lbm-help-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-bottom: 9px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); margin-bottom: 10px;
+}
+.lbm-help-head h3 { margin: 0; font-size: 15.5px; font-weight: 800; color: #ffffff; }
+.lbm-help-sub { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
+.lbm-help-sec { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #fda4af; margin: 11px 0 6px; }
+.lbm-help-faq details {
+  border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 10px;
+  background: rgba(15, 23, 42, 0.7); margin-bottom: 6px; padding: 8px 10px;
+}
+.lbm-help-faq summary { font-size: 12.6px; font-weight: 700; color: #e2e8f0; list-style: none; }
+.lbm-help-faq summary::-webkit-details-marker { display: none; }
+.lbm-help-faq p { margin: 6px 0 2px; font-size: 12px; line-height: 1.48; color: #cbd5e1; }
+.lbm-help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.lbm-help-act {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: 9px 10px; border-radius: 11px; text-align: left;
+  background: #131c31; border: 1px solid rgba(148, 163, 184, 0.26); color: #f8fafc;
+}
+.lbm-help-act strong { font-size: 12.2px; color: #ffffff; }
+.lbm-help-act span { font-size: 10.6px; color: #94a3b8; }
+.lbm-help-act.primary-act { background: rgba(225, 29, 72, 0.18); border-color: rgba(244, 63, 94, 0.55); }
+.lbm-help-note { font-size: 10.8px; color: #64748b; text-align: center; margin-top: 9px; }

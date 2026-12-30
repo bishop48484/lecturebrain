@@ -1,0 +1,30 @@
+name: Feature Request
+description: Suggest a new feature, study workflow, or UI improvement for LectureBrain.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Both (Windows & Android)
+        - Windows
+        - Android
+        - Website
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      placeholder: Describe the study friction or missing workflow.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      placeholder: Share how you'd love this to work.
+    validations:
+      required: true

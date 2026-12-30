@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: LectureBrain Website & FAQ
+    url: https://lecturebrain.pages.dev/#faq
+    about: Quick answers, installation links, and SHA-256 checksums.
+  - name: Email Support
+    url: mailto:lecturebrain.support@gmail.com
+    about: Direct support for account, sign-in, or sync questions.

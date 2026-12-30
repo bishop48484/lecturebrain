@@ -1,10 +1,10 @@
 {
-  "version": "1.5.2",
+  "version": "1.5.3",
   "release_date": "2026-12-30",
   "apk_name": "LectureBrain.apk",
   "size_mb": 4.38,
-  "sha256": "6c610a6e1ba5083ff69d9357e3daf80712a68c609951db602cbc4ca878ff5639",
+  "sha256": "fb253561f1627c80dc0222a4130dc672724a119942482a0962f45d7d33bae37b",
   "download_url": "https://lecturebrain.pages.dev/LectureBrain.apk",
-  "release_page": "https://github.com/bishop48484/lecturebrain/releases/tag/v1.5.2-android",
-  "notes": "v1.5.2 (Android): Fixed in-app 'Delete Account & Data' confirmation modal (no longer auto-cancelled by Android WebView), plus all v1.5.1 per-account wizard isolation & v1.5.0 upgrades."
+  "release_page": "https://github.com/bishop48484/lecturebrain/releases/tag/v1.5.3",
+  "notes": "v1.5.3: Added compact Help & Support button in Profile (FAQ, Ask Cortex, Interactive Tour, pre-filled GitHub Bug/Feature Issue Forms, Email Support & privacy-safe Copy System Info), plus all v1.5.2 Delete Account modal & v1.5.1 isolation fixes."
 }

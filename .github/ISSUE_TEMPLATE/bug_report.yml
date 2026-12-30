@@ -1,0 +1,59 @@
+name: Bug Report
+description: Report a crash, visual glitch, sync issue, or broken feature in LectureBrain.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve **LectureBrain**! Please never paste API keys, passwords, or private notes.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Windows
+        - Android
+        - Website
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App Version
+      placeholder: "e.g. v1.5.3"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Feature Area
+      options:
+        - Live Lecture Capture
+        - Coaching App Lecture Fusion / PDF Import
+        - Smart Diagram Studio / Own Image
+        - Ask Cortex
+        - Reader / Zoom / PDF Export
+        - Cloud Sync / Account / Login
+        - In-App Auto-Updater
+        - Other
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happened & steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Click/Tap ...
+        3. See error ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      placeholder: Describe what you expected to happen.
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics (Optional — paste from Help & Support -> Copy System Info)
+      render: text

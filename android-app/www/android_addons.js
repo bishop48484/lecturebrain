@@ -1227,3 +1227,143 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootAddons);
   else bootAddons();
 })();
+
+
+/* LectureBrain Help & Support Module (Android Mobile) */
+(function () {
+  "use strict";
+  var LB_VER = "v1.5.3";
+  var REPO = "https://github.com/bishop48484/lecturebrain";
+  var SITE = "https://lecturebrain.pages.dev";
+  var EMAIL = "lecturebrain.support@gmail.com";
+
+  function liveVer() {
+    try {
+      if (window.LBAndroid && typeof window.LBAndroid.getAppVersionName === "function") {
+        var v = window.LBAndroid.getAppVersionName();
+        if (v) return "v" + String(v).replace(/^v/i, "");
+      }
+    } catch (e) {}
+    return LB_VER;
+  }
+
+  function openExt(url) {
+    try {
+      if (window.LBAndroid && typeof window.LBAndroid.openExternal === "function") {
+        window.LBAndroid.openExternal(url);
+        return;
+      }
+      if (window.LBAndroid && typeof window.LBAndroid.openUrl === "function") {
+        window.LBAndroid.openUrl(url);
+        return;
+      }
+    } catch (e) {}
+    if (url.indexOf("mailto:") === 0) {
+      try { window.location.href = url; } catch (e) { window.open(url, "_blank"); }
+    } else {
+      window.open(url, "_blank", "noopener");
+    }
+  }
+
+  function toastSafe(msg) {
+    if (window.__lbBridge && window.__lbBridge.toast) window.__lbBridge.toast(msg, "ok");
+  }
+
+  function copyTxt(txt, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { toastSafe(okMsg); }).catch(function () {});
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); toastSafe(okMsg); } catch (e) {}
+      ta.remove();
+    }
+  }
+
+  function diagText() {
+    var v = liveVer();
+    var scr = window.innerWidth + "x" + window.innerHeight;
+    var mode = document.body.classList.contains("paper-mode") ? "Ink/Light" : "Dark";
+    var ua = (navigator.userAgent || "Android").slice(0, 140);
+    return ["App: LectureBrain Android " + v, "Theme: " + mode, "Screen: " + scr, "UA: " + ua].join("\n");
+  }
+
+  function ensureHelpModal() {
+    var bg = document.getElementById("lbmHelpModalBg");
+    if (bg) return bg;
+    var v = liveVer();
+    var bugUrl = REPO + "/issues/new?template=bug_report.yml&platform=Android&version=" + encodeURIComponent(v);
+    var featUrl = REPO + "/issues/new?template=feature_request.yml&platform=Android";
+    var mailUrl = "mailto:" + EMAIL + "?subject=" + encodeURIComponent("LectureBrain Support (" + v + " - Android)");
+
+    bg = document.createElement("div");
+    bg.id = "lbmHelpModalBg";
+    bg.innerHTML = [
+      '<div class="lbm-help-card" onclick="event.stopPropagation()">',
+      '  <div class="lbm-help-head">',
+      '    <div><h3>Help &amp; Support</h3><div class="lbm-help-sub">LectureBrain Android &bull; ' + v + '</div></div>',
+      '    <button type="button" class="btn sm ghost" onclick="lbmCloseHelpModal()">&times;</button>',
+      '  </div>',
+      '  <div class="lbm-help-sec">Quick Help &amp; Common Questions</div>',
+      '  <div class="lbm-help-faq">',
+      '    <details open><summary>&#9656; How do I resume a chapter or fuse a teacher PDF?</summary><p>On <b>Home</b>, pick an existing chapter inside <b>Chapter Save Mode</b> to continue Part 2/3, or tap <b>Fuse Teacher PDF into Selected Chapter</b> to merge board slides with your live Hinglish voice notes.</p></details>',
+      '    <details><summary>&#9656; How do I add diagrams or my own photo?</summary><p>In the <b>Notes</b> tab, tap <b>Diagram</b> on the top bar for Neural Networks, Cycles, Pipelines, Biology figures, or switch to <b>Upload Own Image</b> for Gallery/Camera.</p></details>',
+      '    <details><summary>&#9656; How do I zoom notes &amp; diagrams or scan multiple photos?</summary><p>Pinch freely with 2 fingers on notes or diagrams (up to 300%, double-tap to reset). In <b>Quick Capture &rarr; Scan Photo &rarr; Gallery</b>, select multiple photos at once to build one clean chapter.</p></details>',
+      '    <details><summary>&#9656; Where is Ask Cortex?</summary><p>On the <b>Notes</b> tab, look for the draggable floating Cortex avatar at the bottom-right. Drag it anywhere, tap to ask doubts or snap a photo, and tap <b>+ Save to Chapter</b> on any reply.</p></details>',
+      '    <details><summary>&#9656; Cloud sync, switching accounts, or deleting data?</summary><p>Use the same login on Windows &amp; Android to sync. Signing out isolates your API keys and notes cleanly; use <b>Delete Account &amp; Data</b> in Profile to permanently erase an account.</p></details>',
+      '  </div>',
+      '  <div class="lbm-help-sec">Interactive Guidance</div>',
+      '  <div class="lbm-help-grid">',
+      '    <button type="button" class="lbm-help-act primary-act" id="lbmHelpCortexBtn"><strong>Ask Cortex</strong><span>Ask how any mobile tool works</span></button>',
+      '    <button type="button" class="lbm-help-act" id="lbmHelpTourBtn"><strong>Interactive Tour</strong><span>8-step finger-guided tutorial</span></button>',
+      '  </div>',
+      '  <div class="lbm-help-sec">Report an Issue or Contact Us</div>',
+      '  <div class="lbm-help-grid">',
+      '    <button type="button" class="lbm-help-act" id="lbmHelpBugBtn"><strong>Report a Bug</strong><span>Pre-filled GitHub Issue form</span></button>',
+      '    <button type="button" class="lbm-help-act" id="lbmHelpFeatBtn"><strong>Request Feature</strong><span>Share ideas on GitHub</span></button>',
+      '    <button type="button" class="lbm-help-act" id="lbmHelpMailBtn"><strong>Email Support</strong><span>' + EMAIL + '</span></button>',
+      '    <button type="button" class="lbm-help-act" id="lbmHelpCopyDiagBtn"><strong>Copy System Info</strong><span>Version &amp; screen details</span></button>',
+      '    <button type="button" class="lbm-help-act" id="lbmHelpCopyMailBtn"><strong>Copy Email</strong><span>Copy support address</span></button>',
+      '    <button type="button" class="lbm-help-act" id="lbmHelpSiteBtn"><strong>Website &amp; FAQ</strong><span>lecturebrain.pages.dev</span></button>',
+      '  </div>',
+      '  <div class="lbm-help-note">Privacy: Diagnostics never include your API keys, email, or notes.</div>',
+      '</div>'
+    ].join("");
+    bg.onclick = function () { window.lbmCloseHelpModal(); };
+    document.body.appendChild(bg);
+
+    document.getElementById("lbmHelpCortexBtn").onclick = function () {
+      window.lbmCloseHelpModal();
+      if (typeof window.openAskModal === "function") window.openAskModal();
+    };
+    document.getElementById("lbmHelpTourBtn").onclick = async function () {
+      window.lbmCloseHelpModal();
+      if (window.lbmSeedWelcomeNote) await window.lbmSeedWelcomeNote(false);
+      if (window.lbmStartTour) window.lbmStartTour(true);
+    };
+    document.getElementById("lbmHelpBugBtn").onclick = function () { openExt(bugUrl); };
+    document.getElementById("lbmHelpFeatBtn").onclick = function () { openExt(featUrl); };
+    document.getElementById("lbmHelpMailBtn").onclick = function () { openExt(mailUrl); };
+    document.getElementById("lbmHelpCopyDiagBtn").onclick = function () { copyTxt(diagText(), "System info copied (no private data)."); };
+    document.getElementById("lbmHelpCopyMailBtn").onclick = function () { copyTxt(EMAIL, "Support email copied."); };
+    document.getElementById("lbmHelpSiteBtn").onclick = function () { openExt(SITE); };
+    return bg;
+  }
+
+  window.lbmOpenHelpModal = function () { ensureHelpModal().classList.add("open"); };
+  window.lbmCloseHelpModal = function () { var b = document.getElementById("lbmHelpModalBg"); if (b) b.classList.remove("open"); };
+
+  function mountAndProfileHelpBtn() {
+    var prof = document.getElementById("paneProfile");
+    if (!prof || document.getElementById("lbmHelpProfBtn")) return;
+    var row = document.createElement("div");
+    row.className = "lbm-help-foot-row";
+    row.innerHTML = '<button type="button" id="lbmHelpProfBtn" class="lbm-help-link-btn" onclick="lbmOpenHelpModal()">&#63; Help &amp; Support &bull; ' + liveVer() + '</button>';
+    prof.appendChild(row);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountAndProfileHelpBtn);
+  else mountAndProfileHelpBtn();
+  setTimeout(mountAndProfileHelpBtn, 900);
+})();
+

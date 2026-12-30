@@ -901,6 +901,24 @@ def register_pc_addons(
         except Exception as exc:
             return {"ok": False, "answer": f"Cortex couldn't answer right now: {exc}"}
 
+    @app.post("/api/addons/open-external")
+    async def api_open_external(request: Request):
+        import webbrowser as _wb
+        body = await request.json()
+        url = str(body.get("url") or "").strip()
+        allowed = (
+            "https://github.com/bishop48484/lecturebrain",
+            "https://lecturebrain.pages.dev",
+            "mailto:lecturebrain.support@gmail.com",
+        )
+        if not any(url.startswith(p) for p in allowed):
+            return {"ok": False, "message": "Blocked unsupported external link."}
+        try:
+            _wb.open(url)
+            return {"ok": True}
+        except Exception as exc:
+            return {"ok": False, "message": str(exc)}
+
     @app.post("/api/addons/save-to-chapter")
     async def api_save_to_chapter(request: Request):
         body = await request.json()

@@ -1472,3 +1472,135 @@
   })();
 
 })();
+
+
+/* LectureBrain Help & Support Module (Windows PC) */
+(function () {
+  "use strict";
+  var LB_VER = "v1.5.3";
+  var REPO = "https://github.com/bishop48484/lecturebrain";
+  var SITE = "https://lecturebrain.pages.dev";
+  var EMAIL = "lecturebrain.support@gmail.com";
+
+  function openExt(url) {
+    fetch("/api/addons/open-external", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url: url })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok) window.open(url, "_blank", "noopener");
+    }).catch(function () { window.open(url, "_blank", "noopener"); });
+  }
+
+  function diagText() {
+    var ua = (navigator.userAgent || "Windows").slice(0, 140);
+    var theme = document.body.classList.contains("ink-mode") ? "Ink/Light" : "Dark";
+    var scr = window.innerWidth + "x" + window.innerHeight;
+    return [
+      "App: LectureBrain Windows " + LB_VER,
+      "Theme: " + theme,
+      "Window: " + scr,
+      "UA: " + ua
+    ].join("\n");
+  }
+
+  function toastSafe(msg) {
+    if (typeof window.showToast === "function") window.showToast(msg, "ok");
+    else if (typeof window.toast === "function") window.toast(msg, "ok");
+  }
+
+  function copyTxt(txt, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { toastSafe(okMsg); }).catch(function () { toastSafe(msgFallback(txt)); });
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); toastSafe(okMsg); } catch (e) {}
+      ta.remove();
+    }
+  }
+  function msgFallback(t) { return "Copied: " + t.slice(0, 40); }
+
+  function ensureModal() {
+    var bg = document.getElementById("lbaHelpModalBg");
+    if (bg) return bg;
+    bg = document.createElement("div");
+    bg.id = "lbaHelpModalBg";
+    var bugUrl = REPO + "/issues/new?template=bug_report.yml&platform=Windows&version=" + encodeURIComponent(LB_VER);
+    var featUrl = REPO + "/issues/new?template=feature_request.yml&platform=Windows";
+    var mailUrl = "mailto:" + EMAIL + "?subject=" + encodeURIComponent("LectureBrain Support (" + LB_VER + " - Windows)");
+
+    bg.innerHTML = [
+      '<div class="lba-help-card" onclick="event.stopPropagation()">',
+      '  <div class="lba-help-head">',
+      '    <div><h3>Help &amp; Support</h3><div class="lba-help-sub">LectureBrain Windows &bull; ' + LB_VER + '</div></div>',
+      '    <button type="button" class="lba-help-link-btn" onclick="lbaCloseHelpModal()">Close &times;</button>',
+      '  </div>',
+      '  <div class="lba-help-sec">Quick Help &amp; Common Questions</div>',
+      '  <div class="lba-help-faq">',
+      '    <details open><summary>&#9656; How do I capture a lecture cleanly?</summary><p>Enter Subject &amp; Chapter at the top, click <b>Crop Video</b> to box your player, and click <b>Start</b>. LectureBrain skips ads, sponsor reads, and repeated explanations automatically.</p></details>',
+      '    <details><summary>&#9656; How do I fuse a coaching PDF with recorded audio?</summary><p>Record live Hinglish audio during class, then open <b>Tools &rarr; Import Class PDF</b> and set Import Mode to <b>Fuse into Open Chapter</b> to merge slides with spoken shortcuts.</p></details>',
+      '    <details><summary>&#9656; How do I add diagrams or my own image?</summary><p>Click <b>Diagram / Image</b> on the toolbar to generate Neural Networks, Cycles, Pipelines, Biology figures, or click <b>+ Upload Own Image</b> to embed any local image.</p></details>',
+      '    <details><summary>&#9656; How do I zoom, solve doubts, or save replies?</summary><p>Use <b>A+ / A-</b> or <b>Ctrl + / Ctrl - / Ctrl 0</b> (up to 500%). Press <b>Win+Shift+S</b> then <b>Ctrl+V</b> in the bottom Ask Cortex bar, and click <b>+ Save to Chapter</b> on any reply.</p></details>',
+      '    <details><summary>&#9656; In-app update or sign-in not working?</summary><p>Check <b>Tools &rarr; Check for Updates</b>. Updates install silently and restart automatically; if stalled, grab the latest installer from Releases below or copy system info and report a bug.</p></details>',
+      '  </div>',
+      '  <div class="lba-help-sec">Interactive Guidance</div>',
+      '  <div class="lba-help-grid">',
+      '    <button type="button" class="lba-help-act primary-act" id="lbaHelpCortexBtn"><strong>Ask Cortex (App Guide)</strong><span>Ask how any feature works</span></button>',
+      '    <button type="button" class="lba-help-act" id="lbaHelpTourBtn"><strong>Replay Setup Tour</strong><span>Step-by-step feature walkthrough</span></button>',
+      '  </div>',
+      '  <div class="lba-help-sec">Report an Issue or Contact Us</div>',
+      '  <div class="lba-help-grid">',
+      '    <button type="button" class="lba-help-act" id="lbaHelpBugBtn"><strong>Report a Bug</strong><span>Opens pre-filled GitHub Issue form</span></button>',
+      '    <button type="button" class="lba-help-act" id="lbaHelpFeatBtn"><strong>Request a Feature</strong><span>Suggest ideas on GitHub</span></button>',
+      '    <button type="button" class="lba-help-act" id="lbaHelpMailBtn"><strong>Email Support</strong><span>' + EMAIL + '</span></button>',
+      '    <button type="button" class="lba-help-act" id="lbaHelpCopyDiagBtn"><strong>Copy System Info</strong><span>Version &amp; window details for reports</span></button>',
+      '    <button type="button" class="lba-help-act" id="lbaHelpCopyMailBtn"><strong>Copy Support Email</strong><span>If no default mail app is set</span></button>',
+      '    <button type="button" class="lba-help-act" id="lbaHelpSiteBtn"><strong>Website &amp; Changelog</strong><span>lecturebrain.pages.dev &amp; releases</span></button>',
+      '  </div>',
+      '  <div class="lba-help-note">Privacy: Diagnostics never include your API keys, email, or study notes.</div>',
+      '</div>'
+    ].join("");
+    bg.onclick = function () { window.lbaCloseHelpModal(); };
+    document.body.appendChild(bg);
+
+    document.getElementById("lbaHelpCortexBtn").onclick = function () {
+      window.lbaCloseHelpModal();
+      var inp = document.getElementById("askInput");
+      if (inp) { inp.value = "How do I use "; inp.focus(); }
+    };
+    document.getElementById("lbaHelpTourBtn").onclick = function () {
+      window.lbaCloseHelpModal();
+      if (typeof window.lbaStartTour === "function") window.lbaStartTour(true);
+      else if (typeof window.startTour === "function") window.startTour(true);
+      else toastSafe("Open Settings or Profile to view the Welcome Guide.");
+    };
+    document.getElementById("lbaHelpBugBtn").onclick = function () { openExt(bugUrl); };
+    document.getElementById("lbaHelpFeatBtn").onclick = function () { openExt(featUrl); };
+    document.getElementById("lbaHelpMailBtn").onclick = function () { openExt(mailUrl); };
+    document.getElementById("lbaHelpCopyDiagBtn").onclick = function () { copyTxt(diagText(), "System info copied (no private data)."); };
+    document.getElementById("lbaHelpCopyMailBtn").onclick = function () { copyTxt(EMAIL, "Support email copied."); };
+    document.getElementById("lbaHelpSiteBtn").onclick = function () { openExt(SITE); };
+    return bg;
+  }
+
+  window.lbaOpenHelpModal = function () { ensureModal().classList.add("open"); };
+  window.lbaCloseHelpModal = function () { var b = document.getElementById("lbaHelpModalBg"); if (b) b.classList.remove("open"); };
+
+  function injectPcProfileHelpBtn() {
+    if (document.getElementById("lbaHelpProfBtn")) return;
+    var pfp = document.getElementById("lbaPfpPreview") || document.getElementById("lbaRemovePfpBtn");
+    if (!pfp) return;
+    var box = pfp.closest(".lba-body") || pfp.closest(".lba-box") || pfp.closest(".modal-box");
+    if (!box) return;
+    var row = document.createElement("div");
+    row.className = "lba-help-foot-row";
+    row.innerHTML = '<button type="button" id="lbaHelpProfBtn" class="lba-help-link-btn" onclick="lbaOpenHelpModal()">&#63; Help &amp; Support &bull; ' + LB_VER + '</button>';
+    box.appendChild(row);
+  }
+
+  injectPcProfileHelpBtn();
+  var mo = new MutationObserver(function () { injectPcProfileHelpBtn(); });
+  mo.observe(document.body, { childList: true, subtree: true });
+})();
+

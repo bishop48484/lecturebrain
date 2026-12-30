@@ -2,7 +2,7 @@
 from __future__ import annotations
 import hashlib, json, os, pathlib, re, ssl, subprocess, sys, tempfile, threading, time, urllib.parse, urllib.request
 
-CURRENT_VERSION = "1.5.1"
+CURRENT_VERSION = "1.5.3"
 MANIFEST_URLS = [
     "https://lecturebrain.pages.dev/version.json",
     "https://raw.githubusercontent.com/bishop48484/lecturebrain/main/website/version.json",
