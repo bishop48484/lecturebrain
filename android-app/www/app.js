@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var APP_VERSION = "1.5.3";
+  var APP_VERSION = "1.5.4";
   var DIAGRAMS = []; /*__DIAGRAM_MANIFEST__*/
   var PRINT_HEAD_ASSETS = "<style>@font-face { font-family: \"LBHandwritten\"; src: url(\"vendor/PatrickHand-Regular.ttf\") format(\"truetype\"); font-weight: 400 700; font-display: swap; }</style>"; /*__PRINT_HEAD_ASSETS__*/
   var LS_CFG = "lb_android_cfg_v2";
@@ -2784,4 +2784,12 @@
     }
   };
 
+
+  window.lbOpenLegal = function (url) {
+    try {
+      if (window.LBAndroid && typeof window.LBAndroid.openExternal === "function") { window.LBAndroid.openExternal(url); return; }
+      if (window.LBAndroid && typeof window.LBAndroid.openUrl === "function") { window.LBAndroid.openUrl(url); return; }
+    } catch (_e) {}
+    window.open(url, "_blank", "noopener");
+  };
 })();

@@ -1,10 +1,10 @@
 {
-  "version": "1.5.3",
+  "version": "1.5.4",
   "release_date": "2026-12-30",
   "apk_name": "LectureBrain.apk",
-  "size_mb": 4.38,
-  "sha256": "fb253561f1627c80dc0222a4130dc672724a119942482a0962f45d7d33bae37b",
+  "size_mb": 4.39,
+  "sha256": "7cc810c0e8097878ecb659dc58b560f9977915997d36c19bc7c21f5124076ea5",
   "download_url": "https://lecturebrain.pages.dev/LectureBrain.apk",
-  "release_page": "https://github.com/bishop48484/lecturebrain/releases/tag/v1.5.3",
-  "notes": "v1.5.3: Added compact Help & Support button in Profile (FAQ, Ask Cortex, Interactive Tour, pre-filled GitHub Bug/Feature Issue Forms, Email Support & privacy-safe Copy System Info), plus all v1.5.2 Delete Account modal & v1.5.1 isolation fixes."
+  "release_page": "https://github.com/bishop48484/lecturebrain/releases/tag/v1.5.4-android",
+  "notes": "v1.5.4 (Android): Added clickable Privacy Policy & Terms of Service consent links directly on the sign-in screen, plus all v1.5.3 Help & Support features."
 }

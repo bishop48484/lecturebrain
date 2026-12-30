@@ -1,13 +1,13 @@
-# LectureBrain (v1.5.1) — Read-Only Codebase Index for AI Assistants
+# LectureBrain (Windows v1.5.3 / Android v1.5.4) - Read-Only Codebase Index
 
 > Public repository: https://github.com/bishop48484/lecturebrain
 > Website: https://lecturebrain.pages.dev
-> Access mode: Strictly read-only (public GitHub raw files; no write credentials or secrets).
+> Access mode: Strictly read-only (public GitHub raw files; zero write access or credentials).
 
-## Key Documentation (Raw Links)
+## Documentation (Raw Links)
 - README: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/README.md
+- Changelog (v1.0.0 to v1.5.4): https://raw.githubusercontent.com/bishop48484/lecturebrain/main/CHANGELOG.md
 - Architecture: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/ARCHITECTURE.md
-- Changelog: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/CHANGELOG.md
 
 ## Windows Core Source (Raw Links)
 - Main Server: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/app.py
@@ -17,8 +17,8 @@
 - Prompts & Policies: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/prompts.py
 - Silent Auto-Updater: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/updater.py
 - Release Builder: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/build_release.py
-- PC Addons UI JS: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/ui/addons.js
-- PC Addons UI CSS: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/ui/addons.css
+- PC Addons JS: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/ui/addons.js
+- PC Addons CSS: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/ui/addons.css
 
 ## Android Core Source (Raw Links)
 - Android Core JS: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/android-app/www/app.js
@@ -26,6 +26,8 @@
 - Android Addons CSS: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/android-app/www/android_addons.css
 - Android UI HTML: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/android-app/www/index.html
 
-## Live Update Manifests
+## Live Manifests & Legal
 - Windows Manifest: https://lecturebrain.pages.dev/version.json
 - Android Manifest: https://lecturebrain.pages.dev/android_version.json
+- Privacy Policy: https://lecturebrain.pages.dev/privacy.html
+- Terms of Service: https://lecturebrain.pages.dev/terms.html
