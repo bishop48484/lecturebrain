@@ -370,38 +370,63 @@
       return true;
     } catch (_e) { return false; }
   }
-  window.deleteAccountAndData = async function () {
-    var sess = getSessionUser();
-    var uid = sess ? String(sess.id || sess.email || "") : "";
-    var conf = prompt("Type DELETE to permanently erase all your chapters, mistakes, profile, and cloud notes on this account:");
-    if (String(conf || "").trim().toUpperCase() !== "DELETE") {
-      if (conf !== null) toast("Account deletion cancelled.", "");
-      return;
-    }
-    toast("Deleting account data...", "");
-    try {
-      var cs = await getValidCloudSess();
-      if (cs && cs.access_token && cs.user_id) {
-        await fetch(SUPABASE_URL + "/rest/v1/lb_cloud_notes?user_id=eq." + encodeURIComponent(cs.user_id), {
-          method: "DELETE", headers: sbHeaders(cs.access_token)
-        }).catch(function () {});
-        await fetch(SUPABASE_URL + "/auth/v1/logout", {
-          method: "POST", headers: sbHeaders(cs.access_token)
-        }).catch(function () {});
-      }
-    } catch (_e) {}
-    if (uid) { try { localStorage.removeItem(_acctKey(uid)); } catch (_e) {} }
-    setSessionUser(null, false);
-    await clearLocalNotesStore();
-    clearActiveAccountState();
-    try { localStorage.removeItem(LS_LAST_UID); localStorage.removeItem(LS_CLOUD_AUTH); } catch (_e) {}
-    var np = document.getElementById("notesPaper"); if (np) np.innerHTML = "";
-    renderLibrary(); renderProfileUi();
-    if (window.__lbRefreshResumePickers) window.__lbRefreshResumePickers();
-    document.getElementById("authPass").value = "";
-    state.emailMode = "signup"; toggleEmailMode();
-    document.getElementById("authOverlay").classList.add("open");
-    toast("All account data permanently deleted.", "ok");
+  window.deleteAccountAndData = function () {
+    var existing = document.getElementById("lbDelAcctModal");
+    if (existing) existing.remove();
+    var bg = document.createElement("div");
+    bg.id = "lbDelAcctModal";
+    bg.className = "modal-bg open";
+    bg.style.zIndex = "99998";
+    bg.innerHTML = [
+      '<div class="modal-box" style="max-width:360px;">',
+      '  <div class="modal-head"><h4 style="color:#fda4af;">Delete Account &amp; Data</h4><button type="button" class="btn sm ghost" id="lbDelCancelX">&times;</button></div>',
+      '  <div class="hint" style="margin-bottom:10px;">This permanently erases all your chapters, mistakes, profile, and cloud notes on this account. Type <b>DELETE</b> below to confirm.</div>',
+      '  <input id="lbDelConfirmInp" class="inp" placeholder="Type DELETE" autocomplete="off" style="margin-bottom:10px;" />',
+      '  <div class="row-actions">',
+      '    <button type="button" class="btn ghost" style="flex:1;" id="lbDelCancelBtn">Cancel</button>',
+      '    <button type="button" class="btn danger" style="flex:1;" id="lbDelGoBtn">Delete Forever</button>',
+      '  </div>',
+      '</div>'
+    ].join("");
+    document.body.appendChild(bg);
+    function closeM() { if (bg && bg.parentNode) bg.parentNode.removeChild(bg); }
+    bg.onclick = function (ev) { if (ev.target === bg) closeM(); };
+    document.getElementById("lbDelCancelX").onclick = closeM;
+    document.getElementById("lbDelCancelBtn").onclick = closeM;
+    setTimeout(function () { var inp = document.getElementById("lbDelConfirmInp"); if (inp) inp.focus(); }, 80);
+
+    document.getElementById("lbDelGoBtn").onclick = async function () {
+      var val = (document.getElementById("lbDelConfirmInp").value || "").trim().toUpperCase();
+      if (val !== "DELETE") { toast("Type DELETE to confirm.", "warn"); return; }
+      var btn = document.getElementById("lbDelGoBtn");
+      btn.disabled = true; btn.textContent = "Deleting...";
+      var sess = getSessionUser();
+      var uid = sess ? String(sess.id || sess.email || "") : "";
+      try {
+        var cs = await getValidCloudSess();
+        if (cs && cs.access_token && cs.user_id) {
+          await fetch(SUPABASE_URL + "/rest/v1/lb_cloud_notes?user_id=eq." + encodeURIComponent(cs.user_id), {
+            method: "DELETE", headers: sbHeaders(cs.access_token)
+          }).catch(function () {});
+          await fetch(SUPABASE_URL + "/auth/v1/logout", {
+            method: "POST", headers: sbHeaders(cs.access_token)
+          }).catch(function () {});
+        }
+      } catch (_e) {}
+      if (uid) { try { localStorage.removeItem(_acctKey(uid)); } catch (_e) {} }
+      setSessionUser(null, false);
+      await clearLocalNotesStore();
+      clearActiveAccountState();
+      try { localStorage.removeItem(LS_LAST_UID); localStorage.removeItem(LS_CLOUD_AUTH); } catch (_e) {}
+      var np = document.getElementById("notesPaper"); if (np) np.innerHTML = "";
+      renderLibrary(); renderProfileUi();
+      if (window.__lbRefreshResumePickers) window.__lbRefreshResumePickers();
+      closeM();
+      document.getElementById("authPass").value = "";
+      state.emailMode = "signup"; toggleEmailMode();
+      document.getElementById("authOverlay").classList.add("open");
+      toast("All account data permanently deleted.", "ok");
+    };
   };
 
   window.signOutUser = async function () {

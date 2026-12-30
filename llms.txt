@@ -1,0 +1,31 @@
+# LectureBrain (v1.5.1) — Read-Only Codebase Index for AI Assistants
+
+> Public repository: https://github.com/bishop48484/lecturebrain
+> Website: https://lecturebrain.pages.dev
+> Access mode: Strictly read-only (public GitHub raw files; no write credentials or secrets).
+
+## Key Documentation (Raw Links)
+- README: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/README.md
+- Architecture: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/ARCHITECTURE.md
+- Changelog: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/CHANGELOG.md
+
+## Windows Core Source (Raw Links)
+- Main Server: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/app.py
+- Addon Routes: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/pc_addons.py
+- Smart Diagram Studio: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/diagram_studio.py
+- AI Client & Retries: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/llm_client.py
+- Prompts & Policies: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/prompts.py
+- Silent Auto-Updater: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/updater.py
+- Release Builder: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/build_release.py
+- PC Addons UI JS: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/ui/addons.js
+- PC Addons UI CSS: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/ui/addons.css
+
+## Android Core Source (Raw Links)
+- Android Core JS: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/android-app/www/app.js
+- Android Addons JS: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/android-app/www/android_addons.js
+- Android Addons CSS: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/android-app/www/android_addons.css
+- Android UI HTML: https://raw.githubusercontent.com/bishop48484/lecturebrain/main/android-app/www/index.html
+
+## Live Update Manifests
+- Windows Manifest: https://lecturebrain.pages.dev/version.json
+- Android Manifest: https://lecturebrain.pages.dev/android_version.json
