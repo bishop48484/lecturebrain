@@ -957,7 +957,7 @@ from pathlib import Path as _LBPath
 from fastapi import Request as _LBDiagRequest, Query as _LBQuery
 from fastapi.responses import Response as _LBDiagResponse, PlainTextResponse as _LBPlain
 
-APP_VERSION = "1.5.0"
+APP_VERSION = "1.5.1"
 UPDATE_MANIFEST_URL = "https://lecturebrain.pages.dev/version.json"
 _LB_ALLOWED_UPDATE_PREFIXES = ("https://github.com/bishop48484/lecturebrain/", "https://lecturebrain.pages.dev/")
 _lb_latest_update_url = "https://github.com/bishop48484/lecturebrain/releases/latest"

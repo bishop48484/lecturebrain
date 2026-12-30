@@ -6210,7 +6210,7 @@ let _lbBrowsing = false;
       if (!m || m.querySelector("[data-lb-upd]")) return;
       const b = document.createElement("button");
       b.type = "button"; b.dataset.lbUpd = "1";
-      b.innerHTML = "<span>Check for Updates</span><small>v1.5.0 Auto</small>";
+      b.innerHTML = "<span>Check for Updates</span><small>v1.5.1 Auto</small>";
       b.addEventListener("click", function (ev) { ev.stopPropagation(); m.classList.remove("open"); window.checkForUpdates(true); });
       m.appendChild(b);
     }

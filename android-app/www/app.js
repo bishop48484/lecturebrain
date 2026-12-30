@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var APP_VERSION = "1.5.0";
+  var APP_VERSION = "1.5.1";
   var DIAGRAMS = []; /*__DIAGRAM_MANIFEST__*/
   var PRINT_HEAD_ASSETS = "<style>@font-face { font-family: \"LBHandwritten\"; src: url(\"vendor/PatrickHand-Regular.ttf\") format(\"truetype\"); font-weight: 400 700; font-display: swap; }</style>"; /*__PRINT_HEAD_ASSETS__*/
   var LS_CFG = "lb_android_cfg_v2";
@@ -186,23 +186,33 @@
     haptic();
     var _prevUid = localStorage.getItem(LS_LAST_UID) || "";
     var _curUid = String(u.id || u.email || "");
-    var _acctChanged = !!(_prevUid && _curUid && _prevUid !== _curUid);
-    if (_acctChanged) {
-      try { localStorage.removeItem(LS_WIZ_DONE); localStorage.removeItem("lb_android_tour_done_v2"); localStorage.removeItem(LS_DELETED); localStorage.removeItem(LS_PROFILE); } catch (_e) {}
+    if (_prevUid && _curUid && _prevUid !== _curUid) {
+      saveAccountPrefs(_prevUid);
     }
+    var _hadSavedPrefs = restoreAccountPrefs(_curUid);
     if (_curUid) try { localStorage.setItem(LS_LAST_UID, _curUid); } catch (_e) {}
+    var _needsWizard = (!localStorage.getItem(LS_WIZ_DONE) || !hasAnyKey(loadCfg()));
     toast("Welcome, " + u.name + "!", "ok");
+    if (_needsWizard) {
+      openWizard();
+    }
     setTimeout(async function () {
-      if (_acctChanged) { await clearLocalNotesStore(); var np1 = document.getElementById("notesPaper"); if (np1) np1.innerHTML = ""; renderLibrary(); renderProfileUi(); }
+      if (!_hadSavedPrefs || (_prevUid && _curUid && _prevUid !== _curUid)) {
+        await clearLocalNotesStore();
+        var np1 = document.getElementById("notesPaper"); if (np1) np1.innerHTML = "";
+        renderLibrary(); renderProfileUi();
+      }
       await syncCloudNotes(false);
       if (window.__lbRefreshResumePickers) window.__lbRefreshResumePickers();
       var realNotes = (state.notes || []).filter(function (x) { return x.id !== "welcome_lecturebrain_guide"; });
-      if (realNotes.length === 0 && localStorage.getItem("lb_android_tour_done_v2") !== "1") {
-        if (!localStorage.getItem(LS_WIZ_DONE) || _acctChanged) openWizard();
-        else if (window.lbmSeedWelcomeNote && window.lbmStartTour) { await window.lbmSeedWelcomeNote(true); window.lbmStartTour(true); }
+      var wizNowOpen = document.getElementById("wizOverlay") && document.getElementById("wizOverlay").classList.contains("open");
+      if (!wizNowOpen && realNotes.length === 0 && localStorage.getItem("lb_android_tour_done_v2") !== "1") {
+        if (window.lbmSeedWelcomeNote && window.lbmStartTour) {
+          await window.lbmSeedWelcomeNote(true);
+          window.lbmStartTour(true);
+        }
       }
-    }, 800);
-    if (!localStorage.getItem(LS_WIZ_DONE) && !hasAnyKey(loadCfg())) openWizard();
+    }, 650);
   }
 
   window.toggleEmailMode = function () {
@@ -318,19 +328,93 @@
     } catch (e) { err.className = "err-txt"; err.textContent = e.message; }
   };
 
+
+  var LS_ACCT_PREFIX = "lb_android_acct_prefs_v1_";
+  function _acctKey(uid) {
+    return LS_ACCT_PREFIX + String(uid || "").trim().toLowerCase().replace(/[^a-z0-9@._-]/g, "_");
+  }
+  function saveAccountPrefs(uid) {
+    if (!uid) return;
+    try {
+      var snap = {
+        cfg: localStorage.getItem(LS_CFG) || "",
+        wiz: localStorage.getItem(LS_WIZ_DONE) || "",
+        tour: localStorage.getItem("lb_android_tour_done_v2") || ""
+      };
+      localStorage.setItem(_acctKey(uid), JSON.stringify(snap));
+    } catch (_e) {}
+  }
+  function clearActiveAccountState() {
+    try {
+      localStorage.removeItem(LS_CFG);
+      localStorage.removeItem(LS_WIZ_DONE);
+      localStorage.removeItem(LS_PROFILE);
+      localStorage.removeItem(LS_MISTAKES);
+      localStorage.removeItem(LS_DELETED);
+      localStorage.removeItem("lb_android_tour_done_v2");
+    } catch (_e) {}
+    ["setGeminiKey", "setGroqKey", "wizApiKey", "wizGroqBackup", "profName", "profGoal", "profEmail", "profPhone"].forEach(function (id) {
+      var el = document.getElementById(id); if (el) el.value = "";
+    });
+  }
+  function restoreAccountPrefs(uid) {
+    clearActiveAccountState();
+    if (!uid) return false;
+    try {
+      var raw = localStorage.getItem(_acctKey(uid));
+      if (!raw) return false;
+      var snap = JSON.parse(raw);
+      if (snap && snap.cfg) localStorage.setItem(LS_CFG, snap.cfg);
+      if (snap && snap.wiz) localStorage.setItem(LS_WIZ_DONE, snap.wiz);
+      if (snap && snap.tour) localStorage.setItem("lb_android_tour_done_v2", snap.tour);
+      return true;
+    } catch (_e) { return false; }
+  }
+  window.deleteAccountAndData = async function () {
+    var sess = getSessionUser();
+    var uid = sess ? String(sess.id || sess.email || "") : "";
+    var conf = prompt("Type DELETE to permanently erase all your chapters, mistakes, profile, and cloud notes on this account:");
+    if (String(conf || "").trim().toUpperCase() !== "DELETE") {
+      if (conf !== null) toast("Account deletion cancelled.", "");
+      return;
+    }
+    toast("Deleting account data...", "");
+    try {
+      var cs = await getValidCloudSess();
+      if (cs && cs.access_token && cs.user_id) {
+        await fetch(SUPABASE_URL + "/rest/v1/lb_cloud_notes?user_id=eq." + encodeURIComponent(cs.user_id), {
+          method: "DELETE", headers: sbHeaders(cs.access_token)
+        }).catch(function () {});
+        await fetch(SUPABASE_URL + "/auth/v1/logout", {
+          method: "POST", headers: sbHeaders(cs.access_token)
+        }).catch(function () {});
+      }
+    } catch (_e) {}
+    if (uid) { try { localStorage.removeItem(_acctKey(uid)); } catch (_e) {} }
+    setSessionUser(null, false);
+    await clearLocalNotesStore();
+    clearActiveAccountState();
+    try { localStorage.removeItem(LS_LAST_UID); localStorage.removeItem(LS_CLOUD_AUTH); } catch (_e) {}
+    var np = document.getElementById("notesPaper"); if (np) np.innerHTML = "";
+    renderLibrary(); renderProfileUi();
+    if (window.__lbRefreshResumePickers) window.__lbRefreshResumePickers();
+    document.getElementById("authPass").value = "";
+    state.emailMode = "signup"; toggleEmailMode();
+    document.getElementById("authOverlay").classList.add("open");
+    toast("All account data permanently deleted.", "ok");
+  };
+
   window.signOutUser = async function () {
     var sess = getSessionUser();
+    var outUid = sess ? String(sess.id || sess.email || "") : "";
+    if (outUid) saveAccountPrefs(outUid);
     if (sess && sess.access_token) {
       try { await fetch(SUPABASE_URL + "/auth/v1/logout", { method: "POST", headers: sbHeaders(sess.access_token) }); } catch (e) {}
     }
     setSessionUser(null, false);
     await clearLocalNotesStore();
-    try {
-      localStorage.removeItem(LS_PROFILE);
-      localStorage.removeItem(LS_DELETED);
-      localStorage.removeItem(LS_LAST_UID);
-      localStorage.removeItem("lb_android_tour_done_v2");
-    } catch (_e) {}
+    clearActiveAccountState();
+    try { localStorage.removeItem(LS_LAST_UID); localStorage.removeItem(LS_CLOUD_AUTH); } catch (_e) {}
     var np0 = document.getElementById("notesPaper"); if (np0) np0.innerHTML = "";
     renderLibrary(); renderProfileUi();
     if (window.__lbRefreshResumePickers) window.__lbRefreshResumePickers();

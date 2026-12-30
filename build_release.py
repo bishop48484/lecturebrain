@@ -2,7 +2,7 @@
 from __future__ import annotations
 import hashlib, json, os, pathlib, shutil, subprocess
 
-APP_VERSION = "1.5.0"
+APP_VERSION = "1.5.1"
 ROOT = pathlib.Path(__file__).resolve().parent
 PY_EXE = ROOT / ".venv" / "Scripts" / "python.exe"
 STAGING, DIST_DIR, RELEASE_DIR = ROOT / "build_staging", ROOT / "dist", ROOT / "release"
@@ -25,7 +25,8 @@ UninstallDisplayIcon={app}\LectureBrain.exe
 Compression=lzma2/normal
 SolidCompression=yes
 WizardStyle=modern
-CloseApplications=yes
+CloseApplications=force
+CloseApplicationsFilter=*.exe,*.dll
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a Desktop shortcut"; GroupDescription: "Additional icons:"

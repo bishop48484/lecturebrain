@@ -1,9 +1,9 @@
 {
-    "version":  "1.5.0",
+    "version":  "1.5.1",
     "release_date":  "2026-12-30",
     "size_mb":  95,
-    "sha256":  "d0c58128a80e932984a25ad7906dd6308f8493c1e1eee6712e677f8ae9079c0b",
-    "download_url":  "https://github.com/bishop48484/lecturebrain/releases/download/v1.5.0/LectureBrain_Setup.exe",
-    "release_page":  "https://github.com/bishop48484/lecturebrain/releases/tag/v1.5.0",
-    "notes":  "v1.5.0: Silent in-app auto-updater fix, Smart Diagram Studio (Neural Nets, ML/Transformer Pipelines, Cycles, Verified Textbook Atlas \u0026 Own Image Upload), Coaching App Lecture Fusion, Smart Ad \u0026 Repetition Filter, Scoped Ask Cortex (save any reply + KaTeX dark/light fix), Per-Account Isolation, Permanent Cloud Delete, 500% Zoom + Ctrl+/-/0 shortcuts, Fit-to-Screen Wide Reader, and 8-Step Animated Tutorial."
+    "sha256":  "bf915c1169d346658ce0e818c03a6f76e0cc26291c9ba9040c6ebc3ec36e9c2a",
+    "download_url":  "https://github.com/bishop48484/lecturebrain/releases/download/v1.5.1/LectureBrain_Setup.exe",
+    "release_page":  "https://github.com/bishop48484/lecturebrain/releases/tag/v1.5.1",
+    "notes":  "v1.5.1: Bulletproof zero-browser silent Windows auto-updater (pure cmd.exe handoff with clean environment \u0026 guaranteed relaunch), plus all v1.5.0 upgrades (Smart Diagram Studio, Lecture Fusion, Ad Filter, Scoped Ask Cortex, 500% Zoom \u0026 Wide Reader)."
 }
