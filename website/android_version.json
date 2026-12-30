@@ -1,10 +1,10 @@
 {
-  "version": "1.5.1",
+  "version": "1.5.2",
   "release_date": "2026-12-30",
   "apk_name": "LectureBrain.apk",
   "size_mb": 4.38,
-  "sha256": "8a34438dc364a931546bcd15a4208e9658585dad8638fe52e09907c2bafb9df1",
+  "sha256": "6c610a6e1ba5083ff69d9357e3daf80712a68c609951db602cbc4ca878ff5639",
   "download_url": "https://lecturebrain.pages.dev/LectureBrain.apk",
-  "release_page": "https://github.com/bishop48484/lecturebrain/releases/tag/v1.5.1",
-  "notes": "v1.5.1: Per-account API key & 3-step Setup Wizard isolation, in-app Delete Account & Data modal, Free 2D Pinch-to-Zoom (up to 300%), Floating Draggable Ask Cortex, Multi-Photo Batch Scan, Smart Diagram Studio & Lecture Fusion."
+  "release_page": "https://github.com/bishop48484/lecturebrain/releases/tag/v1.5.2-android",
+  "notes": "v1.5.2 (Android): Fixed in-app 'Delete Account & Data' confirmation modal (no longer auto-cancelled by Android WebView), plus all v1.5.1 per-account wizard isolation & v1.5.0 upgrades."
 }

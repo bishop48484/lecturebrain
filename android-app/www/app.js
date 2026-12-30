@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var APP_VERSION = "1.5.1";
+  var APP_VERSION = "1.5.2";
   var DIAGRAMS = []; /*__DIAGRAM_MANIFEST__*/
   var PRINT_HEAD_ASSETS = "<style>@font-face { font-family: \"LBHandwritten\"; src: url(\"vendor/PatrickHand-Regular.ttf\") format(\"truetype\"); font-weight: 400 700; font-display: swap; }</style>"; /*__PRINT_HEAD_ASSETS__*/
   var LS_CFG = "lb_android_cfg_v2";
