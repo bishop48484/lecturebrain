@@ -1,0 +1,161 @@
+/* LectureBrain Android Phase 2.1: Diagram Studio, Pinch Zoom (300%), Floating Cortex & Tour */
+.lbm-seg {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px;
+  border-radius: 12px; background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.22);
+  margin: 8px 0 10px;
+}
+.lbm-seg button {
+  border: none; border-radius: 9px; padding: 9px 10px; font-size: 12.5px; font-weight: 700;
+  background: transparent; color: #cbd5e1; cursor: pointer;
+}
+.lbm-seg button.active { background: #e11d48; color: #ffffff; }
+.lbm-inp-wrap { position: relative; display: flex; align-items: center; }
+.lbm-inp-wrap input { padding-right: 36px !important; width: 100%; }
+.lbm-clear {
+  position: absolute; right: 7px; width: 25px; height: 25px; border-radius: 50%;
+  border: none; background: rgba(148, 163, 184, 0.25); color: #f8fafc;
+  font-size: 16px; line-height: 1; display: none; align-items: center; justify-content: center;
+}
+.lbm-clear.show { display: inline-flex; }
+.lbm-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.lbm-dg-meta {
+  display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 7px 10px; border-radius: 10px; background: rgba(10, 16, 32, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.25); font-size: 11.5px; color: #cbd5e1; margin-top: 8px;
+}
+.lbm-dg-meta.show { display: flex; }
+.lbm-badge {
+  padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: 10.5px;
+  background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.5); color: #6ee7b7;
+}
+.lbm-badge.vec { background: rgba(244, 63, 94, 0.18); border-color: rgba(244, 63, 94, 0.52); color: #fda4af; }
+.lbm-preview {
+  min-height: 190px; max-height: 310px; border-radius: 12px; background: #080c16;
+  border: 1px solid rgba(148, 163, 184, 0.24); display: flex; align-items: center; justify-content: center;
+  padding: 8px; margin: 10px 0; overflow: hidden;
+}
+.lbm-preview img { max-width: 100%; max-height: 290px; border-radius: 10px; background: #f8fafc; display: block; }
+.lbm-resume-box {
+  margin-top: 10px; padding: 10px 11px; border-radius: 12px;
+  background: rgba(15, 23, 42, 0.58); border: 1px solid rgba(244, 63, 94, 0.34);
+}
+.lbm-resume-box label { display: block; font-size: 11.5px; font-weight: 700; color: #fda4af; margin-bottom: 5px; }
+.lbm-resume-box select {
+  width: 100%; padding: 9px 10px; border-radius: 9px; font-size: 13px;
+  background: #0b1020; color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.28);
+}
+.lbm-fuse-row {
+  display: flex; align-items: center; gap: 8px; margin-top: 8px;
+}
+.lbm-fuse-hint {
+  font-size: 11.2px; color: #94a3b8; margin-top: 5px; line-height: 1.4;
+}
+
+/* Floating Draggable Ask Cortex AI Human Avatar (Notes Tab) */
+.lbm-cortex-fab {
+  position: fixed; right: 16px; bottom: calc(var(--safe-bot, 14px) + 74px);
+  z-index: 4200; display: none; align-items: center; justify-content: center;
+  width: 56px; height: 56px; border-radius: 50%; border: 2px solid #fda4af;
+  background: linear-gradient(145deg, #e11d48, #881337);
+  box-shadow: 0 10px 26px rgba(225, 29, 72, 0.45), 0 4px 12px rgba(0, 0, 0, 0.55);
+  touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
+}
+.lbm-cortex-fab.show { display: flex; }
+.lbm-cortex-fab:active { cursor: grabbing; transform: scale(0.96); }
+.lbm-cortex-fab svg { width: 34px; height: 34px; pointer-events: none; }
+.lbm-cortex-pulse {
+  position: absolute; inset: -4px; border-radius: 50%;
+  border: 2px solid rgba(244, 63, 94, 0.55); pointer-events: none;
+  animation: lbmCortexPulse 2.4s ease-out infinite;
+}
+@keyframes lbmCortexPulse {
+  0% { transform: scale(0.96); opacity: 0.75; }
+  70% { transform: scale(1.22); opacity: 0; }
+  100% { transform: scale(1.22); opacity: 0; }
+}
+.lbm-cortex-bubble {
+  position: fixed; z-index: 4201; max-width: 220px; padding: 9px 12px;
+  border-radius: 14px 14px 4px 14px; background: #0f172a; color: #f8fafc;
+  border: 1.5px solid rgba(244, 63, 94, 0.65); font-size: 12.2px; font-weight: 700;
+  line-height: 1.35; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
+  opacity: 0; transform: translateY(8px) scale(0.96); pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.lbm-cortex-bubble.show { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+
+/* Fullscreen Pinch-to-Zoom Diagram Viewer (100%-300%, Zero +/- Buttons) */
+.lbm-zoom-bg {
+  display: none; position: fixed; inset: 0; z-index: 99999;
+  background: rgba(2, 5, 12, 0.96); flex-direction: column; align-items: center; justify-content: center;
+  padding: calc(var(--safe-top, 24px) + 10px) 10px calc(var(--safe-bot, 14px) + 10px);
+}
+.lbm-zoom-bg.open { display: flex; }
+.lbm-zoom-bar {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding: 6px 12px;
+  border-radius: 999px; background: #0f172a; border: 1px solid rgba(148, 163, 184, 0.35);
+}
+.lbm-zoom-bar button.cls {
+  border: none; background: #e11d48; color: #fff; border-radius: 999px;
+  padding: 6px 14px; font-size: 12.5px; font-weight: 700;
+}
+.lbm-zoom-stage {
+  width: 95vw; max-height: 80vh; overflow: auto; -webkit-overflow-scrolling: touch;
+  border-radius: 14px; background: #f8fafc; padding: 6px; touch-action: pan-x pan-y;
+}
+.lbm-zoom-stage img { display: block; max-width: none; height: auto; border-radius: 10px; }
+.lbm-zoom-hint { font-size: 11.5px; color: #94a3b8; margin-top: 8px; }
+
+/* Floating Pinch Pill for Notes Reading Zoom */
+.lbm-pinch-pill {
+  position: fixed; top: calc(var(--safe-top, 24px) + 64px); left: 50%; transform: translateX(-50%);
+  z-index: 9000; padding: 5px 13px; border-radius: 999px; background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(244, 63, 94, 0.6); color: #f8fafc; font-size: 12px; font-weight: 800;
+  pointer-events: none; opacity: 0; transition: opacity 0.2s ease;
+}
+.lbm-pinch-pill.show { opacity: 1; }
+
+/* Animated Step-by-Step Pointing Tutorial */
+.lbm-tour-spot {
+  position: fixed; z-index: 95000; border-radius: 12px; pointer-events: none;
+  border: 2px solid #f43f5e;
+  box-shadow: 0 0 0 9999px rgba(2, 5, 12, 0.76), 0 0 22px rgba(244, 63, 94, 0.8);
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lbm-tour-finger {
+  position: fixed; z-index: 95002; pointer-events: none; width: 42px; height: 42px;
+  display: flex; align-items: center; justify-content: center;
+  filter: drop-shadow(0 6px 14px rgba(0,0,0,0.8));
+  transition: left 0.26s ease, top 0.26s ease;
+  animation: lbmFingerBob 0.85s ease-in-out infinite;
+}
+@keyframes lbmFingerBob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(0, -8px) scale(1.08); }
+}
+.lbm-tour-card {
+  position: fixed; z-index: 95003; width: min(350px, 92vw);
+  background: #0f1526; border: 1.5px solid rgba(244, 63, 94, 0.62);
+  border-radius: 16px; padding: 14px 15px; color: #f8fafc;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.88);
+}
+.lbm-tour-step { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #fda4af; }
+.lbm-tour-title { margin: 4px 0 6px; font-size: 15px; font-weight: 800; color: #fff; }
+.lbm-tour-desc { font-size: 12.6px; color: #cbd5e1; line-height: 1.48; margin-bottom: 11px; }
+.lbm-tour-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#notesPaper, #notesPaper * { overflow-wrap: anywhere; word-break: break-word; }
+#notesPaper img { max-width: 100%; height: auto; border-radius: 12px; background: #f8fafc; }
+
+/* KaTeX SVG Transparent Fix (Dark & Light Modes) */
+.katex svg, #notesPaper .katex svg, .chat-msg .katex svg {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  max-width: none !important;
+  height: inherit !important;
+}
+.chat-msg.ai { color: #f1f5f9 !important; background: #131b2e !important; border: 1px solid rgba(148, 163, 184, 0.25); }
+.chat-msg.user { color: #ffffff !important; }

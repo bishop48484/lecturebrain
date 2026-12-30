@@ -43,28 +43,50 @@ def _http_json(
     url: str,
     method: str = "GET",
     headers: Optional[Dict[str, str]] = None,
-    payload: Any = None,
+    payload: Optional[Any] = None,
     timeout: int = 45,
 ) -> Tuple[int, Any]:
+    """HTTP JSON client with heavy-load transient retry & jitter backoff (429/5xx)."""
+    import random as _lba_retry_backoff
+    data = json.dumps(payload).encode("utf-8") if payload is not None else None
     hdrs = dict(headers or {})
-    data_bytes = None
-    if payload is not None:
-        data_bytes = json.dumps(payload).encode("utf-8")
-        hdrs.setdefault("Content-Type", "application/json; charset=UTF-8")
-    req = urllib.request.Request(url, data=data_bytes, headers=hdrs, method=method)
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw = resp.read().decode("utf-8", errors="ignore")
-            try:
-                return resp.status, json.loads(raw) if raw.strip() else {}
-            except Exception:
-                return resp.status, raw
-    except urllib.error.HTTPError as he:
-        raw = he.read().decode("utf-8", errors="ignore")
+    if data is not None and "Content-Type" not in hdrs:
+        hdrs["Content-Type"] = "application/json"
+    last_code, last_body = 0, {"error": "Network unreachable"}
+    max_attempts = 3 if method.upper() in ("GET", "POST") else 1
+    for attempt in range(max_attempts):
+        req = urllib.request.Request(url, data=data, headers=hdrs, method=method)
         try:
-            return he.code, json.loads(raw) if raw.strip() else {}
-        except Exception:
-            return he.code, raw
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                raw = resp.read().decode("utf-8", errors="ignore")
+                try:
+                    return resp.status, (json.loads(raw) if raw.strip() else {})
+                except Exception:
+                    return resp.status, raw
+        except urllib.error.HTTPError as he:
+            raw = he.read().decode("utf-8", errors="ignore") if he.fp else ""
+            try:
+                parsed = json.loads(raw) if raw.strip() else {"error": str(he)}
+            except Exception:
+                parsed = {"error": raw or str(he)}
+            last_code, last_body = he.code, parsed
+            if he.code in (429, 500, 502, 503, 504) and attempt < max_attempts - 1:
+                ra = 0.0
+                try:
+                    ra = float((he.headers or {}).get("Retry-After") or 0)
+                except Exception:
+                    ra = 0.0
+                delay = min(8.0, max(ra, (1.4 * (2 ** attempt)) + _lba_retry_backoff.uniform(0.15, 0.6)))
+                time.sleep(delay)
+                continue
+            return he.code, parsed
+        except Exception as exc:
+            last_code, last_body = 0, {"error": str(exc)}
+            if attempt < max_attempts - 1:
+                time.sleep((1.2 * (2 ** attempt)) + _lba_retry_backoff.uniform(0.1, 0.45))
+                continue
+            return 0, {"error": str(exc)}
+    return last_code, last_body
 
 
 def _get_api_keys(config_path: Path) -> Dict[str, str]:
@@ -866,11 +888,11 @@ def register_pc_addons(
                 ctx_line = f"Current study context: {subj} - {chap}.\n"
 
         prompt = (
-            "You are Cortex, an expert academic tutor. Answer the student's question or solve the attached problem image directly and accurately from your complete subject knowledge "
-            "(do NOT say 'based on the chapter notes' and do NOT restrict yourself to notes).\n"
+            "You are Cortex, the AI Study Tutor & Windows App Guide built into LectureBrain for Windows PC.\nALLOWED SCOPE (STRICT — ONLY THESE TWO AREAS):\n1. ACADEMICS & STUDY: Answer ANY academic doubt across all subjects (Physics, Chemistry, Maths, Biology, CS/AI/ML, Engineering, Medicine, Economics, Commerce, History, Literature, Languages, competitive & board exams) — inside OR outside the current chapter notes. Explain concepts, derive formulas in LaTeX ($...$ or $$...$$), solve attached numerical/diagram screenshots step-by-step, and clarify diagrams clearly.\n2. HOW TO USE LECTUREBRAIN (WINDOWS PC ONLY — give concise PC steps only; NEVER list Android/mobile steps unless the user explicitly asks about mobile):\n   - Live Lecture Capture: Enter Subject & Chapter at the top and click Start; automatically skips ads, sponsor plugs, and repeated explanations.\n   - Coaching App Lecture Fusion: Record the teacher's live Hinglish audio during class, then open Tools -> Import Class PDF -> set Import Mode to 'Fuse into Open Chapter' to merge board slides with spoken shortcuts.\n   - Smart Diagram Studio & Own Image: Click 'Diagram / Image' on the toolbar to generate Neural Networks, ML/Transformer Pipelines, Cycles (Krebs/Calvin), verified Biology/Anatomy textbook figures, Physics/Math vectors, or click '+ Upload Own Image' to drop a local image.\n   - Ask Cortex & Screenshots: Type in the bottom Ask Cortex bar or press Win+Shift+S then Ctrl+V to paste any doubt screenshot, and click '+ Save to Chapter' on any reply to pin it to your open chapter.\n   - Reader & Study Suite: Highlight selected text, Visual Edit, Quiz & Flashcards, Zoom up to 500% with A+/A- or Ctrl+/Ctrl-/Ctrl+0, Tools -> Formula Vault, Mistake Notebook & 1-3-7-21 Revision Radar, Walk Mode, Study Timer, Export A4 PDF, Cloud Sync, Permanent Delete, Account Isolation, and Tools -> Check for Updates (in-app silent update).\nOFF-TOPIC GUARDRAIL (MANDATORY):\n- If the user asks anything unrelated to academics/studying or using LectureBrain (casual chitchat, gossip, movies/games, dating/personal advice, jokes, random stories, news, politics, or non-study tasks), DO NOT answer it. Reply in ONE polite sentence only:\n  'I am Cortex, LectureBrain's academic tutor and app guide — I can only help with study doubts, diagrams, numericals, or how to use LectureBrain.'\n"
+            "Answer directly from your complete subject knowledge (do NOT restrict yourself only to chapter notes).\n"
             f"{ctx_line}"
-            "Give clear step-by-step reasoning, crisp bullet points, exact formulas in LaTeX ($...$), and a clean final answer.\n\n"
-            f"Question: {q or 'Solve this attached problem step-by-step.'}"
+            "For academic questions, show clear step-by-step reasoning, crisp bullets, exact formulas in LaTeX ($...$), and a clean final answer.\n\n"
+            f"Question: {q or 'Solve or explain this attached problem/diagram step-by-step.'}"
         )
         extras = [{"inlineData": {"mimeType": img_mime, "data": img_b64}}] if img_b64 else None
         try:

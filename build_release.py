@@ -2,7 +2,7 @@
 from __future__ import annotations
 import hashlib, json, os, pathlib, shutil, subprocess
 
-APP_VERSION = "1.4.0"
+APP_VERSION = "1.5.0"
 ROOT = pathlib.Path(__file__).resolve().parent
 PY_EXE = ROOT / ".venv" / "Scripts" / "python.exe"
 STAGING, DIST_DIR, RELEASE_DIR = ROOT / "build_staging", ROOT / "dist", ROOT / "release"

@@ -1,9 +1,9 @@
 {
-    "version":  "1.4.0",
-    "release_date":  "2026-12-29",
-    "size_mb":  94.94,
-    "sha256":  "3959c0fe18e742b3f63ab6c99aa35b885e02917d172f95b8f04cd4e2e202a665",
-    "download_url":  "https://github.com/bishop48484/lecturebrain/releases/download/v1.4.0/LectureBrain_Setup.exe",
-    "release_page":  "https://github.com/bishop48484/lecturebrain/releases/tag/v1.4.0",
-    "notes":  "Ask Cortex (Ctrl+V screenshot \u0026 photo solver + Save to Chapter), Profile \u0026 Photo sync, PC-to-Phone Cloud Sync, Formula Vault, Import Class PDF, Walk Mode, Custom \u0026 Reading Uptime Timer, Mistakes \u0026 1-3-7-21 Radar."
+    "version":  "1.5.0",
+    "release_date":  "2026-12-30",
+    "size_mb":  95,
+    "sha256":  "d0c58128a80e932984a25ad7906dd6308f8493c1e1eee6712e677f8ae9079c0b",
+    "download_url":  "https://github.com/bishop48484/lecturebrain/releases/download/v1.5.0/LectureBrain_Setup.exe",
+    "release_page":  "https://github.com/bishop48484/lecturebrain/releases/tag/v1.5.0",
+    "notes":  "v1.5.0: Silent in-app auto-updater fix, Smart Diagram Studio (Neural Nets, ML/Transformer Pipelines, Cycles, Verified Textbook Atlas \u0026 Own Image Upload), Coaching App Lecture Fusion, Smart Ad \u0026 Repetition Filter, Scoped Ask Cortex (save any reply + KaTeX dark/light fix), Per-Account Isolation, Permanent Cloud Delete, 500% Zoom + Ctrl+/-/0 shortcuts, Fit-to-Screen Wide Reader, and 8-Step Animated Tutorial."
 }

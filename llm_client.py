@@ -136,15 +136,33 @@ class LLMClient:
                 ),
             )
 
-        pool = ThreadPoolExecutor(max_workers=1)
-        fut = pool.submit(_run)
-        try:
-            resp = fut.result(timeout=timeout)
-        except FutureTimeout:
-            pool.shutdown(wait=False)
-            raise RuntimeError(f"{model_name} timed out after {timeout}s")
-        else:
-            pool.shutdown(wait=False)
+        import random as _lb_gem_retry
+        resp = None
+        last_exc = None
+        for _att in range(3):
+            pool = ThreadPoolExecutor(max_workers=1)
+            fut = pool.submit(_run)
+            try:
+                resp = fut.result(timeout=max(timeout, 45))
+                pool.shutdown(wait=False)
+                last_exc = None
+                break
+            except FutureTimeout:
+                pool.shutdown(wait=False)
+                last_exc = RuntimeError(f"{model_name} timed out after {max(timeout, 45)}s")
+                if _att < 2:
+                    time.sleep(1.3 * (2 ** _att) + _lb_gem_retry.uniform(0.1, 0.4))
+                    continue
+            except Exception as _ge:
+                pool.shutdown(wait=False)
+                last_exc = _ge
+                _gs = str(_ge).lower()
+                if any(k in _gs for k in ("429", "resource_exhausted", "500", "502", "503", "504", "unavailable", "deadline", "temporarily")) and _att < 2:
+                    time.sleep(1.5 * (2 ** _att) + _lb_gem_retry.uniform(0.15, 0.55))
+                    continue
+                raise
+        if last_exc is not None:
+            raise last_exc
 
         self._cloud_cooldown_until = 0.0
         self.last_engine_used = f"Gemini ({model_name})"

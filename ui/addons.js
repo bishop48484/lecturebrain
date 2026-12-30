@@ -1257,25 +1257,218 @@
   })();
 
 
-  /* Ensure notes reading pane and its direct wrapper stretch cleanly to fit screen */
+  /* Ensure notes reading pane and its wrapper stretch cleanly to fit screen (print-safe) */
   (function lbaWidenReader() {
+    if (!document.getElementById("lbaWideScreenStyle")) {
+      var st = document.createElement("style");
+      st.id = "lbaWideScreenStyle";
+      st.textContent = "@media screen { html body main#notesContainer, html body.ink-mode main#notesContainer, html body.light-mode main#notesContainer { width: 100% !important; max-width: min(1680px, 96vw) !important; margin-left: auto !important; margin-right: auto !important; } }";
+      document.body.appendChild(st);
+    }
     function applyWide() {
       var nc = document.getElementById("notesContainer");
       if (!nc) return;
-      var cur = nc;
-      for (var d = 0; d < 4 && cur && cur !== document.body; d++) {
-        var cs = getComputedStyle(cur);
-        var mw = parseFloat(cs.maxWidth || "0");
-        if (mw && mw > 500 && mw < 1280) {
-          cur.style.maxWidth = "min(1560px, 96vw)";
-          cur.style.width = "100%";
+      nc.style.setProperty("width", "100%", "important");
+      nc.style.setProperty("max-width", "min(1680px, 96vw)", "important");
+      var cur = nc.parentElement;
+      for (var d = 0; d < 3 && cur && cur !== document.body; d++) {
+        var mw = parseFloat(getComputedStyle(cur).maxWidth || "0");
+        if (mw && mw > 500 && mw < 1500) {
+          cur.style.setProperty("max-width", "100%", "important");
+          cur.style.setProperty("width", "100%", "important");
         }
         cur = cur.parentElement;
       }
     }
     applyWide();
-    setTimeout(applyWide, 700);
+    setTimeout(applyWide, 400);
+    setTimeout(applyWide, 1200);
     window.addEventListener("resize", applyWide);
+  })();
+
+
+  /* PC Keyboard Zoom Shortcuts: Ctrl + / Ctrl - / Ctrl 0 */
+  (function lbaCtrlZoomShortcuts() {
+    document.addEventListener("keydown", function (e) {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        if (typeof window.adjustNoteFont === "function") window.adjustNoteFont(0.15);
+      } else if (e.key === "-" || e.key === "_") {
+        e.preventDefault();
+        if (typeof window.adjustNoteFont === "function") window.adjustNoteFont(-0.15);
+      } else if (e.key === "0") {
+        e.preventDefault();
+        if (typeof window.adjustNoteFont === "function") {
+          for (var i = 0; i < 20; i++) window.adjustNoteFont(-0.2);
+          window.adjustNoteFont(0.16);
+        }
+      }
+    });
+  })();
+
+
+  /* =====================================================================
+     12. MULTI-REPLY ASK CORTEX DRAWER (SAVE ANY REPLY IN LONG CHAT) + KATEX SVG FIX
+     ===================================================================== */
+  (function lbaUpgradeMultiReplyCortex() {
+    if (!document.getElementById("lbaKatexSvgFix")) {
+      var ks = document.createElement("style");
+      ks.id = "lbaKatexSvgFix";
+      ks.textContent = "html body .katex svg, html body #notesContainer .katex svg, html body.ink-mode #notesContainer .katex svg, html body.light-mode #notesContainer .katex svg { background: transparent !important; background-color: transparent !important; border: none !important; border-radius: 0 !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important; max-width: none !important; height: inherit !important; }";
+      document.body.appendChild(ks);
+    }
+
+    var drawer = document.createElement("div");
+    drawer.id = "lbaCortexDrawer";
+    drawer.innerHTML = [
+      '<div class="lba-cx-head">',
+      '  <h4>Ask Cortex &bull; Academic Tutor &amp; App Guide</h4>',
+      '  <div style="display:flex;gap:6px;">',
+      '    <button type="button" class="lba-btn ghost" style="padding:3px 9px;font-size:11.5px;" onclick="lbaClearCortexChat()">Clear</button>',
+      '    <button type="button" class="lba-btn ghost" style="padding:3px 9px;font-size:13px;" onclick="lbaCloseCortexDrawer()">&times;</button>',
+      '  </div>',
+      '</div>',
+      '<div class="lba-cx-log" id="lbaCortexLog"></div>'
+    ].join("");
+    document.body.appendChild(drawer);
+
+    var _cxMsgs = {};
+    var _cxSeq = 0;
+
+    function renderCortexMarkdown(md, el) {
+      var raw = String(md || "");
+      try {
+        if (window.marked && typeof window.marked.parse === "function") {
+          el.innerHTML = window.marked.parse(raw);
+        } else {
+          el.innerHTML = esc(raw).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>");
+        }
+        if (typeof window.renderMathInElement === "function") {
+          window.renderMathInElement(el, {
+            delimiters: [
+              { left: "$$", right: "$$", display: true },
+              { left: "$", right: "$", display: false },
+              { left: "\\(", right: "\\)", display: false },
+              { left: "\\[", right: "\\]", display: true }
+            ],
+            throwOnError: false
+          });
+        }
+      } catch (e) {
+        el.textContent = raw;
+      }
+    }
+
+    window.lbaCloseCortexDrawer = function () { drawer.classList.remove("open"); };
+    window.lbaClearCortexChat = function () {
+      _cxMsgs = {};
+      var log = document.getElementById("lbaCortexLog");
+      if (log) log.innerHTML = "";
+    };
+    window.lbaSaveCortexReplyById = async function (mid, btnEl) {
+      var item = _cxMsgs[mid];
+      if (!item) return;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Saving..."; }
+      try {
+        var r = await postApi("/api/addons/save-to-chapter", {
+          session_id: activeSid(),
+          question: item.q,
+          answer: item.a
+        });
+        if (r && r.ok) {
+          if (btnEl) { btnEl.textContent = "Saved ✓"; btnEl.disabled = false; }
+          if (typeof window.openPastSession === "function" && r.session_id) window.openPastSession(r.session_id);
+          toast("Saved reply to chapter!", "ok");
+        } else {
+          if (btnEl) { btnEl.textContent = "+ Save to Chapter"; btnEl.disabled = false; }
+          toast((r && r.message) || "Open a chapter first to save.", "warn");
+        }
+      } catch (e) {
+        if (btnEl) { btnEl.textContent = "+ Save to Chapter"; btnEl.disabled = false; }
+        toast("Could not save reply.", "warn");
+      }
+    };
+
+    // Hide any legacy single-reply box if present & route window.askBrain to multi-reply drawer
+    var _cxBusy = false;
+    window.askBrain = async function () {
+      if (_cxBusy) return;
+      var inp = document.getElementById("askInput");
+      var q = inp ? inp.value.trim() : "";
+      var imgB64 = (typeof _cortexImgB64 === "string") ? _cortexImgB64 : "";
+      var imgMime = (typeof _cortexImgMime === "string" && _cortexImgMime) ? _cortexImgMime : "image/jpeg";
+      if (!q && !imgB64) { toast("Type a question or paste a doubt screenshot (Ctrl+V).", "warn"); return; }
+
+      // Close legacy single-answer popup if open
+      ["askBox", "askAnswerBox", "lbaCortexModal"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) { el.classList.remove("open", "show"); if (id !== "lbaCortexModal") el.style.display = "none"; }
+      });
+
+      var dispQ = q || "Solve this attached screenshot step-by-step";
+      if (inp) inp.value = "";
+      if (typeof window.lbaClearCortexImg === "function") window.lbaClearCortexImg();
+
+      drawer.classList.add("open");
+      var log = document.getElementById("lbaCortexLog");
+
+      var uDiv = document.createElement("div");
+      uDiv.className = "lba-cx-msg user";
+      uDiv.textContent = (imgB64 ? "[Screenshot] " : "") + dispQ;
+      log.appendChild(uDiv);
+
+      var mid = "cx_" + Date.now() + "_" + (++_cxSeq);
+      var aDiv = document.createElement("div");
+      aDiv.className = "lba-cx-msg ai";
+      aDiv.id = mid;
+      aDiv.textContent = "Thinking...";
+      log.appendChild(aDiv);
+      log.scrollTop = log.scrollHeight;
+
+      _cxBusy = true;
+      try {
+        var res = await postApi("/api/addons/cortex", {
+          question: dispQ,
+          image_base64: imgB64,
+          image_mime: imgMime,
+          session_id: activeSid()
+        });
+        var ansText = (res && res.answer) ? String(res.answer) : "Cortex couldn't answer right now.";
+        aDiv.textContent = "";
+        var bodyDiv = document.createElement("div");
+        renderCortexMarkdown(ansText, bodyDiv);
+        aDiv.appendChild(bodyDiv);
+
+        if (res && res.ok) {
+          _cxMsgs[mid] = { q: dispQ, a: ansText };
+          var sRow = document.createElement("div");
+          sRow.className = "lba-cx-save-row";
+          var sBtn = document.createElement("button");
+          sBtn.type = "button";
+          sBtn.className = "lba-btn ok";
+          sBtn.style.cssText = "padding:4px 11px;font-size:11.5px;";
+          sBtn.textContent = "+ Save to Chapter";
+          sBtn.onclick = function () { window.lbaSaveCortexReplyById(mid, sBtn); };
+          sRow.appendChild(sBtn);
+          aDiv.appendChild(sRow);
+        }
+      } catch (e) {
+        aDiv.textContent = "Cortex couldn't reach AI right now.";
+      } finally {
+        _cxBusy = false;
+        log.scrollTop = log.scrollHeight;
+      }
+    };
+
+    // Re-open drawer when clicking into #askInput if history already exists
+    var aInp = document.getElementById("askInput");
+    if (aInp) {
+      aInp.addEventListener("focus", function () {
+        var log = document.getElementById("lbaCortexLog");
+        if (log && log.children.length > 0) drawer.classList.add("open");
+      });
+    }
   })();
 
 })();

@@ -384,7 +384,7 @@ wiz_html = r'''
         <div class="field" style="margin-top:4px;">
           <label>Where do you normally play your lectures?</label>
           <select id="wizRegion">
-            <option value="left_half">Left Half of Screen (YouTube / PW on left, LectureBrain on right)</option>
+            <option value="left_half">Left Half of Screen (YouTube / Coaching App on left, LectureBrain on right)</option>
             <option value="custom">Custom Cropped Video Box (draw box with Crop Video button)</option>
             <option value="full">Full Screen</option>
           </select>

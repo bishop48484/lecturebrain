@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var APP_VERSION = "1.3.0";
+  var APP_VERSION = "1.5.0";
   var DIAGRAMS = []; /*__DIAGRAM_MANIFEST__*/
   var PRINT_HEAD_ASSETS = "<style>@font-face { font-family: \"LBHandwritten\"; src: url(\"vendor/PatrickHand-Regular.ttf\") format(\"truetype\"); font-weight: 400 700; font-display: swap; }</style>"; /*__PRINT_HEAD_ASSETS__*/
   var LS_CFG = "lb_android_cfg_v2";
@@ -20,7 +20,7 @@
     notes: [],
     currentId: "",
     libFilter: "All",
-    attachType: "", attachName: "", attachMime: "", attachBase64: "", attachBlob: null,
+    attachType: "", attachName: "", attachMime: "", attachBase64: "", attachBlob: null, attachImages: [],
     mediaRecorder: null, recChunks: [], recording: false,
     capPoll: null, capRunning: false, capCount: 0,
     emailMode: "signin",
@@ -32,12 +32,13 @@
     liveModelsCache: [], liveModelsKey: "", askImgBase64: "", askImgName: "", walkSpeed: 1, syncing: false
   };
 
+  var AD_DEDUPE_RULE = " STRICT AUTOMATIC FILTER: Completely ignore YouTube/app ads, sponsor reads, coaching batch promotions, coupon codes, channel plugs, greetings, mic checks, and off-topic banter. If the teacher repeats the same concept slowly multiple times, synthesize it ONCE cleanly — NEVER repeat headings, titles, or definitions. If a segment has zero real academic content, return exactly NONE.";
   var PRESET_RULES = {
-    brief: "Write ultra-concise High-Yield Brief exam notes: crisp bullets (**Term:** concise definition), compact comparison table when useful, key formulas in LaTeX ($...$), and one > [!KEY] callout. Skip filler.",
-    balanced: "Write clear Balanced Notes organized by ## sections, crisp bullet definitions, formulas in LaTeX ($...$), comparison table if concepts contrast, and > [!KEY] takeaways.",
-    deep: "Write Comprehensive study notes with intuition, derivations, one worked example, exam traps in > blockquotes, formulas in LaTeX ($...$), and comparison tables.",
-    review: "Write a 2-minute Quick Review sheet: key formulas list, must-know definitions, and 5 exam traps.",
-    cards: "Write 8 to 12 Q/A active recall Flashcards in clean Markdown: **Q:** question then **A:** concise answer, plus a quick formula table."
+    brief: "Write ultra-concise High-Yield Brief exam notes: crisp bullets (**Term:** concise definition), compact comparison table when useful, key formulas in LaTeX ($...$), and one > [!KEY] callout. Skip filler." + AD_DEDUPE_RULE,
+    balanced: "Write clear Balanced Notes organized by ## sections, crisp bullet definitions, formulas in LaTeX ($...$), comparison table if concepts contrast, and > [!KEY] takeaways." + AD_DEDUPE_RULE,
+    deep: "Write Comprehensive study notes with intuition, derivations, one worked example, exam traps in > blockquotes, formulas in LaTeX ($...$), and comparison tables." + AD_DEDUPE_RULE,
+    review: "Write a 2-minute Quick Review sheet: key formulas list, must-know definitions, and 5 exam traps." + AD_DEDUPE_RULE,
+    cards: "Write 8 to 12 Q/A active recall Flashcards in clean Markdown: **Q:** question then **A:** concise answer, plus a quick formula table." + AD_DEDUPE_RULE
   };
 
   /* Native Safe Area Insets (Fixes Status Bar & Cutout Overlap Across Every Android) */
@@ -183,7 +184,24 @@
     setSessionUser(u, remember);
     document.getElementById("authOverlay").classList.remove("open");
     haptic();
-    toast("Welcome, " + u.name + "!", "ok"); setTimeout(function () { syncCloudNotes(false); }, 800);
+    var _prevUid = localStorage.getItem(LS_LAST_UID) || "";
+    var _curUid = String(u.id || u.email || "");
+    var _acctChanged = !!(_prevUid && _curUid && _prevUid !== _curUid);
+    if (_acctChanged) {
+      try { localStorage.removeItem(LS_WIZ_DONE); localStorage.removeItem("lb_android_tour_done_v2"); localStorage.removeItem(LS_DELETED); localStorage.removeItem(LS_PROFILE); } catch (_e) {}
+    }
+    if (_curUid) try { localStorage.setItem(LS_LAST_UID, _curUid); } catch (_e) {}
+    toast("Welcome, " + u.name + "!", "ok");
+    setTimeout(async function () {
+      if (_acctChanged) { await clearLocalNotesStore(); var np1 = document.getElementById("notesPaper"); if (np1) np1.innerHTML = ""; renderLibrary(); renderProfileUi(); }
+      await syncCloudNotes(false);
+      if (window.__lbRefreshResumePickers) window.__lbRefreshResumePickers();
+      var realNotes = (state.notes || []).filter(function (x) { return x.id !== "welcome_lecturebrain_guide"; });
+      if (realNotes.length === 0 && localStorage.getItem("lb_android_tour_done_v2") !== "1") {
+        if (!localStorage.getItem(LS_WIZ_DONE) || _acctChanged) openWizard();
+        else if (window.lbmSeedWelcomeNote && window.lbmStartTour) { await window.lbmSeedWelcomeNote(true); window.lbmStartTour(true); }
+      }
+    }, 800);
     if (!localStorage.getItem(LS_WIZ_DONE) && !hasAnyKey(loadCfg())) openWizard();
   }
 
@@ -199,7 +217,7 @@
   };
 
   window.startSocialAuth = function (provider) {
-    var url = SUPABASE_URL + "/auth/v1/authorize?provider=" + encodeURIComponent(provider) + "&redirect_to=" + encodeURIComponent(AUTH_REDIRECT);
+    var url = SUPABASE_URL + "/auth/v1/authorize?provider=" + encodeURIComponent(provider) + "&redirect_to=" + encodeURIComponent(AUTH_REDIRECT) + "&prompt=select_account";
     toast("Opening " + (provider === "google" ? "Google" : "GitHub") + " sign-in...", "");
     openExternal(url);
   };
@@ -306,10 +324,20 @@
       try { await fetch(SUPABASE_URL + "/auth/v1/logout", { method: "POST", headers: sbHeaders(sess.access_token) }); } catch (e) {}
     }
     setSessionUser(null, false);
+    await clearLocalNotesStore();
+    try {
+      localStorage.removeItem(LS_PROFILE);
+      localStorage.removeItem(LS_DELETED);
+      localStorage.removeItem(LS_LAST_UID);
+      localStorage.removeItem("lb_android_tour_done_v2");
+    } catch (_e) {}
+    var np0 = document.getElementById("notesPaper"); if (np0) np0.innerHTML = "";
+    renderLibrary(); renderProfileUi();
+    if (window.__lbRefreshResumePickers) window.__lbRefreshResumePickers();
     document.getElementById("authPass").value = "";
     state.emailMode = "signup"; toggleEmailMode();
     document.getElementById("authOverlay").classList.add("open");
-    toast("Signed out.", "ok");
+    toast("Signed out cleanly.", "ok");
   };
 
   /* Profile & PFP Management */
@@ -583,12 +611,38 @@
         tx.onerror = function () { resolve(false); };
       });
     }).catch(function () {
-      try { var l = state.notes.filter(function (x) { return x.id !== note.id; }); l.unshift(note); localStorage.setItem(LS_NOTES, JSON.stringify(l)); } catch (e) {}
+      try { var l = state.notes.filter(function (x) { return x.id !== note.id; }); l.unshift(note); /* safe-ls-strip */ (function(arr){ try { var slim = (arr || []).map(function(x){ return Object.assign({}, x, { markdown: String(x.markdown || "").replace(/data:image\/[a-z0-9+.-]+;base64,[A-Za-z0-9+/=]{300,}/gi, ""), editedHtml: "" }); }); localStorage.setItem(LS_NOTES, JSON.stringify(slim)); } catch(_e){} })(l); } catch (e) {}
       if (!skipCloud) pushNoteToCloud(note);
       return true;
     });
   }
+
+  var LS_DELETED = "lb_android_deleted_ids_v1";
+  var LS_LAST_UID = "lb_android_last_uid_v1";
+  function getDeletedIds() {
+    try { var a = JSON.parse(localStorage.getItem(LS_DELETED) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function addDeletedId(id) {
+    if (!id) return;
+    try {
+      var a = getDeletedIds();
+      if (a.indexOf(id) === -1) { a.push(id); localStorage.setItem(LS_DELETED, JSON.stringify(a.slice(-400))); }
+    } catch (e) {}
+  }
+  function clearLocalNotesStore() {
+    state.notes = []; state.currentId = "";
+    try { localStorage.removeItem(LS_NOTES); } catch (e) {}
+    return openDb().then(function (db) {
+      return new Promise(function (resolve) {
+        var tx = db.transaction(DB_STORE, "readwrite"); tx.objectStore(DB_STORE).clear();
+        tx.oncomplete = function () { resolve(true); };
+        tx.onerror = function () { resolve(false); };
+      });
+    }).catch(function () { return false; });
+  }
+
   function removeNote(id, skipCloud) {
+    if (!skipCloud) addDeletedId(id);
     return openDb().then(function (db) {
       return new Promise(function (resolve) {
         var tx = db.transaction(DB_STORE, "readwrite"); tx.objectStore(DB_STORE).delete(id);
@@ -612,9 +666,11 @@
       var b = document.querySelector('.nav-btn[data-tab="' + t + '"]'); if (b) b.classList.toggle("active", t === name);
     });
     if (name === "Library" || name === "Read") renderLibrary();
-    if (name === "Home") { pollCaptureStatus(); refreshCaptureSessions(); }
+    if (name === "Home") { pollCaptureStatus(); refreshCaptureSessions(); if (window.__lbRefreshResumePickers) window.__lbRefreshResumePickers(); }
     if (name === "Profile") renderProfileUi();
     if (name !== "Read") document.body.classList.remove("chapters-open");
+    if (window.__lbShowCortexOnNotes) window.__lbShowCortexOnNotes(name === "Read");
+    if (name === "Home" && window.__lbRefreshResumePickers) window.__lbRefreshResumePickers();
     window.scrollTo(0, 0);
   };
   window.fillSubject = function (s) {
@@ -641,8 +697,10 @@
       document.getElementById("qcPhotoBtns").style.display = "none";
       document.getElementById("qcVoiceBtns").style.display = "none";
     }
+    var qcSubEl = document.getElementById("qcSubject");
+    if (qcSubEl && /^lecturebrain$/i.test(qcSubEl.value.trim())) qcSubEl.value = "";
     var capSub = document.getElementById("capSubject").value.trim();
-    if (capSub && !document.getElementById("qcSubject").value.trim()) document.getElementById("qcSubject").value = capSub;
+    if (capSub && !/^lecturebrain$/i.test(capSub) && qcSubEl && !qcSubEl.value.trim()) qcSubEl.value = capSub;
     document.getElementById("quickCapModal").classList.add("open");
   };
   window.closeQuickCap = function () {
@@ -673,7 +731,7 @@
   };
   window.closeToolsSheet = function () { document.getElementById("toolsSheet").classList.remove("open"); };
   window.adjustZoom = function (d) {
-    state.zoom = Math.max(0.8, Math.min(1.4, Math.round((state.zoom + d) * 10) / 10));
+    state.zoom = Math.max(0.8, Math.min(3.0, Math.round((state.zoom + d) * 10) / 10));
     document.documentElement.style.setProperty("--note-scale", String(state.zoom));
     toast("Text size: " + Math.round(state.zoom * 100) + "%", "ok");
   };
@@ -1077,10 +1135,12 @@
     var a2 = document.getElementById("askImgInput"); if (a2) a2.value = "";
     var ch = document.getElementById("askAttachChip"); if (ch) ch.classList.remove("show");
   };
-  window.saveAskAnswerToChapter = async function (ansId) {
+  var _askSeq = 0;
+  window.saveAskAnswerToChapter = async function (ansId, btnEl) {
     var note = getCurrentNote();
     if (!note) { toast("Open a chapter first to save this solution.", "warn"); return; }
     var item = _askAnsMap[ansId]; if (!item) return;
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Saving..."; }
     var blockMd = "\n\n### Solved Doubt: " + item.q + "\n" + item.a + "\n";
     note.markdown = (note.markdown || "") + blockMd;
     if (note.editedHtml && note.editedHtml.trim()) {
@@ -1091,6 +1151,7 @@
     note.updatedAt = Date.now();
     await persistNote(note);
     renderNote(note);
+    if (btnEl) { btnEl.textContent = "Saved ✓"; btnEl.disabled = false; }
     haptic();
     toast("Saved to " + note.chapter + "!", "ok");
   };
@@ -1102,34 +1163,36 @@
     var dispQ = q || "Solve this photo step-by-step";
     inp.value = "";
     var log = document.getElementById("askLog");
-    log.innerHTML += '<div class="chat-msg user">' + (hasImg ? "[Photo] " : "") + escHtml(dispQ) + '</div>';
-    var waitId = "aw_" + Date.now();
-    log.innerHTML += '<div class="chat-msg ai" id="' + waitId + '">Thinking...</div>';
+    var uDiv = document.createElement("div");
+    uDiv.className = "chat-msg user";
+    uDiv.textContent = (hasImg ? "[Photo] " : "") + dispQ;
+    log.appendChild(uDiv);
+    var waitId = "aw_" + Date.now() + "_" + (++_askSeq);
+    var aDiv = document.createElement("div");
+    aDiv.className = "chat-msg ai";
+    aDiv.id = waitId;
+    aDiv.textContent = "Thinking...";
+    log.appendChild(aDiv);
     log.scrollTop = log.scrollHeight;
     var btn = document.getElementById("askSendBtn"); btn.disabled = true;
     var extras = hasImg ? [{ inlineData: { mimeType: "image/jpeg", data: state.askImgBase64 } }] : [];
     clearAskImage();
     try {
       var ctx = note ? ("Current study context: " + (note.subject || "Science") + " - " + (note.chapter || "") + ".\n") : "";
-      var prompt = "You are Cortex, an expert tutor. Answer the student's question or solve the attached problem photo directly from your complete subject knowledge (do NOT say 'based on the chapter notes').\n"
+      var prompt = "You are Cortex, the AI Study Tutor & Mobile App Guide built into LectureBrain for Android.\nALLOWED SCOPE (STRICT — ONLY THESE TWO AREAS):\n1. ACADEMICS & STUDY: Answer ANY academic doubt across all subjects (Physics, Chemistry, Maths, Biology, CS/AI/ML, Engineering, Medicine, Economics, Commerce, History, Literature, Languages, competitive & board exams) — inside OR outside the current chapter notes. Explain concepts, derive formulas in LaTeX ($...$ or $$...$$), solve attached numerical/diagram photos step-by-step, and clarify diagrams clearly.\n2. HOW TO USE LECTUREBRAIN (ANDROID MOBILE ONLY — give concise mobile steps only; NEVER list Windows PC steps unless the user explicitly asks about PC):\n   - Live Lecture Capture: On Home, enter Subject & Chapter and tap Start Live Capture; automatically skips ads, sponsor plugs, and repeated teacher explanations.\n   - Resume Chapter & Coaching App Lecture Fusion: On Home, pick an existing chapter in 'Chapter Save Mode' to continue Part 2/3 into the same note, or tap 'Fuse Teacher PDF into Selected Chapter' to merge a coaching board PDF with recorded Hinglish audio.\n   - Quick Capture (Scan Photo / Voice / PDF): On Home -> Quick Capture, snap a photo or pick multiple photos from Gallery at once, record voice, or import a PDF to generate deduplicated Ink notes.\n   - Smart Diagram Studio & Own Image: In the Notes tab, tap 'Diagram' on the top bar to generate Biology/Anatomy figures, Cycles, Neural Networks, ML Pipelines, or upload your own photo from Gallery/Camera.\n   - Floating Ask Cortex: Tap the draggable Cortex avatar on the Notes screen (move it anywhere) to ask doubts or attach a camera/gallery photo, and tap '+ Save to Chapter' on any reply to save it into your notes.\n   - Reader & Study Suite: Two-finger Pinch-to-Zoom up to 300% on notes and diagrams (double-tap to reset), Highlight, Save A4 PDF, Tools -> Formula Vault, Mistake Notebook & 1-3-7-21 Revision Radar, Walk Mode, Study Timer, Quiz/Flashcards, Library permanent delete, Account Isolation, Cloud Sync, and Profile -> Check for Updates.\nOFF-TOPIC GUARDRAIL (MANDATORY):\n- If the user asks anything unrelated to academics/studying or using LectureBrain (casual chitchat, gossip, movies/games, dating/personal advice, jokes, random stories, news, politics, or non-study tasks), DO NOT answer it. Reply in ONE polite sentence only:\n  'I am Cortex, LectureBrain's academic tutor and app guide — I can only help with study doubts, diagrams, numericals, or how to use LectureBrain.'\n"
+        + "Answer directly from your complete subject knowledge (do NOT restrict yourself only to chapter notes).\n"
         + ctx
-        + "Show clear step-by-step reasoning, short bullets, exact formulas in LaTeX ($...$), and a clean final answer.\n\nQuestion: " + dispQ;
+        + "For academic questions, show clear step-by-step reasoning, short bullets, exact formulas in LaTeX ($...$), and a clean final answer.\n\nQuestion: " + dispQ;
       var res = await callSmartTutorAi(prompt, extras);
-      var el = document.getElementById(waitId);
-      if (el) {
-        renderAiChatHtml(res.text, el);
-        _askAnsMap[waitId] = { q: dispQ, a: res.text };
-        if (note) {
-          var sb = document.createElement("button");
-          sb.type = "button"; sb.className = "btn sm ghost save-chap-btn";
-          sb.textContent = "+ Save to Chapter";
-          sb.onclick = function () { saveAskAnswerToChapter(waitId); };
-          el.appendChild(sb);
-        }
-      }
+      renderAiChatHtml(res.text, aDiv);
+      _askAnsMap[waitId] = { q: dispQ, a: res.text };
+      var sb = document.createElement("button");
+      sb.type = "button"; sb.className = "btn sm ghost save-chap-btn";
+      sb.textContent = "+ Save to Chapter";
+      sb.onclick = function () { saveAskAnswerToChapter(waitId, sb); };
+      aDiv.appendChild(sb);
     } catch (e) {
-      var el2 = document.getElementById(waitId);
-      if (el2) el2.textContent = e.message || "Couldn't answer right now.";
+      aDiv.textContent = (e && e.message) || "Couldn't answer right now.";
     } finally {
       btn.disabled = false; log.scrollTop = log.scrollHeight;
     }
@@ -1278,26 +1341,67 @@
   /* Attachments & Share Target */
   function showAttach(label) { document.getElementById("attachLabel").textContent = label; document.getElementById("attachPreview").classList.add("show"); }
   window.clearAttachment = function () {
+    state.attachImages = [];
     state.attachType = ""; state.attachName = ""; state.attachMime = ""; state.attachBase64 = ""; state.attachBlob = null;
     document.getElementById("imgInput").value = ""; document.getElementById("camInput").value = ""; document.getElementById("audInput").value = ""; var pi = document.getElementById("pdfInput"); if (pi) pi.value = "";
     document.getElementById("attachPreview").classList.remove("show");
   };
-  function handleImageFile(file) {
-    if (!file) return;
-    var r = new FileReader();
-    r.onload = function (ev) {
-      var img = new Image();
-      img.onload = function () {
-        var maxSide = 1280, w = img.width, h = img.height;
-        if (w > maxSide || h > maxSide) { if (w >= h) { h = Math.round(h * maxSide / w); w = maxSide; } else { w = Math.round(w * maxSide / h); h = maxSide; } }
-        var c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
-        state.attachType = "image"; state.attachName = file.name || "slide.jpg"; state.attachMime = "image/jpeg";
-        state.attachBase64 = c.toDataURL("image/jpeg", 0.82).split(",")[1] || ""; state.attachBlob = null;
-        showAttach("Photo ready: " + state.attachName);
+  function compressScanPhoto(file, isBatch) {
+    return new Promise(function (resolve) {
+      var r = new FileReader();
+      r.onerror = function () { resolve(null); };
+      r.onload = function (ev) {
+        var img = new Image();
+        img.onerror = function () { resolve(null); };
+        img.onload = function () {
+          var maxSide = isBatch ? 1040 : 1280, w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) { h = Math.round(h * maxSide / w); w = maxSide; }
+            else { w = Math.round(w * maxSide / h); h = maxSide; }
+          }
+          var c = document.createElement("canvas"); c.width = w; c.height = h;
+          var ctx = c.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          var b64 = c.toDataURL("image/jpeg", isBatch ? 0.74 : 0.82).split(",")[1] || "";
+          c.width = 1; c.height = 1;
+          resolve(b64 ? { name: file.name || "slide.jpg", data: b64 } : null);
+        };
+        img.src = ev.target.result;
       };
-      img.src = ev.target.result;
-    };
-    r.readAsDataURL(file);
+      r.readAsDataURL(file);
+    });
+  }
+  async function handleImageFiles(fileList) {
+    var arr = Array.prototype.slice.call(fileList || []).filter(Boolean);
+    if (!arr.length) return;
+    if (state.attachType !== "image") state.attachImages = [];
+    var remaining = 100 - state.attachImages.length;
+    if (remaining <= 0 || arr.length > remaining) {
+      try { alert("You can add up to 100 images."); } catch (_ae) { toast("You can add up to 100 images.", "warn"); }
+      if (remaining <= 0) return;
+      arr = arr.slice(0, remaining);
+    }
+    var isBatch = (state.attachImages.length + arr.length) > 1;
+    showAttach("Preparing " + arr.length + " photo(s)...");
+    for (var i = 0; i < arr.length; i++) {
+      var item = await compressScanPhoto(arr[i], isBatch);
+      if (item) state.attachImages.push(item);
+      if (arr.length > 5 && ((i + 1) % 5 === 0 || i === arr.length - 1)) {
+        showAttach("Prepared " + (i + 1) + " of " + arr.length + " photos...");
+      }
+    }
+    if (!state.attachImages.length) { toast("Could not read selected photo(s).", "warn"); return; }
+    state.attachType = "image";
+    state.attachMime = "image/jpeg";
+    state.attachBlob = null;
+    state.attachName = state.attachImages.length === 1 ? state.attachImages[0].name : (state.attachImages.length + " photos");
+    state.attachBase64 = state.attachImages[0].data;
+    showAttach(state.attachImages.length === 1
+      ? ("Photo ready: " + state.attachName)
+      : (state.attachImages.length + " photos ready"));
+  }
+  function handleImageFile(file) {
+    if (file) handleImageFiles([file]);
   }
   function handlePdfFile(file) {
     if (!file) return;
@@ -1420,10 +1524,10 @@
     var k = (cfg.geminiKey || "").trim(); if (!k) throw new Error("Connect Gemini in Profile");
     var discovered = [];
     try { discovered = await discoverGeminiModels(k, false); } catch (e) {}
-    var cands = ["gemini-flash-lite-latest"];
-    if (cfg.geminiModel && !/2\.(0|5)/i.test(cfg.geminiModel) && cands.indexOf(cfg.geminiModel) === -1) cands.push(cfg.geminiModel);
+    var cands = ["gemini-flash-lite-latest", "gemini-flash-latest"];
+    if (cfg.geminiModel && !/2\.(0|5)|3\.5/i.test(cfg.geminiModel) && cands.indexOf(cfg.geminiModel) === -1) cands.splice(1, 0, cfg.geminiModel);
     discovered.forEach(function (m) {
-      if (/2\.(0|5)|customtools/i.test(m)) return;
+      if (/2\.(0|5)|3\.5|customtools/i.test(m)) return;
       if (cands.indexOf(m) === -1 && cands.length < 8) cands.push(m);
     });
 
@@ -1431,32 +1535,49 @@
     var lastErr = "Could not reach Gemini — check internet";
     for (var i = 0; i < cands.length; i++) {
       var m = cands[i];
-      var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      var toId = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 40000) : null;
-      try {
-        var resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(m) + ":generateContent?key=" + encodeURIComponent(k), {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          signal: ctrl ? ctrl.signal : undefined,
-          body: JSON.stringify({ contents: [{ role: "user", parts: parts }], generationConfig: { temperature: 0.3 } })
-        });
-        if (toId) clearTimeout(toId);
-        if (resp.ok) {
-          var d = await resp.json();
-          var cp = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
-          var t = cp.map(function (p) { return p.text || ""; }).join("").trim();
-          if (t) {
-            if (cfg.geminiModel !== m) { cfg.geminiModel = m; saveCfg(cfg); }
-            return { text: t };
+      for (var att = 0; att < 2; att++) {
+        var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var toId = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 55000) : null;
+        try {
+          var resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(m) + ":generateContent?key=" + encodeURIComponent(k), {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            signal: ctrl ? ctrl.signal : undefined,
+            body: JSON.stringify({ contents: [{ role: "user", parts: parts }], generationConfig: { temperature: 0.3 } })
+          });
+          if (toId) clearTimeout(toId);
+          if (resp.ok) {
+            var d = await resp.json();
+            var cp = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
+            var t = cp.map(function (p) { return p.text || ""; }).join("").trim();
+            if (t) {
+              if (cfg.geminiModel !== m) { cfg.geminiModel = m; saveCfg(cfg); }
+              return { text: t };
+            }
+            lastErr = "AI returned an empty response — trying backup model";
+            break;
+          } else {
+            if (resp.status === 401 || resp.status === 403) throw new Error("Invalid Gemini key — check Profile");
+            if (resp.status === 429 || resp.status >= 500) {
+              lastErr = resp.status === 429 ? "High AI traffic — retrying..." : ("AI busy (HTTP " + resp.status + ")");
+              if (att === 0) {
+                var waitMs = 1400 + Math.floor(Math.random() * 650);
+                await new Promise(function (r) { setTimeout(r, waitMs); });
+                continue;
+              }
+              break;
+            }
+            if (resp.status !== 404) lastErr = "AI busy (HTTP " + resp.status + ")";
+            break;
           }
-        } else {
-          if (resp.status === 401 || resp.status === 403) throw new Error("Invalid Gemini key — check Profile");
-          if (resp.status === 429) lastErr = "Free AI limit reached — try again in a minute";
-          else if (resp.status !== 404) lastErr = "AI busy (HTTP " + resp.status + ")";
+        } catch (fe) {
+          if (toId) clearTimeout(toId);
+          if (fe && /Invalid Gemini key/i.test(fe.message || "")) throw fe;
+          lastErr = (fe && fe.name === "AbortError") ? "AI timed out — retrying backup model" : "Network hiccup — retrying";
+          if (att === 0) {
+            await new Promise(function (r) { setTimeout(r, 1200 + Math.floor(Math.random() * 450)); });
+            continue;
+          }
         }
-      } catch (fe) {
-        if (toId) clearTimeout(toId);
-        if (fe && /Invalid Gemini key/i.test(fe.message || "")) throw fe;
-        if (fe && fe.name === "AbortError") lastErr = "AI timed out — retrying backup model";
       }
     }
     throw new Error(lastErr);
@@ -1500,28 +1621,97 @@
 
   /* Create, Preview, Compress */
   window.generateQuickNotes = async function () {
-    var subject = document.getElementById("qcSubject").value.trim() || "Study";
+    var rawSub = document.getElementById("qcSubject").value.trim();
+    var subject = (rawSub && !/^lecturebrain$/i.test(rawSub)) ? rawSub : "Study";
     var chapter = document.getElementById("qcChapter").value.trim() || "Quick Notes";
     var sharedTxt = document.getElementById("qcShareTextWrap").style.display === "block"
       ? document.getElementById("qcShareText").value.trim() : "";
-    if (!state.attachBase64 && !sharedTxt) { toast("Capture a photo or record/pick audio first.", "warn"); return; }
+    var imgs = (state.attachType === "image" && Array.isArray(state.attachImages)) ? state.attachImages : [];
+    if (!state.attachBase64 && !imgs.length && !sharedTxt) { toast("Capture/select photo(s), PDF, or audio first.", "warn"); return; }
+    var cfg = loadCfg();
     var btn = document.getElementById("qcGenBtn"); btn.disabled = true; btn.textContent = "Creating Ink Notes...";
     try {
-      var prompt = "You are LectureBrain.\nSubject: " + subject + "\nChapter: " + chapter + "\n" + (PRESET_RULES[state.preset] || PRESET_RULES.brief)
-        + "\nReturn ONLY clean Markdown (start from ## sections, no # title). Use $...$ for math.\n\n"
-        + (sharedTxt ? ("SHARED SOURCE:\n" + sharedTxt) : (
-            state.attachType === "pdf"
-              ? "Read every page of the attached teacher/coaching PDF (including handwritten board slides) and distill it into crisp, exam-ready Ink Markdown notes with ALL formulas in LaTeX ($...$), key derivations, tables, and exam traps."
-              : (state.attachType === "audio"
-                ? "Listen carefully to this lecture audio (may be in Hinglish — Hindi + English technical terms). Translate and structure it into crisp English Ink Markdown notes. Reconstruct ALL exact standard physics/chemistry/maths formulas ($...$), equations, IUPAC names, and sign conventions referenced verbally by the teacher so there are zero missing formulas."
-                : "Analyze the attached whiteboard/slide photo carefully and produce clean exam-ready notes with all formulas in LaTeX ($...$).")
-          ));
-      var extras = []; if (state.attachBase64) extras.push({ inlineData: { mimeType: state.attachMime, data: state.attachBase64 } });
-      var res = await callAiWithFallback(prompt, extras, state.attachBlob, state.attachName);
-      var note = { id: "n_" + Date.now(), subject: subject, chapter: chapter, markdown: res.text, backupMarkdown: "", pinned: false, updatedAt: Date.now() };
-      state.notes.unshift(note); await persistNote(note); renderNote(note); renderProfileUi();
+      var finalMd = "";
+      var _qcResId = window.__lbQcResumeTargetId || "";
+      var _qcEx = _qcResId ? state.notes.find(function (x) { return x.id === _qcResId; }) : null;
+
+      if (imgs.length > 1) {
+        if (!cfg.geminiKey) { openWizard(); throw new Error("Connect Gemini in Profile/Wizard for multi-photo scan."); }
+        var batches = [];
+        for (var bi = 0; bi < imgs.length; bi += 4) batches.push(imgs.slice(bi, bi + 4));
+        var bResults = new Array(batches.length), bDone = 0, bCur = 0;
+        btn.textContent = "Analyzing " + imgs.length + " photos (0/" + batches.length + " batches)...";
+        async function photoWorker() {
+          while (true) {
+            var idx = bCur++;
+            if (idx >= batches.length) break;
+            var bParts = batches[idx].map(function (it) { return { inlineData: { mimeType: "image/jpeg", data: it.data } }; });
+            var bp = "You are LectureBrain. Analyze these " + bParts.length + " textbook/board/slide photos (batch " + (idx + 1) + " of " + batches.length + ").\n"
+              + "Subject: " + subject + " | Chapter: " + chapter + "\n"
+              + "RULES: Write clean, non-repetitive exam-ready Ink Markdown notes with ALL formulas in LaTeX ($...$), definitions, derivations, and key tables. "
+              + "Do NOT write a # chapter title. Skip blank pages, ads, watermarks, or duplicate slides. If no academic content is visible, reply NONE.\n"
+              + (PRESET_RULES[state.preset] || PRESET_RULES.brief) + "\nReturn ONLY clean Markdown (start from ## sections).";
+            var br = await callGemini(cfg, bp, bParts);
+            bResults[idx] = (br && br.text) ? br.text : "";
+            bDone++;
+            btn.textContent = "Analyzed batch " + bDone + "/" + batches.length + " (" + imgs.length + " photos)...";
+          }
+        }
+        var pw = [];
+        for (var w = 0; w < Math.min(2, batches.length); w++) pw.push(photoWorker());
+        await Promise.all(pw);
+
+        btn.textContent = "Merging & deduplicating " + imgs.length + " photos...";
+        // Hierarchical consolidation if > 26k chars so 50-100 photos never truncate!
+        var validSecs = bResults.map(function (t) { return String(t || "").trim(); }).filter(function (t) { return t && t.toUpperCase() !== "NONE"; });
+        if (!validSecs.length) throw new Error("No readable academic content found in selected photos.");
+        var joinedLen = validSecs.join("\n\n").length;
+        if (joinedLen > 24000 && validSecs.length > 6) {
+          var midSecs = [];
+          for (var mi = 0; mi < validSecs.length; mi += 5) {
+            btn.textContent = "Consolidating part " + (Math.floor(mi / 5) + 1) + "...";
+            var partMd = await consolidateAndDedupeNotes(cfg, subject, chapter, validSecs.slice(mi, mi + 5), "", null);
+            if (partMd) midSecs.push(partMd);
+          }
+          finalMd = await consolidateAndDedupeNotes(cfg, _qcEx ? (_qcEx.subject || subject) : subject, _qcEx ? (_qcEx.chapter || chapter) : chapter, midSecs, _qcEx ? (_qcEx.markdown || "") : "", null);
+        } else {
+          finalMd = await consolidateAndDedupeNotes(cfg, _qcEx ? (_qcEx.subject || subject) : subject, _qcEx ? (_qcEx.chapter || chapter) : chapter, validSecs, _qcEx ? (_qcEx.markdown || "") : "", null);
+        }
+        if (!finalMd) finalMd = validSecs.join("\n\n");
+      } else {
+        var prompt = "You are LectureBrain.\nSubject: " + subject + "\nChapter: " + chapter + "\n" + (PRESET_RULES[state.preset] || PRESET_RULES.brief)
+          + "\nReturn ONLY clean Markdown (start from ## sections, no # title). Use $...$ for math.\n\n"
+          + (sharedTxt ? ("SHARED SOURCE:\n" + sharedTxt) : (
+              state.attachType === "pdf"
+                ? "Read every page of the attached teacher/coaching PDF (including handwritten board slides) and distill it into crisp, exam-ready Ink Markdown notes with ALL formulas in LaTeX ($...$), key derivations, tables, and exam traps."
+                : (state.attachType === "audio"
+                  ? "Listen carefully to this lecture audio (may be in Hinglish — Hindi + English technical terms). Translate and structure it into crisp English Ink Markdown notes. Reconstruct ALL exact standard physics/chemistry/maths formulas ($...$), equations, IUPAC names, and sign conventions referenced verbally by the teacher so there are zero missing formulas."
+                  : "Analyze the attached whiteboard/slide photo carefully and produce clean exam-ready notes with all formulas in LaTeX ($...$).")
+            ));
+        var extras = []; if (state.attachBase64) extras.push({ inlineData: { mimeType: state.attachMime, data: state.attachBase64 } });
+        var res = await callAiWithFallback(prompt, extras, state.attachBlob, state.attachName);
+        if (_qcEx) {
+          var fused = await consolidateAndDedupeNotes(cfg, _qcEx.subject || subject, _qcEx.chapter || chapter, [res.text], _qcEx.markdown || "", null);
+          finalMd = fused || ((_qcEx.markdown || "") + "\n\n" + res.text);
+        } else {
+          finalMd = res.text;
+        }
+      }
+
+      var note;
+      if (_qcEx) {
+        _qcEx.backupMarkdown = _qcEx.markdown || "";
+        _qcEx.markdown = finalMd;
+        _qcEx.editedHtml = ""; _qcEx.updatedAt = Date.now();
+        note = _qcEx;
+      } else {
+        note = { id: "note_" + Date.now(), subject: subject, chapter: chapter, markdown: finalMd, backupMarkdown: "", pinned: false, updatedAt: Date.now() };
+        state.notes.unshift(note);
+      }
+      await persistNote(note); renderNote(note); renderProfileUi();
+      if (window.__lbRefreshResumePickers) window.__lbRefreshResumePickers();
       closeQuickCap(); clearAttachment(); document.getElementById("qcShareText").value = "";
-      switchTab("Read"); toast("Ink notes ready!", "ok");
+      switchTab("Read"); toast(_qcEx ? "Merged into chapter!" : "Ink notes ready!", "ok");
     } catch (e) { toast(e.message || "Couldn't create notes.", "warn"); }
     finally { btn.disabled = false; btn.textContent = "Generate Ink Notes"; }
   };
@@ -1699,57 +1889,132 @@
     } catch (e) {}
   };
 
+  async function consolidateAndDedupeNotes(cfg, subject, chapter, rawSections, existingMd, progLbl) {
+    var cleanParts = (rawSections || [])
+      .map(function (t) { return String(t || "").trim(); })
+      .filter(function (t) { return t && t.toUpperCase() !== "NONE"; });
+    if (!cleanParts.length && !existingMd) return "";
+    var combined = cleanParts.join("\n\n---\n\n");
+    if (!existingMd && cleanParts.length <= 1) return combined;
+
+    if (progLbl) progLbl.textContent = existingMd
+      ? "Fusing & deduplicating into existing chapter..."
+      : "Merging & removing repeated topics/explanations...";
+
+    var mergePrompt = existingMd
+      ? ("You are LectureBrain's Lecture Fusion & Deduplication Engine.\n"
+        + "Subject: " + subject + " | Chapter: " + chapter + "\n"
+        + "TASK: Merge the NEW LECTURE SEGMENTS into the EXISTING CHAPTER NOTES below to produce ONE seamless, exam-ready Ink Markdown chapter.\n"
+        + "STRICT RULES:\n"
+        + "1. NEVER repeat the chapter title, duplicate ## headings, or repeat concepts/definitions the teacher explained slowly multiple times.\n"
+        + "2. Preserve all valuable existing points, equations, and image/diagram tags `![...](...)` from the existing chapter, enriching them with new derivations, shortcuts, and examples.\n"
+        + "3. Strip ALL ads, sponsor plugs, coaching promos, coupon codes, greetings, and off-topic banter.\n"
+        + "4. " + (PRESET_RULES[state.preset] || PRESET_RULES.brief) + "\n"
+        + "Return ONLY clean Markdown (start from ## sections, no # title, use $...$ math).\n\n"
+        + "EXISTING CHAPTER NOTES:\n" + String(existingMd).slice(0, 14000) + "\n\n"
+        + "NEW LECTURE SEGMENTS:\n" + combined.slice(0, 18000))
+      : ("You are LectureBrain's Smart Anti-Repetition Consolidator.\n"
+        + "Subject: " + subject + " | Chapter: " + chapter + "\n"
+        + "TASK: Merge these sequential lecture sections into ONE clean, non-repetitive, exam-ready Ink Markdown chapter.\n"
+        + "STRICT RULES:\n"
+        + "1. Teachers often teach slowly and repeat the same concept 3-4 times across segments. Consolidate every repeated heading, definition, and formula into ONE crisp, complete explanation — ZERO duplicate headings or repeated titles!\n"
+        + "2. Remove ALL ads, sponsor reads, batch promotions, greetings, and filler.\n"
+        + "3. Keep logical study flow, every unique formula in LaTeX ($...$), comparison tables, and exam traps.\n"
+        + "4. " + (PRESET_RULES[state.preset] || PRESET_RULES.brief) + "\n"
+        + "Return ONLY clean Markdown (start from ## sections, no # title).\n\n"
+        + "RAW LECTURE SEGMENTS:\n" + combined.slice(0, 26000));
+    try {
+      var mr = await callGemini(cfg, mergePrompt, []);
+      var txt = String((mr && mr.text) || "").trim();
+      if (txt && txt.length > 60 && txt.toUpperCase() !== "NONE") return txt;
+    } catch (_me) {}
+    return existingMd ? (existingMd.trim() + "\n\n" + combined) : combined;
+  }
+
+  async function saveOrResumeCaptureNote(sid, subject, chapter, finalMd, targetNoteId) {
+    var existing = targetNoteId ? state.notes.find(function (x) { return x.id === targetNoteId; }) : null;
+    var note;
+    if (existing) {
+      existing.markdown = finalMd;
+      existing.editedHtml = "";
+      existing.updatedAt = Date.now();
+      note = existing;
+    } else {
+      note = { id: "cap_" + sid, subject: subject || "Study", chapter: chapter || "Lecture Notes", markdown: finalMd, backupMarkdown: "", pinned: false, updatedAt: Date.now() };
+      var idx = state.notes.findIndex(function (x) { return x.id === note.id; });
+      if (idx >= 0) state.notes[idx] = note; else state.notes.unshift(note);
+    }
+    await persistNote(note);
+    renderNote(note);
+    renderProfileUi();
+    if (window.__lbRefreshResumePickers) window.__lbRefreshResumePickers();
+    switchTab("Read");
+    toast(existing ? "Merged cleanly into existing chapter!" : "Clean Ink notes ready!", "ok");
+  }
+
   async function openOrProcessCapture(sid, hasNotes) {
     var progWrap = document.getElementById("capProcProg"), progFill = document.getElementById("capProcFill"), progLbl = document.getElementById("capProcLabel");
+    var resumeId = window.__lbCapResumeTargetId || "";
+    var existingNote = resumeId ? state.notes.find(function (x) { return x.id === resumeId; }) : null;
+    var existingMd = existingNote ? String(existingNote.markdown || "") : "";
     try {
       var detail = JSON.parse(window.LBAndroid.getCaptureSessionDetail(sid) || "{}");
-      if (hasNotes && detail.notes && detail.notes.trim()) {
-        var note = { id: "cap_" + sid, subject: detail.subject || "Study", chapter: detail.chapter || "Lecture Notes", markdown: detail.notes.trim(), backupMarkdown: "", pinned: false, updatedAt: Date.now() };
-        var idx = state.notes.findIndex(function (x) { return x.id === note.id; });
-        if (idx >= 0) state.notes[idx] = note; else state.notes.unshift(note);
-        await persistNote(note); renderNote(note); renderProfileUi(); switchTab("Read"); toast("Opened lecture notes!", "ok"); return;
+      var subj = (existingNote && existingNote.subject) || detail.subject || "Study";
+      var chap = (existingNote && existingNote.chapter) || detail.chapter || "Lecture Notes";
+
+      if (hasNotes && detail.notes && detail.notes.trim() && !existingNote) {
+        await saveOrResumeCaptureNote(sid, subj, chap, detail.notes.trim(), "");
+        return;
       }
       var frames = detail.frames || [];
       var audios = detail.audioFiles || [];
+
       if (!frames.length && audios.length) {
         var cfgA = loadCfg();
         if (!cfgA.geminiKey) { openWizard(); toast("Connect Gemini to turn audio into Ink notes.", "warn"); return; }
-        progWrap.classList.add("show"); progFill.style.width = "15%";
-        progLbl.textContent = "Writing notes from " + audios.length + " audio clip(s)...";
-        var aOut = [];
+        progWrap.classList.add("show"); progFill.style.width = "10%";
+        progLbl.textContent = "Listening to " + audios.length + " audio clip(s) (ad-free)...";
+        var aOut = [], coveredHeadings = [];
         for (var ai = 0; ai < audios.length; ai++) {
           var ab64 = window.LBAndroid.getCaptureFrameBase64(sid, audios[ai]);
           if (!ab64) continue;
-          var ap = "You are LectureBrain's Hinglish Lecture Engine. Listen carefully to this coaching lecture audio segment (part " + (ai + 1) + " of " + audios.length + ", spoken in Hinglish / Hindi + English).\n"
-            + "Subject: " + (detail.subject || "Study") + " | Chapter: " + (detail.chapter || "Lecture") + "\n"
-            + "CRITICAL RULES FOR PROTECTED COACHING APPS (Coaching Apps):\n"
-            + "1. Understand all Hinglish explanations cleanly and write clear English exam-ready Ink Markdown notes.\n"
-            + "2. Whenever the teacher verbally explains or points to an equation, law, derivation, or sign convention (e.g., 'delta U barabar q plus w'), RECONSTRUCT the complete, exact textbook formula in LaTeX ($...$) and state exact units/conditions so the student has zero gaps.\n"
-            + "3. If the teacher refers to a complex visual graph/diagram that cannot be seen in audio, add a short note '> [!NOTE] Verify diagram from class PDF' so nothing is missed.\n"
-            + (PRESET_RULES[state.preset] || PRESET_RULES.brief) + "\nReturn ONLY Markdown (start from ## sections, use $...$ math).";
+          var ap = "You are LectureBrain's Hinglish Lecture Engine. Listen carefully to lecture audio segment " + (ai + 1) + " of " + audios.length + " (Hinglish / Hindi + English).\n"
+            + "Subject: " + subj + " | Chapter: " + chap + "\n"
+            + "STRICT RULES:\n"
+            + "1. Write ONLY NEW academic content from this clip in crisp English Ink Markdown. NEVER repeat the chapter title (# heading) or re-explain concepts already covered below.\n"
+            + "2. Reconstruct any spoken equations, laws, derivations, or sign conventions accurately in LaTeX ($...$).\n"
+            + "3. IGNORE all ads, sponsor reads, batch promos, app plugs, greetings, attendance checks, and banter. If this clip has zero new academic content, output exactly: NONE\n"
+            + (coveredHeadings.length ? ("ALREADY COVERED TOPICS (DO NOT REPEAT): " + coveredHeadings.slice(-14).join(" | ") + "\n") : "")
+            + (PRESET_RULES[state.preset] || PRESET_RULES.brief) + "\nReturn ONLY clean Markdown (start from ## sections, no # title).";
           var ar = await callGemini(cfgA, ap, [{ inlineData: { mimeType: "audio/wav", data: ab64 } }]);
-          aOut.push(ar.text);
-          progFill.style.width = Math.round(((ai + 1) / audios.length) * 100) + "%";
+          var aTxt = String((ar && ar.text) || "").trim();
+          if (aTxt && aTxt.toUpperCase() !== "NONE") {
+            aOut.push(aTxt);
+            (aTxt.match(/^##\s+.+$/gm) || []).forEach(function (h) {
+              var hc = h.replace(/^##\s+/, "").trim();
+              if (hc && coveredHeadings.indexOf(hc) === -1) coveredHeadings.push(hc);
+            });
+          }
+          progFill.style.width = Math.round(((ai + 1) / (audios.length + 1)) * 100) + "%";
         }
-        var amerged = aOut.filter(Boolean).join("\n\n").trim();
-        if (!amerged) throw new Error("No notes generated from audio.");
-        var anote = { id: "cap_" + sid, subject: detail.subject || "Study", chapter: detail.chapter || "Lecture Notes", markdown: amerged, backupMarkdown: "", pinned: false, updatedAt: Date.now() };
-        var aex = state.notes.findIndex(function (x) { return x.id === anote.id; });
-        if (aex >= 0) state.notes[aex] = anote; else state.notes.unshift(anote);
-        await persistNote(anote); renderNote(anote); renderProfileUi(); switchTab("Read"); toast("Audio notes ready!", "ok");
+        progFill.style.width = "92%";
+        var amerged = await consolidateAndDedupeNotes(cfgA, subj, chap, aOut, existingMd, progLbl);
+        if (!amerged) throw new Error("No academic notes found in audio (only ads/filler).");
+        progFill.style.width = "100%";
+        await saveOrResumeCaptureNote(sid, subj, chap, amerged, existingNote ? existingNote.id : "");
         return;
       }
+
       if (!frames.length) { toast("No slides or audio were saved in this recording.", "warn"); return; }
       var cfg = loadCfg();
       if (!cfg.geminiKey) { openWizard(); toast("Connect Gemini to turn slides into Ink notes.", "warn"); return; }
 
-      /* Parallel 2-worker ordered slide processor */
       var chunks = [];
       for (var i = 0; i < frames.length; i += 3) chunks.push(frames.slice(i, i + 3));
       var results = new Array(chunks.length);
       var completed = 0, cursor = 0;
       progWrap.classList.add("show"); progFill.style.width = "10%";
-      progLbl.textContent = "Writing Ink notes from " + frames.length + " slides in parallel...";
+      progLbl.textContent = "Reading " + frames.length + " slides (skipping ads & repeats)...";
 
       async function worker() {
         while (true) {
@@ -1761,32 +2026,33 @@
             if (b64) parts.push({ inlineData: { mimeType: "image/jpeg", data: b64 } });
           });
           if (!parts.length) { results[myIdx] = ""; completed++; continue; }
-          var p = "Turn these lecture slide screenshots (section " + (myIdx + 1) + " of " + chunks.length + ") into clean exam-ready Ink Markdown notes.\n"
-            + "Subject: " + (detail.subject || "Study") + " | Chapter: " + (detail.chapter || "Lecture") + "\n"
+          var p = "Turn these lecture slide screenshots (section " + (myIdx + 1) + " of " + chunks.length + ") into clean, non-repetitive exam-ready Ink Markdown notes.\n"
+            + "Subject: " + subj + " | Chapter: " + chap + "\n"
+            + "RULES: Do NOT write a # chapter title. Deduplicate identical/slow-changing slides inside this batch. Ignore video player UI, ads, sponsor popups, and batch promos. If no academic slide is visible, output exactly NONE.\n"
             + (PRESET_RULES[state.preset] || PRESET_RULES.brief) + "\nReturn ONLY clean Markdown (start from ## sections, use $...$ for math).";
           var res = await callGemini(cfg, p, parts);
-          results[myIdx] = res.text;
+          results[myIdx] = (res && res.text) ? res.text : "";
           completed++;
-          progFill.style.width = Math.round((completed / chunks.length) * 100) + "%";
-          progLbl.textContent = "Completed " + completed + " of " + chunks.length + " sections...";
+          progFill.style.width = Math.round((completed / (chunks.length + 1)) * 90) + "%";
+          progLbl.textContent = "Processed " + completed + " of " + chunks.length + " sections...";
         }
       }
       var workers = [];
       for (var w = 0; w < Math.min(2, chunks.length); w++) workers.push(worker());
       await Promise.all(workers);
 
-      var merged = results.filter(Boolean).join("\n\n").trim();
-      if (!merged) throw new Error("No notes generated from slides.");
-      var n2 = { id: "cap_" + sid, subject: detail.subject || "Study", chapter: detail.chapter || "Lecture Notes", markdown: merged, backupMarkdown: "", pinned: false, updatedAt: Date.now() };
-      var ex = state.notes.findIndex(function (x) { return x.id === n2.id; });
-      if (ex >= 0) state.notes[ex] = n2; else state.notes.unshift(n2);
-      await persistNote(n2); renderNote(n2); renderProfileUi(); switchTab("Read"); toast("Ink notes ready!", "ok");
+      progFill.style.width = "94%";
+      var merged = await consolidateAndDedupeNotes(cfg, subj, chap, results, existingMd, progLbl);
+      if (!merged) throw new Error("No academic notes found in slides.");
+      progFill.style.width = "100%";
+      await saveOrResumeCaptureNote(sid, subj, chap, merged, existingNote ? existingNote.id : "");
     } catch (e) {
-      toast(e.message || "Couldn't process slides right now.", "warn");
+      toast(e.message || "Couldn't process capture right now.", "warn");
     } finally {
       progWrap.classList.remove("show");
     }
   }
+
   window.__lbOnNativeResume = function () {
     pollCaptureStatus();
     refreshCaptureSessions();
@@ -2071,6 +2337,7 @@
       var remoteMap = {};
       var pulled = 0;
       (remote || []).forEach(function (rm) {
+        if (rm && rm.id && getDeletedIds().indexOf(rm.id) !== -1) { deleteNoteFromCloud(rm.id); return; }
         remoteMap[rm.id] = rm;
         var loc = localMap[rm.id];
         if (!loc || (rm.updated_at || 0) > (loc.updatedAt || 0)) {
@@ -2334,7 +2601,7 @@
   document.querySelectorAll(".chip[data-preset]").forEach(function (btn) {
     btn.onclick = function () { haptic(); applyNotePreset(btn.dataset.preset, true); };
   });
-  document.getElementById("imgInput").addEventListener("change", function (e) { handleImageFile(e.target.files[0]); });
+  document.getElementById("imgInput").addEventListener("change", function (e) { handleImageFiles(e.target.files); });
   document.getElementById("camInput").addEventListener("change", function (e) { handleImageFile(e.target.files[0]); });
   document.getElementById("audInput").addEventListener("change", function (e) { handleAudioFile(e.target.files[0]); });
   var pdfInp = document.getElementById("pdfInput"); if (pdfInp) pdfInp.addEventListener("change", function (e) { handlePdfFile(e.target.files[0]); });
@@ -2377,4 +2644,35 @@
   pollCaptureStatus(); refreshCaptureSessions();
   state.capPoll = setInterval(pollCaptureStatus, 1800);
   setTimeout(function () { checkAppUpdate(false); }, 3500);
+
+  /* Clean Internal Bridge for android_addons.js */
+  window.__lbBridge = {
+    getNotes: function () { return state.notes; },
+    loadCfg: function () { return loadCfg(); },
+    callGemini: function (cfg, prompt, parts) { return callGemini(cfg, prompt, parts); },
+    getCurrentNote: function () { return getCurrentNote(); },
+    persistNote: function (n) { return persistNote(n); },
+    renderNote: function (n) { return renderNote(n); },
+    renderLibrary: function () { return renderLibrary(); },
+    renderProfileUi: function () { return renderProfileUi(); },
+    switchTab: function (t) { return switchTab(t); },
+    toast: function (m, t) { return toast(m, t); },
+    openWizard: function () { return openWizard(); },
+    setNoteZoom: function (z) { state.zoom = Math.max(0.8, Math.min(3.0, Number(z) || 1)); document.documentElement.style.setProperty("--note-scale", String(state.zoom)); },
+    insertDataImage: function (title, dataUrl) {
+      closeDiagramModal();
+      var cur = getCurrentNote();
+      if (!cur) { toast("Open a chapter first to insert a diagram.", "warn"); return; }
+      var cap = String(title || "Diagram").replace(/[\r\n\[\]()]+/g, " ").trim().slice(0, 70) || "Diagram";
+      var mdAdd = "\n\n![" + cap + "](" + dataUrl + ")\n";
+      cur.markdown = (cur.markdown || "").trimEnd() + mdAdd;
+      if (cur.editedHtml) cur.editedHtml += '<p><img src="' + escHtml(dataUrl) + '" alt="' + escHtml(cap) + '" /></p>';
+      cur.updatedAt = Date.now();
+      persistNote(cur);
+      renderNote(cur);
+      switchTab("Read");
+      toast("Diagram inserted into chapter!", "ok");
+    }
+  };
+
 })();

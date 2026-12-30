@@ -47,3 +47,8 @@ addons_meta.json
 mistakes.json
 _backup_*
 app.log
+deleted_sessions.json
+active_account.json
+toured_accounts.json
+accounts/
+release/*.exe

@@ -328,7 +328,7 @@ body.paper-mode #notesPaper table:nth-of-type(odd) th:nth-child(1) { background:
 body.paper-mode #notesPaper table:nth-of-type(odd) th:nth-child(2) { background: #e0f2fe; color: #6b21a8; }
 body.paper-mode #notesPaper table:nth-of-type(even) th:nth-child(1) { background: #ffedd5; color: #111827; }
 body.paper-mode #notesPaper table:nth-of-type(even) th:nth-child(2) { background: #ecfccb; color: #111827; }
-#notesPaper svg, #notesPaper img { max-width: 100%; height: auto; display: block; margin: 8px auto; background: #f8fafc; border-radius: 8px; padding: 4px; }
+#notesPaper > svg, #notesPaper p > svg, #notesPaper .mermaid svg, #notesPaper img { max-width: 100%; height: auto; display: block; margin: 8px auto; background: #f8fafc; border-radius: 8px; padding: 4px; }
 
 .empty-state { text-align: center; padding: 38px 14px; font-family: system-ui, sans-serif; color: var(--muted); font-size: 13.5px; }
 body.paper-mode .empty-state { color: #475569; }

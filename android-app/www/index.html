@@ -9,6 +9,7 @@
   <script defer src="vendor/marked.min.js"></script>
   <script defer src="vendor/mermaid.min.js"></script>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="android_addons.css?v=4" />
 </head>
 <body>
   <!-- UNIFIED SIGN IN / SIGN UP OVERLAY -->
@@ -298,7 +299,7 @@
             <div class="reader-bar-group">
               <button type="button" class="btn sm ghost chapters-toggle-btn" id="chaptersToggleBtn" onclick="toggleChaptersSidebar()">Chapters</button>
               <button type="button" class="btn sm primary" onclick="exportA4Pdf()">Save PDF</button>
-              <button type="button" class="btn sm soft" onclick="openAskModal()">Ask Cortex</button>
+              <button type="button" class="btn sm soft" id="readDiagBtn" onclick="openDiagramModal()">Diagram</button>
               <button type="button" class="btn sm ghost" onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()" onclick="highlightSelectedText()">Highlight</button>
               <button type="button" class="btn sm ghost" id="editSaveBtn" style="display:none;" onclick="toggleEditNote()">Save Edit</button>
               <button type="button" class="btn sm ghost" id="restoreBtn" style="display:none;" onclick="restoreOriginalChapter()">Restore</button>
@@ -482,9 +483,7 @@
         <button type="button" class="tool-tile" onclick="closeToolsSheet();openDiagramModal();"><b>Add Diagram</b><span>Insert study figures</span></button>
         <button type="button" class="tool-tile" onclick="closeToolsSheet();openTimerModal();"><b>Study Timer</b><span>Custom countdown &amp; uptime</span></button>
         <button type="button" class="tool-tile" onclick="closeToolsSheet();toggleAwake();"><b id="awakeTileTitle">Keep Screen On</b><span>Prevent sleep while reading</span></button>
-        <button type="button" class="tool-tile" onclick="adjustZoom(-0.1)"><b>Smaller Text (A-)</b><span>Compact view</span></button>
-        <button type="button" class="tool-tile" onclick="adjustZoom(0.1)"><b>Larger Text (A+)</b><span>Easier reading</span></button>
-        <button type="button" class="tool-tile" onclick="closeToolsSheet();togglePinCurrent();"><b id="pinTileTitle">Pin Chapter</b><span>Keep at top of Library</span></button>
+<button type="button" class="tool-tile" onclick="closeToolsSheet();togglePinCurrent();"><b id="pinTileTitle">Pin Chapter</b><span>Keep at top of Library</span></button>
         <button type="button" class="tool-tile" onclick="closeToolsSheet();exportMarkdown();"><b>Share Markdown</b><span>Export .md file</span></button>
       </div>
     </div>
@@ -614,7 +613,7 @@
       </div>
       <div id="qcHint" class="hint">Take a photo or pick one from Gallery to turn it into Ink notes.</div>
 
-      <input id="imgInput" type="file" accept="image/*" style="display:none" />
+      <input id="imgInput" type="file" accept="image/*" multiple style="display:none" />
       <input id="camInput" type="file" accept="image/*" capture="environment" style="display:none" />
       <input id="audInput" type="file" accept="audio/*" style="display:none" />
       <input id="pdfInput" type="file" accept="application/pdf,.pdf" style="display:none" />
@@ -755,5 +754,6 @@
 
   <div id="toast"></div>
   <script src="app.js"></script>
+  <script src="android_addons.js?v=4"></script>
 </body>
 </html>

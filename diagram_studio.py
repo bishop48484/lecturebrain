@@ -709,7 +709,9 @@ def audit_and_fix_svg(svg_text: str) -> Tuple[str, int]:
             if min(ax2, bx2) - max(ax1, bx1) > 6 and min(ay2, by2) - max(ay1, by1) > 4:
                 overlaps += 1
 
-    return ET.tostring(root, encoding="unicode"), overlaps
+    out_svg = ET.tostring(root, encoding="unicode")
+    out_svg = re.sub(r">([^<]*\$[^<]*)<", lambda m: ">" + re.sub(r"\$|\\text\{([^}]*)\}", lambda k: k.group(1) or "", m.group(1).replace("\\Delta", "Δ").replace("\\approx", "≈").replace("\\theta", "θ").replace("\\sigma", "σ").replace("\\mu", "μ")) + "<", out_svg)
+    return out_svg, overlaps
 
 
 # =========================================================================
@@ -762,7 +764,7 @@ def generate_smart_diagram(
     pipe_rx = re.compile(r"\b(transformer|attention\s*mechanism|cnn|convolutional\s*neural|resnet|gan\b|diffusion\s*model|rag\s*pipeline|ml\s*pipeline|machine\s*learning\s*pipeline|encoder.?decoder|lstm|rnn\b|cpu\s*architecture|compiler\s*phases|tcp.?ip|osi\s*model|flowchart|algorithm\s*flow)", re.I)
     cycle_rx = re.compile(r"\b(krebs|citric\s*acid|tca\s*cycle|calvin\s*cycle|urea\s*cycle|nitrogen\s*cycle|carbon\s*cycle|cell\s*cycle|water\s*cycle|rock\s*cycle|cori\s*cycle|ornithine\s*cycle)\b", re.I)
     bio_rx = re.compile(
-        r"\b(heart|nephron|kidney|brain|neuron\s*anatomy|synapse|eye|ear|lung|alveoli|stomach|liver|pancreas|digestive|respiratory|circulatory|excretory|"
+        r"\b(heart|nephron|kidney|brain|neuron|axon|dendrite|myelin|synapse|eye|ear|lung|alveoli|stomach|liver|pancreas|digestive|respiratory|circulatory|excretory|"
         r"reproductive|ovary|testis|placenta|embryo|dna|rna|chromosome|mitosis|meiosis|cell|mitochondria|chloroplast|nucleus|ribosome|golgi|"
         r"bacteria|virus|bacteriophage|amoeba|flower|leaf|stomata|xylem|phloem|skeleton|sarcomere|skin|tooth|spinal\s*cord|reflex\s*arc|volcano|earth\s*layers)\b",
         re.I,
